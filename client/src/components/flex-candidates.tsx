@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -198,6 +199,13 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
                   const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
                   const savings = subCost - flexCost;
                   const isSelected = !!selectedCandidates[candidate.email];
+                  
+                  // Parse product summary for cleaner display
+                  const productsList = candidate.product.split(', ').map(p => {
+                    const match = p.match(/^(.*?) \((\d+)d\)$/);
+                    return match ? { name: match[1], days: match[2] } : { name: p, days: '?' };
+                  });
+                  const showDetailed = productsList.length > 1;
 
                   return (
                     <TableRow key={i} className={isSelected ? "bg-muted/30" : ""}>
@@ -218,9 +226,32 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
                         <div className="text-[10px] text-muted-foreground mt-1">Est. ${subCost}/yr</div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="font-normal text-xs">
-                          {candidate.product}
-                        </Badge>
+                        {showDetailed ? (
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button variant="secondary" size="sm" className="h-7 text-xs font-normal">
+                                <List className="mr-1.5 h-3 w-3" />
+                                {productsList.length} Products
+                                <ChevronDown className="ml-1.5 h-3 w-3 opacity-50" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-64 p-3" align="start">
+                              <div className="space-y-2">
+                                <h4 className="font-medium text-xs text-muted-foreground uppercase tracking-wider mb-2">Usage Breakdown</h4>
+                                {productsList.map((p, idx) => (
+                                  <div key={idx} className="flex justify-between items-center text-sm">
+                                    <span className="truncate mr-2" title={p.name}>{p.name}</span>
+                                    <Badge variant="outline" className="ml-auto font-mono text-[10px]">{p.days}d</Badge>
+                                  </div>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        ) : (
+                          <Badge variant="secondary" className="font-normal text-xs">
+                            {candidate.product}
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm">
                         {candidate.daysUsed}d
