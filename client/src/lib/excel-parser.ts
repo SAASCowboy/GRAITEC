@@ -161,9 +161,24 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Identify Flex Candidates (< 84 days TOTAL)
           const flexCandidates: FlexCandidate[] = [];
           
+          const IGNORED_PRODUCTS = [
+            'Smart Blocks',
+            'My Insights', // Covers "My Insights - Macro Advisor"
+            'Markup Import', // Covers "Markup Import & Markup Assist"
+            'AutoCAD Web'
+          ];
+
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
-            // Calculate TOTAL days across all products for this user
-            const totalDays = Object.values(products).reduce((sum, days) => sum + days, 0);
+            // Filter out ignored products for Flex calculation
+            const relevantEntries = Object.entries(products).filter(([productName]) => {
+               const lowerName = productName.toLowerCase();
+               return !IGNORED_PRODUCTS.some(ignored => lowerName.includes(ignored.toLowerCase()));
+            });
+
+            if (relevantEntries.length === 0) return;
+
+            // Calculate TOTAL days across all RELEVANT products for this user
+            const totalDays = relevantEntries.reduce((sum, [_, days]) => sum + days, 0);
 
             if (totalDays < 84) {
                 // Try to parse First/Last name
@@ -197,8 +212,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 lastName = capitalize(lastName);
 
                 // Create a summary string of products used (e.g., "AutoCAD (10), Revit (5)")
-                // Or just "Various" if too long? Let's just join them.
-                const productSummary = Object.entries(products)
+                // Using relevantEntries to only show what counted
+                const productSummary = relevantEntries
                     .map(([p, d]) => `${p} (${d}d)`)
                     .join(', ');
 
