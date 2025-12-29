@@ -11,7 +11,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ExternalLink, Download, Calculator, DollarSign, ArrowRight } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -23,6 +25,13 @@ interface FlexCandidatesProps {
 export function FlexCandidates({ candidates }: FlexCandidatesProps) {
   // State for selected candidates to "optimize"
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
+  const [showUnknown, setShowUnknown] = useState(true);
+
+  // Filter candidates based on showUnknown toggle
+  const filteredCandidates = candidates.filter(c => {
+    if (showUnknown) return true;
+    return c.currentSubscription && c.currentSubscription !== 'Unknown';
+  });
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
@@ -33,18 +42,18 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
   };
 
   const toggleAll = () => {
-    const allSelected = candidates.every(c => selectedCandidates[c.email]);
+    const allSelected = filteredCandidates.every(c => selectedCandidates[c.email]);
     if (allSelected) {
       setSelectedCandidates({});
     } else {
       const newSelected: Record<string, boolean> = {};
-      candidates.forEach(c => newSelected[c.email] = true);
+      filteredCandidates.forEach(c => newSelected[c.email] = true);
       setSelectedCandidates(newSelected);
     }
   };
 
   const handleDownload = () => {
-    const ws = XLSX.utils.json_to_sheet(candidates.map(c => {
+    const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
       const subCost = getSubscriptionCost(c.currentSubscription);
       const flexCost = calculateFlexCost(c.product, c.daysUsed);
       const savings = subCost - flexCost;
@@ -67,7 +76,7 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
     let totalSubscriptionCost = 0;
     let totalFlexCost = 0;
 
-    candidates.forEach(c => {
+    filteredCandidates.forEach(c => {
       if (selectedCandidates[c.email]) {
         const subCost = getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
@@ -92,16 +101,28 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
             Select users to calculate potential savings by switching them to Flex tokens.
           </CardDescription>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleDownload}>
-            <Download className="mr-2 h-4 w-4" />
-            Export Analysis
-          </Button>
-          <Button variant="default" size="sm" asChild>
-            <a href="https://www.autodesk.com/buying/flex/estimator-tool" target="_blank" rel="noopener noreferrer">
-              Flex Estimator <ExternalLink className="ml-2 h-4 w-4" />
-            </a>
-          </Button>
+        <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
+          <div className="flex items-center space-x-2 bg-muted/50 px-3 py-1.5 rounded-md border border-border/50">
+            <Switch 
+              id="show-unknown" 
+              checked={showUnknown}
+              onCheckedChange={setShowUnknown}
+            />
+            <Label htmlFor="show-unknown" className="text-xs cursor-pointer font-medium text-muted-foreground">
+              Show Unknown Subscriptions
+            </Label>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleDownload}>
+              <Download className="mr-2 h-4 w-4" />
+              Export Analysis
+            </Button>
+            <Button variant="default" size="sm" asChild>
+              <a href="https://www.autodesk.com/buying/flex/estimator-tool" target="_blank" rel="noopener noreferrer">
+                Flex Estimator <ExternalLink className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+          </div>
         </div>
       </CardHeader>
       
@@ -152,7 +173,7 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
               <TableRow>
                 <TableHead className="w-[50px]">
                   <Checkbox 
-                    checked={candidates.length > 0 && selectedCount === candidates.length}
+                    checked={filteredCandidates.length > 0 && selectedCount === filteredCandidates.length}
                     onCheckedChange={toggleAll}
                   />
                 </TableHead>
@@ -165,14 +186,14 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {candidates.length === 0 ? (
+              {filteredCandidates.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} className="h-24 text-center">
-                    No candidates found or no data loaded.
+                    No candidates found matching criteria.
                   </TableCell>
                 </TableRow>
               ) : (
-                candidates.map((candidate, i) => {
+                filteredCandidates.map((candidate, i) => {
                   const subCost = getSubscriptionCost(candidate.currentSubscription);
                   const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
                   const savings = subCost - flexCost;
