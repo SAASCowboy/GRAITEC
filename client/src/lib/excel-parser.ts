@@ -123,7 +123,25 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const subscription = getValue(row, ['Product', 'Service', 'Subscription', 'Access', 'License']);
             
             if (email && subscription) {
-                userSubscriptions[String(email).toLowerCase()] = String(subscription);
+                const subName = String(subscription);
+                const subLower = subName.toLowerCase();
+                // Filter out Cloud/Web subscriptions from being primary
+                const isCloud = subLower.includes('cloud') || 
+                                subLower.includes('acc') || 
+                                subLower.includes('bim') ||
+                                subLower.includes('docs') ||
+                                subLower.includes('insight') ||
+                                subLower.includes('takeoff') ||
+                                subLower.includes('build') ||
+                                subLower.includes('web') ||
+                                subLower.includes('connect');
+                                
+                // Only overwrite if it's NOT a cloud subscription, OR if we don't have one yet
+                const existing = userSubscriptions[String(email).toLowerCase()];
+                
+                if (!existing || (!isCloud && existing)) {
+                     userSubscriptions[String(email).toLowerCase()] = subName;
+                }
             }
           });
           result.users.verified = verified;
