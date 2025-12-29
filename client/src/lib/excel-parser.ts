@@ -215,7 +215,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             'Civil 3D', 
             'Revit', 
             'Inventor', 
-            'Navisworks'
+            'Navisworks',
+            '3ds Max',
+            'Fusion'
           ];
 
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
@@ -232,7 +234,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'acc - takeoff',
                  'content catalog',
                  'desktop connector',
-                 'takeoff' 
+                 'takeoff',
+                 'trace',
+                 'vault'
                ];
                
                if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
