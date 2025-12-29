@@ -6,6 +6,7 @@ export interface FlexCandidate {
   email: string;
   product: string;
   daysUsed: number;
+  currentSubscription?: string;
 }
 
 export interface AnalysisResult {
@@ -17,6 +18,7 @@ export interface AnalysisResult {
     verified: number;
     unverified: number;
     details: any[];
+    userSubscriptions: Record<string, string>; // Email -> Subscription Name
   };
   usage: {
     totalDaysByProduct: Record<string, number>;
@@ -37,7 +39,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [] },
-          users: { verified: 0, unverified: 0, details: [] },
+          users: { verified: 0, unverified: 0, details: [], userSubscriptions: {} },
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
@@ -67,12 +69,23 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
         // 2. Process "Users" Tab
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
+        const userSubscriptions: Record<string, string> = {};
+
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
           result.users.details = userData;
           
           let verified = 0;
           let unverified = 0;
+
+          // Helper to find column values flexibly
+          const getValue = (row: any, keys: string[]) => {
+            for (const k of keys) {
+              const foundKey = Object.keys(row).find(rk => rk.toLowerCase().includes(k.toLowerCase()));
+              if (foundKey) return row[foundKey];
+            }
+            return null;
+          };
 
           userData.forEach((row: any) => {
             // Look for "Status" column
@@ -85,9 +98,18 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               // Fallback heuristic if column name isn't obvious
               unverified++; // Assume unverified if unknown for now, or just leave?
             }
+
+            // Extract Subscription info if available
+            const email = getValue(row, ['Email', 'User', 'Name']);
+            const subscription = getValue(row, ['Product', 'Service', 'Subscription', 'Access', 'License']);
+            
+            if (email && subscription) {
+                userSubscriptions[String(email).toLowerCase()] = String(subscription);
+            }
           });
           result.users.verified = verified;
           result.users.unverified = unverified;
+          result.users.userSubscriptions = userSubscriptions;
         }
 
         // 3. Process "Usage" Tab
@@ -180,12 +202,16 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                     .map(([p, d]) => `${p} (${d}d)`)
                     .join(', ');
 
+                // Look up subscription from the Users tab data
+                const currentSubscription = result.users.userSubscriptions[user.toLowerCase()] || 'Unknown';
+
                 flexCandidates.push({
                   firstName,
                   lastName,
                   email,
                   product: productSummary, // Storing summary here for now as the interface expects string
-                  daysUsed: totalDays
+                  daysUsed: totalDays,
+                  currentSubscription
                 });
             }
           });

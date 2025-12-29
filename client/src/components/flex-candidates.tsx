@@ -53,6 +53,7 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
               <TableRow>
                 <TableHead>User Name</TableHead>
                 <TableHead>Email</TableHead>
+                <TableHead>Current Subscription</TableHead>
                 <TableHead>Products Used</TableHead>
                 <TableHead className="text-right">Total Usage Days</TableHead>
                 <TableHead className="text-right">Action</TableHead>
@@ -72,6 +73,11 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
                       {candidate.firstName} {candidate.lastName}
                     </TableCell>
                     <TableCell className="text-muted-foreground">{candidate.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="font-normal text-xs">
+                        {candidate.currentSubscription || 'Unknown'}
+                      </Badge>
+                    </TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="font-normal">
                         {candidate.product}
