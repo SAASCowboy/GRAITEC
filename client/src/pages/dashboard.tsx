@@ -83,7 +83,7 @@ export default function Dashboard() {
             <StatsCards 
               stats={{
                 totalAssets: data.subscriptions.totalAssets,
-                verifiedUsers: data.users.verified,
+                totalUsageDays: data.usage.totalUsageDays,
                 unverifiedUsers: data.users.unverified,
                 flexCandidatesCount: data.usage.flexCandidates.length
               }} 

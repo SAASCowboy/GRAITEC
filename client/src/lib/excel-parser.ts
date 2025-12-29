@@ -23,6 +23,7 @@ export interface AnalysisResult {
   usage: {
     totalDaysByProduct: Record<string, number>;
     totalDaysByUserProduct: Record<string, Record<string, number>>; // User -> Product -> Days
+    totalUsageDays: number;
     flexCandidates: FlexCandidate[];
     chartData: Array<{ name: string; value: number }>;
   };
@@ -43,6 +44,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
+            totalUsageDays: 0,
             flexCandidates: [],
             chartData: []
           },
@@ -151,6 +153,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           result.usage.totalDaysByProduct = usageByProduct;
           result.usage.totalDaysByUserProduct = usageByUserProduct;
+          result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           
           // Prepare Chart Data
           result.usage.chartData = Object.entries(usageByProduct)

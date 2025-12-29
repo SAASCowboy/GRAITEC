@@ -1,10 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Package, AlertTriangle, CheckCircle } from "lucide-react";
+import { Users, Package, AlertTriangle, Calendar } from "lucide-react";
 
 interface StatsCardsProps {
   stats: {
     totalAssets: number;
-    verifiedUsers: number;
+    totalUsageDays: number;
     unverifiedUsers: number;
     flexCandidatesCount: number;
   };
@@ -26,12 +26,12 @@ export function StatsCards({ stats }: StatsCardsProps) {
 
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Verified Users</CardTitle>
-          <CheckCircle className="h-4 w-4 text-emerald-500" />
+          <CardTitle className="text-sm font-medium">Days of Usage</CardTitle>
+          <Calendar className="h-4 w-4 text-emerald-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold" data-testid="stat-verified">{stats.verifiedUsers}</div>
-          <p className="text-xs text-muted-foreground">Active and verified</p>
+          <div className="text-2xl font-bold" data-testid="stat-total-usage">{stats.totalUsageDays}</div>
+          <p className="text-xs text-muted-foreground">Total product usage days</p>
         </CardContent>
       </Card>
 
