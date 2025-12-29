@@ -225,7 +225,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
                // Explicitly exclude specific non-flex products
                const EXCLUDED_TERMS = [
-                 'cloud model for revit',
+                 'cloud model',
+                 'cloud models',
                  'acc - document management',
                  'acc - insight',
                  'acc - takeoff',
