@@ -55,15 +55,32 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         if (subSheetName) {
           const subData = utils.sheet_to_json(workbook.Sheets[subSheetName]);
           result.subscriptions.details = subData;
-          // Heuristic: Count rows as assets, or look for a "Seats" or "Quantity" column if it exists.
-          // Defaulting to row count for "Autodesk Assets" as requested unless a quantity column is obvious.
-          // Let's sum "Seats" if available, else count rows.
+          
           let totalAssets = 0;
+
+          // Helper to find column values flexibly
+          const getValue = (row: any, keys: string[]) => {
+             for (const k of keys) {
+               const foundKey = Object.keys(row).find(rk => rk.toLowerCase().includes(k.toLowerCase()));
+               if (foundKey) return row[foundKey];
+             }
+             return null;
+          };
+
           subData.forEach((row: any) => {
-            const qty = row['Seats'] || row['Quantity'] || row['Qty'] || 1;
-            totalAssets += Number(qty) || 0;
+            const qtyVal = getValue(row, ['Seats', 'Seat', 'Quantity', 'Qty']);
+            const qty = Number(qtyVal);
+            
+            if (!isNaN(qty)) {
+                totalAssets += qty;
+            } else {
+                // If the column exists but is empty, or if no column found, default to 1?
+                // Logic: If it's a subscription row, it represents at least 1 asset.
+                totalAssets += 1;
+            }
           });
-          // If 0 (maybe no quantity column found and default failed), just use row length
+          
+          // Fallback if loop didn't run or total is 0 (unlikely with subData.length > 0)
           if (totalAssets === 0 && subData.length > 0) totalAssets = subData.length;
           
           result.subscriptions.totalAssets = totalAssets;
