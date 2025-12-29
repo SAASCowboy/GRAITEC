@@ -53,8 +53,8 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
               <TableRow>
                 <TableHead>User Name</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead className="text-right">Usage Days</TableHead>
+                <TableHead>Products Used</TableHead>
+                <TableHead className="text-right">Total Usage Days</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>

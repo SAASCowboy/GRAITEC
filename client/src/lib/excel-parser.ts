@@ -136,13 +136,14 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             .sort((a, b) => b.value - a.value)
             .slice(0, 10); // Top 10
 
-          // Identify Flex Candidates (< 84 days)
+          // Identify Flex Candidates (< 84 days TOTAL)
           const flexCandidates: FlexCandidate[] = [];
           
-          // Need to parse names from email or user field if separated
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
-            Object.entries(products).forEach(([product, days]) => {
-              if (days < 84) {
+            // Calculate TOTAL days across all products for this user
+            const totalDays = Object.values(products).reduce((sum, days) => sum + days, 0);
+
+            if (totalDays < 84) {
                 // Try to parse First/Last name
                 let firstName = '';
                 let lastName = '';
@@ -173,15 +174,20 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 firstName = capitalize(firstName);
                 lastName = capitalize(lastName);
 
+                // Create a summary string of products used (e.g., "AutoCAD (10), Revit (5)")
+                // Or just "Various" if too long? Let's just join them.
+                const productSummary = Object.entries(products)
+                    .map(([p, d]) => `${p} (${d}d)`)
+                    .join(', ');
+
                 flexCandidates.push({
                   firstName,
                   lastName,
                   email,
-                  product,
-                  daysUsed: days
+                  product: productSummary, // Storing summary here for now as the interface expects string
+                  daysUsed: totalDays
                 });
-              }
-            });
+            }
           });
           
           result.usage.flexCandidates = flexCandidates.sort((a, b) => a.daysUsed - b.daysUsed);
