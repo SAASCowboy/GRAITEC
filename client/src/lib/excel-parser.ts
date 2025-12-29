@@ -120,7 +120,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Extract Subscription info if available
             const email = getValue(row, ['Email', 'User', 'Name']);
-            const subscription = getValue(row, ['Product', 'Service', 'Subscription', 'Access', 'License']);
+            // Priority given to "Offering Name" if available, then fallback to other keys
+            const subscription = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service', 'Subscription', 'Access', 'License']);
             
             if (email && subscription) {
                 const subName = String(subscription);
