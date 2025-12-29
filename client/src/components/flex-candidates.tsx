@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
@@ -27,6 +28,7 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
   // State for selected candidates to "optimize"
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
   const [showUnknown, setShowUnknown] = useState(true);
+  const [isOpen, setIsOpen] = useState(true);
 
   // Filter candidates based on showUnknown toggle
   const filteredCandidates = candidates.filter(c => {
@@ -95,12 +97,21 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
 
   return (
     <Card className="col-span-1 lg:col-span-3">
-      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <CardTitle>Flex Model Candidates</CardTitle>
-          <CardDescription>
-            Select users to calculate potential savings by switching them to Flex tokens.
-          </CardDescription>
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-0">
+        <div className="flex items-center gap-2">
+          <div>
+            <CardTitle>Flex Model Candidates</CardTitle>
+            <CardDescription>
+              Select users to calculate potential savings by switching them to Flex tokens.
+            </CardDescription>
+          </div>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="w-9 h-9 p-0 ml-2">
+              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
+              <span className="sr-only">Toggle</span>
+            </Button>
+          </CollapsibleTrigger>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
           <div className="flex items-center space-x-2 bg-muted/50 px-3 py-1.5 rounded-md border border-border/50">
@@ -125,9 +136,10 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
             </Button>
           </div>
         </div>
-      </CardHeader>
+      </div>
       
-      <div className="px-6 pb-2">
+      <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+      <div className="px-6 pb-2 pt-6">
         {selectedCount > 0 && (
           <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
@@ -275,6 +287,8 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
           </Table>
         </div>
       </CardContent>
+      </CollapsibleContent>
+      </Collapsible>
     </Card>
   );
 }
