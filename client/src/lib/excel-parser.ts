@@ -174,20 +174,20 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Identify Flex Candidates (< 84 days TOTAL)
           const flexCandidates: FlexCandidate[] = [];
           
-          const IGNORED_PRODUCTS = [
-            'Smart Blocks',
-            'My Insights', // Covers "My Insights - Macro Advisor"
-            'Markup Import', // Covers "Markup Import & Markup Assist"
-            'AutoCAD Web',
-            'DRIVE',
-            'Activity Insights'
+          // Strict Allowlist for Flex Candidates
+          const ALLOWED_PRODUCTS = [
+            'AutoCAD', 
+            'Civil 3D', 
+            'Revit', 
+            'Inventor', 
+            'Navisworks'
           ];
 
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
-            // Filter out ignored products for Flex calculation
+            // Filter to ONLY include allowed products for Flex calculation
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
-               return !IGNORED_PRODUCTS.some(ignored => lowerName.includes(ignored.toLowerCase()));
+               return ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()));
             });
 
             if (relevantEntries.length === 0) return;
