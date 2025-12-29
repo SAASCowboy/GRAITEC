@@ -25,6 +25,8 @@ export const PRICING = {
     'AutoCAD LT': 515,
     'Revit LT': 515,
     'Moldflow Insight': 8760,
+    'Vehicle Tracking': 0, // Included in AEC collection or requires subscription (not standalone)
+    'Trace': 0, // Feature included in AutoCAD, no standalone cost
     
     // Fallback
     'Unknown': 2000 
