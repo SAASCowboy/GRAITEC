@@ -86,9 +86,13 @@ export const calculateFlexCost = (products: string, daysUsed: number): number =>
 export const getSubscriptionCost = (subscriptionName?: string): number => {
     if (!subscriptionName) return PRICING.SUBSCRIPTIONS.Unknown;
     
-    for (const [key, price] of Object.entries(PRICING.SUBSCRIPTIONS)) {
+    // Sort keys by length descending to ensure specific matches (e.g. "AutoCAD LT") 
+    // are checked before generic ones (e.g. "AutoCAD")
+    const sortedKeys = Object.keys(PRICING.SUBSCRIPTIONS).sort((a, b) => b.length - a.length);
+
+    for (const key of sortedKeys) {
         if (subscriptionName.toLowerCase().includes(key.toLowerCase())) {
-            return price;
+            return PRICING.SUBSCRIPTIONS[key as keyof typeof PRICING.SUBSCRIPTIONS];
         }
     }
     return PRICING.SUBSCRIPTIONS.Unknown;
