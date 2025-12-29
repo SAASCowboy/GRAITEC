@@ -205,8 +205,18 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
 
-               // Explicitly exclude "Cloud Model for Revit"
-               if (lowerName.includes('cloud model for revit')) return false;
+               // Explicitly exclude specific non-flex products
+               const EXCLUDED_TERMS = [
+                 'cloud model for revit',
+                 'acc - document management',
+                 'acc - insight',
+                 'acc - takeoff',
+                 'content catalog',
+                 'desktop connector',
+                 'takeoff' 
+               ];
+               
+               if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
 
                return ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()));
             });
