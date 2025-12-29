@@ -27,12 +27,10 @@ interface FlexCandidatesProps {
 export function FlexCandidates({ candidates }: FlexCandidatesProps) {
   // State for selected candidates to "optimize"
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
-  const [showUnknown, setShowUnknown] = useState(true);
   const [isOpen, setIsOpen] = useState(true);
 
-  // Filter candidates based on showUnknown toggle
+  // Filter candidates - Always suppress Unknown/missing subscriptions
   const filteredCandidates = candidates.filter(c => {
-    if (showUnknown) return true;
     return c.currentSubscription && c.currentSubscription !== 'Unknown';
   });
   
@@ -114,16 +112,6 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
-          <div className="flex items-center space-x-2 bg-muted/50 px-3 py-1.5 rounded-md border border-border/50">
-            <Switch 
-              id="show-unknown" 
-              checked={showUnknown}
-              onCheckedChange={setShowUnknown}
-            />
-            <Label htmlFor="show-unknown" className="text-xs cursor-pointer font-medium text-muted-foreground">
-              Show Unknown Subscriptions
-            </Label>
-          </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
