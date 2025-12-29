@@ -100,18 +100,18 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-0">
         <div className="flex items-center gap-2">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
+              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
+              <span className="sr-only">Toggle</span>
+            </Button>
+          </CollapsibleTrigger>
           <div>
             <CardTitle>Flex Model Candidates</CardTitle>
             <CardDescription>
               Select users to calculate potential savings by switching them to Flex tokens.
             </CardDescription>
           </div>
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="w-9 h-9 p-0 ml-2">
-              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
-              <span className="sr-only">Toggle</span>
-            </Button>
-          </CollapsibleTrigger>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
           <div className="flex items-center space-x-2 bg-muted/50 px-3 py-1.5 rounded-md border border-border/50">

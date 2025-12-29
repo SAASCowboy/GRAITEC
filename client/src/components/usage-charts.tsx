@@ -15,17 +15,17 @@ export function UsageCharts({ data }: UsageChartsProps) {
   return (
     <Card className="col-span-1 lg:col-span-2">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <div className="flex flex-row items-center justify-between p-6 pb-0">
-          <div className="space-y-1.5">
-            <CardTitle>Usage by Product</CardTitle>
-            <CardDescription>Top 10 products by total usage days</CardDescription>
-          </div>
+        <div className="flex flex-row items-center p-6 pb-0 gap-2">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
               <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
               <span className="sr-only">Toggle</span>
             </Button>
           </CollapsibleTrigger>
+          <div className="space-y-1.5">
+            <CardTitle>Usage by Product</CardTitle>
+            <CardDescription>Top 10 products by total usage days</CardDescription>
+          </div>
         </div>
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <CardContent className="pl-2 pt-6">
