@@ -3,10 +3,13 @@
 export const PRICING = {
   // Subscription Annual Cost (Estimated USD)
   SUBSCRIPTIONS: {
+    // Collections
     'AEC Collection': 2825,
     'Architecture Engineering & Construction Collection': 2825,
     'Product Design & Manufacturing Collection': 2590,
     'Media & Entertainment Collection': 2770,
+    
+    // Core Design
     'AutoCAD': 1930,
     'Revit': 2765,
     'Civil 3D': 2640,
@@ -14,9 +17,17 @@ export const PRICING = {
     'Navisworks Manage': 2400,
     '3ds Max': 1875,
     'Maya': 1875,
-    'Fusion 360': 680,
     'Fusion': 680,
-    'Unknown': 2000 // Fallback average
+    'Fusion 360': 680,
+    
+    // Specialized / LT
+    'Advance Steel': 2390,
+    'AutoCAD LT': 515,
+    'Revit LT': 515,
+    'Moldflow Insight': 8760,
+    
+    // Fallback
+    'Unknown': 2000 
   },
   // Token Cost per Day (Flex Model)
   TOKENS: {
@@ -29,7 +40,9 @@ export const PRICING = {
     'Maya': 6,
     'Fusion': 3,
     'Fusion 360': 3,
-    'Default': 6 // Fallback
+    'Advance Steel': 8,
+    'Moldflow Insight': 30, // Estimate based on high value
+    'Default': 6 
   },
   TOKEN_PRICE: 3 // Estimated price per token in USD
 };
