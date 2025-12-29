@@ -165,7 +165,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             'Smart Blocks',
             'My Insights', // Covers "My Insights - Macro Advisor"
             'Markup Import', // Covers "Markup Import & Markup Assist"
-            'AutoCAD Web'
+            'AutoCAD Web',
+            'DRIVE',
+            'Activity Insights'
           ];
 
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
