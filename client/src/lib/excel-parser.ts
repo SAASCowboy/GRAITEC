@@ -1,0 +1,199 @@
+import { read, utils } from 'xlsx';
+
+export interface FlexCandidate {
+  firstName: string;
+  lastName: string;
+  email: string;
+  product: string;
+  daysUsed: number;
+}
+
+export interface AnalysisResult {
+  subscriptions: {
+    totalAssets: number;
+    details: any[];
+  };
+  users: {
+    verified: number;
+    unverified: number;
+    details: any[];
+  };
+  usage: {
+    totalDaysByProduct: Record<string, number>;
+    totalDaysByUserProduct: Record<string, Record<string, number>>; // User -> Product -> Days
+    flexCandidates: FlexCandidate[];
+    chartData: Array<{ name: string; value: number }>;
+  };
+}
+
+export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      try {
+        const data = e.target?.result;
+        const workbook = read(data, { type: 'binary' });
+
+        const result: AnalysisResult = {
+          subscriptions: { totalAssets: 0, details: [] },
+          users: { verified: 0, unverified: 0, details: [] },
+          usage: { 
+            totalDaysByProduct: {}, 
+            totalDaysByUserProduct: {}, 
+            flexCandidates: [],
+            chartData: []
+          },
+        };
+
+        // 1. Process "Subscriptions" Tab
+        const subSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('subscription'));
+        if (subSheetName) {
+          const subData = utils.sheet_to_json(workbook.Sheets[subSheetName]);
+          result.subscriptions.details = subData;
+          // Heuristic: Count rows as assets, or look for a "Seats" or "Quantity" column if it exists.
+          // Defaulting to row count for "Autodesk Assets" as requested unless a quantity column is obvious.
+          // Let's sum "Seats" if available, else count rows.
+          let totalAssets = 0;
+          subData.forEach((row: any) => {
+            const qty = row['Seats'] || row['Quantity'] || row['Qty'] || 1;
+            totalAssets += Number(qty) || 0;
+          });
+          // If 0 (maybe no quantity column found and default failed), just use row length
+          if (totalAssets === 0 && subData.length > 0) totalAssets = subData.length;
+          
+          result.subscriptions.totalAssets = totalAssets;
+        }
+
+        // 2. Process "Users" Tab
+        const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
+        if (userSheetName) {
+          const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
+          result.users.details = userData;
+          
+          let verified = 0;
+          let unverified = 0;
+
+          userData.forEach((row: any) => {
+            // Look for "Status" column
+            const status = String(Object.values(row).find(v => String(v).toLowerCase().includes('verified')) || '').toLowerCase();
+            if (status.includes('unverified')) {
+              unverified++;
+            } else if (status.includes('verified')) {
+              verified++;
+            } else {
+              // Fallback heuristic if column name isn't obvious
+              unverified++; // Assume unverified if unknown for now, or just leave?
+            }
+          });
+          result.users.verified = verified;
+          result.users.unverified = unverified;
+        }
+
+        // 3. Process "Usage" Tab
+        const usageSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('usage'));
+        if (usageSheetName) {
+          const usageData = utils.sheet_to_json(workbook.Sheets[usageSheetName]);
+          
+          // Helper to find column values flexibly
+          const getValue = (row: any, keys: string[]) => {
+            for (const k of keys) {
+              const foundKey = Object.keys(row).find(rk => rk.toLowerCase().includes(k.toLowerCase()));
+              if (foundKey) return row[foundKey];
+            }
+            return null;
+          };
+
+          const usageByProduct: Record<string, number> = {};
+          const usageByUserProduct: Record<string, Record<string, number>> = {};
+
+          usageData.forEach((row: any) => {
+            const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
+            const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
+            const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
+            const days = Number(daysStr) || 1; // Assuming each row might be a session or aggregated day count
+
+            // Total Usage by Product
+            usageByProduct[product] = (usageByProduct[product] || 0) + days;
+
+            // Usage by User for specific products
+            // Target products: AutoCAD, Revit, Civil 3D, Navisworks, Inventor, Fusion
+            const targetProducts = ['AutoCAD', 'Revit', 'Civil 3D', 'Navisworks', 'Inventor', 'Fusion'];
+            const isTarget = targetProducts.some(t => String(product).toLowerCase().includes(t.toLowerCase()));
+
+            if (isTarget || true) { // Analyzing all for now, filter later if strictly needed
+              if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
+              usageByUserProduct[user][product] = (usageByUserProduct[user][product] || 0) + days;
+            }
+          });
+
+          result.usage.totalDaysByProduct = usageByProduct;
+          result.usage.totalDaysByUserProduct = usageByUserProduct;
+          
+          // Prepare Chart Data
+          result.usage.chartData = Object.entries(usageByProduct)
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 10); // Top 10
+
+          // Identify Flex Candidates (< 84 days)
+          const flexCandidates: FlexCandidate[] = [];
+          
+          // Need to parse names from email or user field if separated
+          Object.entries(usageByUserProduct).forEach(([user, products]) => {
+            Object.entries(products).forEach(([product, days]) => {
+              if (days < 84) {
+                // Try to parse First/Last name
+                let firstName = '';
+                let lastName = '';
+                let email = user;
+
+                if (user.includes('@')) {
+                  // Email format: first.last@domain.com
+                  const parts = user.split('@')[0].split('.');
+                  if (parts.length >= 2) {
+                    firstName = parts[0];
+                    lastName = parts[1];
+                  } else {
+                    firstName = parts[0];
+                  }
+                } else {
+                  // Name format "First Last"
+                  const parts = user.split(' ');
+                  if (parts.length >= 2) {
+                    firstName = parts[0];
+                    lastName = parts.slice(1).join(' ');
+                  } else {
+                    firstName = user;
+                  }
+                }
+
+                // Capitalize
+                const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+                firstName = capitalize(firstName);
+                lastName = capitalize(lastName);
+
+                flexCandidates.push({
+                  firstName,
+                  lastName,
+                  email,
+                  product,
+                  daysUsed: days
+                });
+              }
+            });
+          });
+          
+          result.usage.flexCandidates = flexCandidates.sort((a, b) => a.daysUsed - b.daysUsed);
+        }
+
+        resolve(result);
+      } catch (error) {
+        reject(error);
+      }
+    };
+
+    reader.onerror = (error) => reject(error);
+    reader.readAsBinaryString(file);
+  });
+};

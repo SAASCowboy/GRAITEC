@@ -1,0 +1,72 @@
+import { useState, useCallback } from 'react';
+import { Upload, FileSpreadsheet, AlertCircle } from 'lucide-react';
+import { useDropzone } from 'react-dropzone';
+import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
+
+interface FileUploadProps {
+  onFileUpload: (file: File) => void;
+  isLoading?: boolean;
+}
+
+export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      onFileUpload(acceptedFiles[0]);
+    }
+  }, [onFileUpload]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+      'application/vnd.ms-excel': ['.xls'],
+      'text/csv': ['.csv']
+    },
+    maxFiles: 1
+  });
+
+  return (
+    <div className="w-full max-w-2xl mx-auto">
+      <div
+        {...getRootProps()}
+        className={cn(
+          "relative group cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-all duration-300 ease-in-out",
+          isDragActive 
+            ? "border-primary bg-primary/5 scale-[1.02]" 
+            : "border-border bg-card hover:border-primary/50 hover:bg-accent/50",
+          isLoading ? "opacity-50 pointer-events-none" : ""
+        )}
+      >
+        <input {...getInputProps()} data-testid="input-file-upload" />
+        
+        <div className="flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
+          <div className={cn(
+            "p-4 rounded-full bg-primary/10 transition-transform duration-300 group-hover:scale-110",
+            isDragActive ? "scale-110" : ""
+          )}>
+            {isLoading ? (
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            ) : (
+              <Upload className="w-8 h-8 text-primary" />
+            )}
+          </div>
+          
+          <div className="space-y-2">
+            <h3 className="text-xl font-semibold tracking-tight">
+              {isDragActive ? "Drop the file here" : "Upload usage report"}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+              Drag and drop your CSV or Excel file here, or click to browse.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1 rounded-full border border-border/50">
+            <FileSpreadsheet className="w-3 h-3" />
+            <span>Supports .xlsx, .xls, .csv</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
