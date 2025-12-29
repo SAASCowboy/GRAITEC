@@ -187,6 +187,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Filter to ONLY include allowed products for Flex calculation
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
+
+               // Explicitly exclude "Cloud Model for Revit"
+               if (lowerName.includes('cloud model for revit')) return false;
+
                return ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()));
             });
 
