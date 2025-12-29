@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -9,35 +10,92 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Download } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ExternalLink, Download, Calculator, DollarSign, ArrowRight } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
+import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 
 interface FlexCandidatesProps {
   candidates: FlexCandidate[];
 }
 
 export function FlexCandidates({ candidates }: FlexCandidatesProps) {
-  const handleDownload = () => {
-    const ws = XLSX.utils.json_to_sheet(candidates);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Flex Candidates");
-    XLSX.writeFile(wb, "flex_candidates.xlsx");
+  // State for selected candidates to "optimize"
+  const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
+  
+  // Handlers for selection
+  const toggleCandidate = (email: string) => {
+    setSelectedCandidates(prev => ({
+      ...prev,
+      [email]: !prev[email]
+    }));
   };
+
+  const toggleAll = () => {
+    const allSelected = candidates.every(c => selectedCandidates[c.email]);
+    if (allSelected) {
+      setSelectedCandidates({});
+    } else {
+      const newSelected: Record<string, boolean> = {};
+      candidates.forEach(c => newSelected[c.email] = true);
+      setSelectedCandidates(newSelected);
+    }
+  };
+
+  const handleDownload = () => {
+    const ws = XLSX.utils.json_to_sheet(candidates.map(c => {
+      const subCost = getSubscriptionCost(c.currentSubscription);
+      const flexCost = calculateFlexCost(c.product, c.daysUsed);
+      const savings = subCost - flexCost;
+      
+      return {
+        ...c,
+        subscriptionCost: subCost,
+        estimatedFlexCost: flexCost,
+        potentialSavings: savings
+      };
+    }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Flex Candidates Analysis");
+    XLSX.writeFile(wb, "flex_candidates_optimization.xlsx");
+  };
+
+  // Calculate summary of savings for selected users
+  const calculateTotalSavings = () => {
+    let totalSavings = 0;
+    let totalSubscriptionCost = 0;
+    let totalFlexCost = 0;
+
+    candidates.forEach(c => {
+      if (selectedCandidates[c.email]) {
+        const subCost = getSubscriptionCost(c.currentSubscription);
+        const flexCost = calculateFlexCost(c.product, c.daysUsed);
+        totalSubscriptionCost += subCost;
+        totalFlexCost += flexCost;
+        totalSavings += (subCost - flexCost);
+      }
+    });
+
+    return { totalSavings, totalSubscriptionCost, totalFlexCost };
+  };
+
+  const { totalSavings, totalSubscriptionCost, totalFlexCost } = calculateTotalSavings();
+  const selectedCount = Object.values(selectedCandidates).filter(Boolean).length;
 
   return (
     <Card className="col-span-1 lg:col-span-3">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <CardTitle>Flex Model Candidates</CardTitle>
           <CardDescription>
-            Users with less than 84 days of usage per year. Consider switching them to Flex tokens.
+            Select users to calculate potential savings by switching them to Flex tokens.
           </CardDescription>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleDownload}>
             <Download className="mr-2 h-4 w-4" />
-            Export List
+            Export Analysis
           </Button>
           <Button variant="default" size="sm" asChild>
             <a href="https://www.autodesk.com/buying/flex/estimator-tool" target="_blank" rel="noopener noreferrer">
@@ -46,53 +104,120 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
           </Button>
         </div>
       </CardHeader>
+      
+      <div className="px-6 pb-2">
+        {selectedCount > 0 && (
+          <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-800 rounded-full">
+                <Calculator className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-emerald-900 dark:text-emerald-100">Optimization Summary</h4>
+                <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                  Switching <span className="font-bold">{selectedCount}</span> users to Flex
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-6">
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Current Cost</p>
+                <p className="font-mono text-lg text-muted-foreground line-through decoration-red-500/50">
+                  ${totalSubscriptionCost.toLocaleString()}
+                </p>
+              </div>
+              <ArrowRight className="text-muted-foreground" />
+              <div className="text-right">
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 uppercase tracking-wider font-semibold">New Flex Cost</p>
+                <p className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                  ${totalFlexCost.toLocaleString()}
+                </p>
+              </div>
+               <div className="bg-emerald-100 dark:bg-emerald-800 px-4 py-2 rounded-md border border-emerald-200 dark:border-emerald-700">
+                <p className="text-xs text-emerald-800 dark:text-emerald-200 uppercase tracking-wider font-bold">Est. Savings</p>
+                <p className="font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  ${totalSavings.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       <CardContent>
-        <div className="max-h-[400px] overflow-auto rounded-md border">
+        <div className="max-h-[500px] overflow-auto rounded-md border">
           <Table>
-            <TableHeader className="bg-muted/50 sticky top-0">
+            <TableHeader className="bg-muted/50 sticky top-0 z-10">
               <TableRow>
+                <TableHead className="w-[50px]">
+                  <Checkbox 
+                    checked={candidates.length > 0 && selectedCount === candidates.length}
+                    onCheckedChange={toggleAll}
+                  />
+                </TableHead>
                 <TableHead>User Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Current Subscription</TableHead>
                 <TableHead>Products Used</TableHead>
-                <TableHead className="text-right">Total Usage Days</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead className="text-right">Usage</TableHead>
+                <TableHead className="text-right">Optimization</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {candidates.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center">
+                  <TableCell colSpan={7} className="h-24 text-center">
                     No candidates found or no data loaded.
                   </TableCell>
                 </TableRow>
               ) : (
-                candidates.map((candidate, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">
-                      {candidate.firstName} {candidate.lastName}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{candidate.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="font-normal text-xs">
-                        {candidate.currentSubscription || 'Unknown'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="font-normal">
-                        {candidate.product}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-mono">
-                      {candidate.daysUsed}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="text-emerald-600 text-xs font-medium">
-                        Switch to Flex
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))
+                candidates.map((candidate, i) => {
+                  const subCost = getSubscriptionCost(candidate.currentSubscription);
+                  const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
+                  const savings = subCost - flexCost;
+                  const isSelected = !!selectedCandidates[candidate.email];
+
+                  return (
+                    <TableRow key={i} className={isSelected ? "bg-muted/30" : ""}>
+                      <TableCell>
+                        <Checkbox 
+                          checked={isSelected}
+                          onCheckedChange={() => toggleCandidate(candidate.email)}
+                        />
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {candidate.firstName} {candidate.lastName}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-xs">{candidate.email}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="font-normal text-xs whitespace-nowrap">
+                          {candidate.currentSubscription || 'Unknown'}
+                        </Badge>
+                        <div className="text-[10px] text-muted-foreground mt-1">Est. ${subCost}/yr</div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="font-normal text-xs">
+                          {candidate.product}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-sm">
+                        {candidate.daysUsed}d
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex flex-col items-end gap-1">
+                          <div className="flex items-center gap-1 text-emerald-600 font-medium text-sm">
+                            <DollarSign className="w-3 h-3" />
+                            {savings > 0 ? savings.toLocaleString() : 0} savings
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">
+                            Est. cost: ${flexCost.toLocaleString()}
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>
