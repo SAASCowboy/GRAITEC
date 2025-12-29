@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
@@ -8,6 +8,15 @@ import { Button } from "@/components/ui/button";
 interface UsageChartsProps {
   data: Array<{ name: string; value: number }>;
 }
+
+const COLORS = [
+  'hsl(var(--chart-1))', 
+  'hsl(var(--chart-2))', 
+  'hsl(var(--chart-3))', 
+  'hsl(var(--chart-4))', 
+  'hsl(var(--chart-5))',
+  'hsl(var(--muted-foreground))' // Color for "Others"
+];
 
 export function UsageCharts({ data }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(true);
@@ -23,48 +32,56 @@ export function UsageCharts({ data }: UsageChartsProps) {
             </Button>
           </CollapsibleTrigger>
           <div className="space-y-1.5">
-            <CardTitle>Usage by Product</CardTitle>
-            <CardDescription>Top 10 products by total usage days</CardDescription>
+            <CardTitle>Usage Distribution</CardTitle>
+            <CardDescription>Top 5 products vs Others (by usage days)</CardDescription>
           </div>
         </div>
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <CardContent className="pl-2 pt-6">
             <div className="h-[350px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-muted" />
-                  <XAxis 
-                    dataKey="name" 
-                    stroke="currentColor" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false}
-                    className="text-muted-foreground"
-                    tickFormatter={(value) => value.length > 10 ? `${value.substring(0, 10)}...` : value}
-                  />
-                  <YAxis 
-                    stroke="currentColor" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false}
-                    className="text-muted-foreground"
-                    tickFormatter={(value) => `${value}d`}
-                  />
-                  <Tooltip 
-                    cursor={{ fill: 'transparent' }}
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                    
+                      return percent > 0.05 ? (
+                        <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-xs font-bold pointer-events-none drop-shadow-md">
+                          {`${(percent * 100).toFixed(0)}%`}
+                        </text>
+                      ) : null;
+                    }}
+                    outerRadius={120}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="hsl(var(--background))" strokeWidth={2} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))', 
                       borderColor: 'hsl(var(--border))',
                       borderRadius: 'var(--radius)',
                       color: 'hsl(var(--foreground))'
                     }}
+                    formatter={(value: number) => [`${value} days`, 'Usage']}
                   />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]}>
-                     {data.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={index % 2 === 0 ? "hsl(var(--primary))" : "hsl(var(--primary)/0.8)"} />
-                      ))}
-                  </Bar>
-                </BarChart>
+                  <Legend 
+                    layout="vertical" 
+                    verticalAlign="middle" 
+                    align="right"
+                    formatter={(value, entry: any) => <span className="text-sm text-foreground ml-2">{value}</span>}
+                  />
+                </PieChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
