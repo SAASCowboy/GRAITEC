@@ -1,21 +1,21 @@
-// Constants for Autodesk Pricing (Estimated Public Pricing for Estimation)
+// Constants for Autodesk Pricing (Estimated Public Pricing 2025)
 // In a real app, this would come from an API or configuration
 export const PRICING = {
   // Subscription Annual Cost (Estimated USD)
   SUBSCRIPTIONS: {
-    'AEC Collection': 3555,
-    'Architecture Engineering & Construction Collection': 3555,
-    'Product Design & Manufacturing Collection': 3115,
+    'AEC Collection': 2825,
+    'Architecture Engineering & Construction Collection': 2825,
+    'Product Design & Manufacturing Collection': 2590,
     'Media & Entertainment Collection': 2770,
-    'AutoCAD': 2030,
-    'Revit': 2935,
-    'Civil 3D': 2935,
-    'Inventor': 2590,
-    'Navisworks Manage': 1180,
-    '3ds Max': 1955,
-    'Maya': 1955,
-    'Fusion 360': 545,
-    'Fusion': 545,
+    'AutoCAD': 1930,
+    'Revit': 2765,
+    'Civil 3D': 2640,
+    'Inventor': 2440,
+    'Navisworks Manage': 2400,
+    '3ds Max': 1875,
+    'Maya': 1875,
+    'Fusion 360': 680,
+    'Fusion': 680,
     'Unknown': 2000 // Fallback average
   },
   // Token Cost per Day (Flex Model)
