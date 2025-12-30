@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Slider } from "@/components/ui/slider";
 import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
@@ -28,6 +29,7 @@ interface FlexCandidatesProps {
 
 export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [threshold, setThreshold] = useState(50);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
   const filteredCandidates = candidates.filter(c => {
@@ -53,10 +55,14 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
     }
   };
 
-  const selectUnder50Days = () => {
-    const newSelected: Record<string, boolean> = { ...selectedCandidates };
+  const handleSliderChange = (values: number[]) => {
+    const newVal = values[0];
+    setThreshold(newVal);
+    
+    // Auto-select candidates under the threshold
+    const newSelected: Record<string, boolean> = {};
     filteredCandidates.forEach(c => {
-      if (c.daysUsed < 50) {
+      if (c.daysUsed <= newVal) {
         newSelected[c.email] = true;
       }
     });
@@ -122,14 +128,27 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={selectUnder50Days}>
-              <Filter className="mr-2 h-4 w-4" />
-              Select &lt; 50 Days
-            </Button>
+          <div className="flex gap-4 items-center">
+            {/* Slider Control */}
+            <div className="flex items-center gap-4 border rounded-md px-3 py-2 bg-muted/20">
+              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
+                Max Usage: <span className="text-foreground font-bold tabular-nums">{threshold}d</span>
+              </span>
+              <Slider
+                value={[threshold]}
+                min={1}
+                max={84}
+                step={1}
+                onValueChange={handleSliderChange}
+                className="w-[120px]"
+              />
+            </div>
+
+            <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
+
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
-              Export Analysis
+              Export
             </Button>
             <Button variant="default" size="sm" asChild>
               <a href="https://www.autodesk.com/buying/flex/estimator-tool" target="_blank" rel="noopener noreferrer">
