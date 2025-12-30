@@ -29,7 +29,7 @@ interface FlexCandidatesProps {
 
 export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [threshold, setThreshold] = useState(50);
+  const [threshold, setThreshold] = useState(1);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
   const filteredCandidates = candidates.filter(c => {
