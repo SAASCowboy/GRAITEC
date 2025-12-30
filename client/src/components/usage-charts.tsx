@@ -119,21 +119,21 @@ export function UsageCharts({ data }: UsageChartsProps) {
           </div>
           
           {insights.length > 0 && (
-            <div className="bg-muted/50 border border-primary/20 rounded-lg overflow-hidden">
+            <div className="bg-red-50 border border-red-200 rounded-lg overflow-hidden">
                 <div 
-                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/80 transition-colors"
+                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-red-100 transition-colors"
                     onClick={() => setIsInsightsOpen(!isInsightsOpen)}
                 >
                     <div className="flex items-center gap-2">
-                        <Lightbulb className="h-4 w-4 text-primary" />
-                        <h4 className="text-primary font-semibold text-sm">Key Insights ({insights.length})</h4>
+                        <Lightbulb className="h-4 w-4 text-red-600" />
+                        <h4 className="text-red-700 font-semibold text-sm">Key Insights ({insights.length})</h4>
                     </div>
-                    <ChevronDown className={`h-4 w-4 text-primary transition-transform duration-200 ${isInsightsOpen ? "-rotate-180" : ""}`} />
+                    <ChevronDown className={`h-4 w-4 text-red-600 transition-transform duration-200 ${isInsightsOpen ? "-rotate-180" : ""}`} />
                 </div>
                 
                 {isInsightsOpen && (
                     <div className="px-4 pb-4 animate-in slide-in-from-top-2 fade-in duration-200">
-                        <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground pt-2 border-t border-primary/10">
+                        <ul className="list-disc pl-4 space-y-1 text-sm text-red-900/80 pt-2 border-t border-red-200">
                         {insights.map((insight, i) => (
                             <li 
                             key={i}
