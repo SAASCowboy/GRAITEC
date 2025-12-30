@@ -119,8 +119,8 @@ export default function Dashboard() {
             />
 
             <div className="grid gap-4 md:grid-cols-1">
-               <UsageCharts data={data.usage.chartData} />
                <SubscriptionList subscriptions={data.subscriptions.list} />
+               <UsageCharts data={data.usage.chartData} />
                <FlexCandidates 
                  candidates={data.usage.flexCandidates} 
                  selectedCandidates={selectedCandidates}
