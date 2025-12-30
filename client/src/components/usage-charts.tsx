@@ -124,7 +124,12 @@ export function UsageCharts({ data }: UsageChartsProps) {
               <AlertDescription>
                 <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground">
                   {insights.map((insight, i) => (
-                    <li key={i}>{insight}</li>
+                    <li 
+                      key={i}
+                      className={insight.startsWith("Recommendation:") ? "text-blue-600 font-medium" : ""}
+                    >
+                      {insight}
+                    </li>
                   ))}
                 </ul>
               </AlertDescription>
