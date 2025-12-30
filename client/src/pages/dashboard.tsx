@@ -63,7 +63,7 @@ export default function Dashboard() {
   }, [data, selectedCandidates]);
 
   return (
-    <div className="min-h-screen bg-[#F6F4F9]">
+    <div className="min-h-screen bg-[#1a0b2e]">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -85,8 +85,8 @@ export default function Dashboard() {
             className="py-12"
           >
             <div className="text-center mb-10 space-y-2">
-              <h2 className="text-3xl font-bold tracking-tight">Optimize your Autodesk investment</h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              <h2 className="text-3xl font-bold tracking-tight text-white">Optimize your Autodesk investment</h2>
+              <p className="text-slate-300 text-lg max-w-2xl mx-auto">
                 Upload your usage report to identify unused subscriptions, verify users, and find candidates for Flex token savings.
               </p>
             </div>
@@ -99,10 +99,10 @@ export default function Dashboard() {
             className="space-y-8"
           >
             <div className="flex justify-between items-center">
-               <h2 className="text-2xl font-bold tracking-tight">Dashboard Overview</h2>
+               <h2 className="text-2xl font-bold tracking-tight text-white">Dashboard Overview</h2>
                <button 
                  onClick={() => setData(null)}
-                 className="text-sm text-muted-foreground hover:text-primary transition-colors underline"
+                 className="text-sm text-slate-300 hover:text-white transition-colors underline"
                >
                  Upload new file
                </button>
