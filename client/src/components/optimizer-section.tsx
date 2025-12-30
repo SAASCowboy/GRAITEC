@@ -328,6 +328,12 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
           condition: hasUsage(['inventor']),
           type: "training",
           price: 3000
+        },
+        {
+          text: "ASA Support",
+          condition: true,
+          type: "service",
+          price: 150 * (data.users.details?.length || 0)
         }
       ]
     },
