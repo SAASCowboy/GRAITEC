@@ -413,7 +413,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
           const { score, label, color, rationale } = calculateScore(section.title);
           
           return (
-            <Card key={index} className="bg-card/50 border-primary/10 hover:border-primary/30 transition-colors flex flex-col">
+            <Card key={index} className="bg-black border-primary/10 hover:border-primary/30 transition-colors flex flex-col">
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <div className="p-2 bg-primary/10 rounded-lg">
