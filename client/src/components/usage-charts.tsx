@@ -61,7 +61,22 @@ export function UsageCharts({ data }: UsageChartsProps) {
       findings.push("Low visibility on Data Management tool usage. Recommended to review if project data is being managed centrally via Vault or Autodesk Construction Cloud.");
     }
 
-    return findings.slice(0, 3);
+    // 4. Manufacturing vs Visualization
+    const mfgTools = ['inventor', 'fusion', 'alias'];
+    const vizTools = ['3ds max', 'maya', 'v-ray', 'arnold'];
+    
+    const hasMfg = lowerNames.some(name => mfgTools.some(tool => name.includes(tool)));
+    const hasViz = lowerNames.some(name => vizTools.some(tool => name.includes(tool)));
+
+    if (hasMfg) {
+        findings.push("Manufacturing capabilities detected (Inventor/Fusion). Consider exploring Generative Design or Nesting utilities to optimize material usage and production.");
+    }
+
+    if (hasViz) {
+        findings.push("High-end visualization tools detected. Verify if cloud rendering credits are being utilized efficiently vs. local rendering hardware.");
+    }
+
+    return findings.slice(0, 5);
   }, [data]);
 
   return (
