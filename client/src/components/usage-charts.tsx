@@ -22,6 +22,7 @@ const COLORS = [
 
 export function UsageCharts({ data }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isInsightsOpen, setIsInsightsOpen] = useState(false);
 
   const top10 = data.slice(0, 10);
   const top20 = data.slice(0, 20);
@@ -118,22 +119,33 @@ export function UsageCharts({ data }: UsageChartsProps) {
           </div>
           
           {insights.length > 0 && (
-            <Alert className="bg-muted/50 border-primary/20">
-              <Lightbulb className="h-4 w-4 text-primary" />
-              <AlertTitle className="text-primary font-semibold mb-2">Key Insights</AlertTitle>
-              <AlertDescription>
-                <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground">
-                  {insights.map((insight, i) => (
-                    <li 
-                      key={i}
-                      className={insight.startsWith("Recommendation:") ? "text-blue-600 font-medium" : ""}
-                    >
-                      {insight}
-                    </li>
-                  ))}
-                </ul>
-              </AlertDescription>
-            </Alert>
+            <div className="bg-muted/50 border border-primary/20 rounded-lg overflow-hidden">
+                <div 
+                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/80 transition-colors"
+                    onClick={() => setIsInsightsOpen(!isInsightsOpen)}
+                >
+                    <div className="flex items-center gap-2">
+                        <Lightbulb className="h-4 w-4 text-primary" />
+                        <h4 className="text-primary font-semibold text-sm">Key Insights ({insights.length})</h4>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 text-primary transition-transform duration-200 ${isInsightsOpen ? "-rotate-180" : ""}`} />
+                </div>
+                
+                {isInsightsOpen && (
+                    <div className="px-4 pb-4 animate-in slide-in-from-top-2 fade-in duration-200">
+                        <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground pt-2 border-t border-primary/10">
+                        {insights.map((insight, i) => (
+                            <li 
+                            key={i}
+                            className={insight.startsWith("Recommendation:") ? "text-blue-600 font-medium" : ""}
+                            >
+                            {insight}
+                            </li>
+                        ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
           )}
         </div>
         
