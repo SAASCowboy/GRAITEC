@@ -76,6 +76,27 @@ export function UsageCharts({ data }: UsageChartsProps) {
         findings.push("High-end visualization tools detected. Verify if cloud rendering credits are being utilized efficiently vs. local rendering hardware.");
     }
 
+    // 5. Service Recommendations
+    if (bimDays > 10) {
+        findings.push("Recommendation: Enhance team efficiency with 'Revit Productivity Training' or 'BIM Management Services' to optimize your high Revit usage.");
+    }
+
+    if (cadDays > 50) {
+        findings.push("Recommendation: Consider 'AutoCAD Advanced Training' to ensure your team is leveraging the full power of AutoCAD toolsets.");
+    }
+
+    if (hasMfg) {
+        findings.push("Recommendation: Adopt 'Inventor Professional Productivity Training' or 'Vault Professional Up and Ready' to streamline your manufacturing data management.");
+    }
+    
+    if (hasMgmt) {
+        findings.push("Recommendation: Maximize your investment with 'Autodesk Build Essentials' or 'Vault Health Check' services to ensure robust data security.");
+    }
+    
+    if (lowerNames.some(n => n.includes('civil 3d'))) {
+        findings.push("Recommendation: Improve infrastructure workflows with 'Civil 3D Essentials Training' or 'Project Mentoring' services.");
+    }
+
     return findings.slice(0, 5);
   }, [data]);
 
