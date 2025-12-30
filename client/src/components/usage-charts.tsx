@@ -104,7 +104,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
   return (
     <Card className="col-span-1">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <div className="flex flex-col p-6 pb-0 gap-4">
+        <div className="flex flex-col p-6 pb-7 gap-4">
           <div className="flex flex-row items-center gap-2">
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
@@ -150,7 +150,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
         </div>
         
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-          <CardContent className="p-6">
+          <CardContent className="p-6 pt-0">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Bar Chart - Top 10 */}
               <div className="h-[400px] w-full">

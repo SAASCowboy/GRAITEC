@@ -24,7 +24,7 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
   return (
     <Card className="col-span-1 lg:col-span-3">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-0">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-7">
           <div className="flex items-center gap-2">
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
@@ -42,7 +42,7 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
         </div>
         
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-          <CardContent className="p-6">
+          <CardContent className="p-6 pt-0">
             <div className="max-h-[400px] overflow-auto rounded-md border">
               <Table>
                 <TableHeader className="bg-muted/50 sticky top-0 z-10">

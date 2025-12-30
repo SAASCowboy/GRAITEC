@@ -112,7 +112,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   return (
     <Card className="col-span-1 lg:col-span-3">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-0">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-7">
         <div className="flex items-center gap-2">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
@@ -160,7 +160,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
       </div>
       
       <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-      <div className="px-6 pb-2 pt-6">
+      <div className="px-6 pb-2 pt-0">
         {selectedCount > 0 && (
           <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
