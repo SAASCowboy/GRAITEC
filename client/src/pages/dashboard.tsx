@@ -4,6 +4,7 @@ import { StatsCards } from "@/components/stats-cards";
 import { UsageCharts } from "@/components/usage-charts";
 import { FlexCandidates } from "@/components/flex-candidates";
 import { SubscriptionList } from "@/components/subscription-list";
+import { OptimizerSection } from "@/components/optimizer-section";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { useToast } from "@/hooks/use-toast";
@@ -119,6 +120,7 @@ export default function Dashboard() {
             />
 
             <div className="grid gap-4 md:grid-cols-1">
+               <OptimizerSection data={data} />
                <SubscriptionList subscriptions={data.subscriptions.list} />
                <UsageCharts data={data.usage.chartData} />
                <FlexCandidates 
