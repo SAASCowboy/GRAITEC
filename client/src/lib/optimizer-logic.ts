@@ -190,6 +190,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Graitec PowerPack for Vault",
           description: "A comprehensive add-on for Autodesk Vault that automates repetitive tasks, enhances data security, and improves search capabilities. Features include advanced watermarking, status-based restrictions, and batch export tools to save hours of manual administration time.",
+          shortDescription: "Enhance Vault with 20+ productivity tools",
           condition: _hasUsage(['vault']),
           type: "service",
           price: 2400
@@ -197,6 +198,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Graitec FileSync for ACC",
           description: "A robust synchronization solution that bridges the gap between local servers and the Autodesk Construction Cloud. It ensures that your project teams always have access to the latest files regardless of their location, eliminating version conflicts and manual uploads.",
+          shortDescription: "Seamlessly sync local files to cloud",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "service",
           price: 1800
@@ -204,6 +206,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Vault Professional Up and Ready",
           description: "An expert-led implementation service designed to get your team up and running with Vault Professional quickly. Includes server configuration, workflow definition, lifecycle state setup, and user training to ensure a successful deployment from day one.",
+          shortDescription: "Expert configuration and implementation",
           condition: _hasUsage(['inventor', 'autocad']) && !_hasUsage(['vault']),
           type: "service",
           price: 8500
@@ -211,6 +214,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Autodesk Docs Essentials",
           description: "A fundamental training course covering the core capabilities of Autodesk Docs. Your team will learn how to manage permissions, conduct design reviews, control document versions, and utilize mobile access, establishing a solid foundation for cloud collaboration.",
+          shortDescription: "Fundamental training for cloud collaboration",
           condition: !_hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "training",
           price: 1000
@@ -223,6 +227,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "BIM Collaborate Pro Essentials",
           description: "In-depth training on real-time Revit cloud worksharing. Topics include central model management, package consumption, timeline visualization, and communication workflows, empowering your team to co-author models seamlessly across different locations.",
+          shortDescription: "Master real-time cloud worksharing",
           condition: _hasUsage(['revit', 'civil 3d']) && !_hasUsage(['collaborate']),
           type: "training",
           price: 1500
@@ -230,6 +235,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Navisworks Manage Essentials",
           description: "Comprehensive instruction on 4D simulation and clash detection. Learn to aggregate models, run interference checks, group clashes, and generate reports. This training is essential for coordinators responsible for validating constructability before construction begins.",
+          shortDescription: "Learn clash detection and coordination",
           condition: _hasUsage(['revit', 'autocad']) && !_hasUsage(['navisworks']),
           type: "training",
           price: 1000
@@ -242,6 +248,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "IDEATE Software Bundle",
           description: "A premium suite of Revit plugins (BIMLink, Explorer, Sticky, Apps, StyleManager) that address key data management challenges. From auditing models to editing massive datasets in Excel, these tools drastically reduce the time spent on model maintenance and quality control.",
+          shortDescription: "Data management and auditing tools",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 2200
@@ -249,6 +256,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Graitec PowerPack for Advance Steel",
           description: "Extends the capabilities of Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
+          shortDescription: "Accelerate modeling and detailing",
           condition: _hasUsage(['advance steel']),
           type: "service",
           price: 1200
@@ -256,6 +264,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Graitec PowerPack for Inventor",
           description: "A productivity toolkit for Inventor users that accelerates design with tools for geometry simplification, batch export, and BOM management. It streamlines the transition from design to manufacturing, reducing clicks and potential errors.",
+          shortDescription: "Productivity add-ons for design automation",
           condition: _hasUsage(['inventor']),
           type: "service",
           price: 1200
@@ -263,6 +272,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Graitec Advanced Design",
           description: "A mature FEM structural analysis solution specifically designed for BIM workflows. It offers bi-directional integration with Revit, advanced meshing, and code-based design for steel, concrete, and timber, allowing engineers to iterate faster.",
+          shortDescription: "FEM Structural Analysis solution",
           condition: _hasUsage(['robot', 'revit']),
           type: "service",
           price: 3500
@@ -270,6 +280,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Revit Template Creation Services",
           description: "Professional development of a standardized Revit template tailored to your firm's graphical standards and project types. Includes pre-loaded families, view templates, browser organization, and shared parameters to ensure consistency across all new projects.",
+          shortDescription: "Custom template development for consistency",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 13500
@@ -282,6 +293,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "IDEATE for Revit Training",
           description: "Specialized training focused on mastering the IDEATE software suite. Users will learn advanced workflows for model auditing, data editing, and warning management, transforming them into BIM power users capable of maintaining pristine model health.",
+          shortDescription: "Deep dive into data management workflows",
           condition: _hasUsage(['revit']),
           type: "training",
           price: 1500
@@ -289,6 +301,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Custom Onboarding Session",
           description: "A structured onboarding program developed specifically for your new hires. We cover your company standards, file management protocols, and core software best practices to reduce the ramp-up time and ensure new team members are productive from week one.",
+          shortDescription: "Tailored adoption strategy for new users",
           condition: _getLowUsage() > 0,
           type: "service",
           price: 2500
@@ -296,6 +309,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Inventor Professional Productivity",
           description: "Advanced training for experienced Inventor users focusing on iLogic automation, model based definition (MBD), and large assembly management. This course is designed to unlock the full potential of the software for complex mechanical design.",
+          shortDescription: "Advanced modeling techniques and automation",
           condition: _hasUsage(['inventor']),
           type: "training",
           price: 3000
@@ -303,6 +317,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "ASA Support",
           description: "Premium technical support providing priority access to GRAITEC's expert application engineers. Includes case management, remote desktop assistance, and proactive health checks to minimize downtime and resolve complex software issues quickly.",
+          shortDescription: "Advanced Support Calculation",
           condition: true,
           type: "service",
           price: 149 * (data.subscriptions.totalAssets || 0)
@@ -315,6 +330,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "Strucsoft MWF Pro Metal",
           description: "The industry-standard Revit add-on for automating light gauge steel framing. It automates the creation of wall, floor, and roof framing, generates shop drawings, and produces CNC data, bridging the gap between design and fabrication.",
+          shortDescription: "Automated metal framing for Revit",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 3900
@@ -322,6 +338,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
         {
           text: "BIM Execution Plan Workshop",
           description: "A collaborative workshop to define and document your BIM standards and project delivery requirements. We help you create a robust BIM Execution Plan (BEP) that clarifies roles, Level of Development (LOD), and exchange formats to align all stakeholders.",
+          shortDescription: "Define standards and project goals",
           condition: _getUsageLevel(['revit', 'civil 3d']) === 'High',
           type: "service",
           price: 2500
