@@ -22,7 +22,7 @@ const COLORS = [
 export function UsageCharts({ data }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(true);
 
-  const top5 = data.slice(0, 5);
+  const top10 = data.slice(0, 10);
   const top20 = data.slice(0, 20);
 
   return (
@@ -43,16 +43,16 @@ export function UsageCharts({ data }: UsageChartsProps) {
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <CardContent className="p-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Bar Chart - Top 5 */}
-              <div className="h-[300px] w-full">
-                <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 5 Products</h4>
+              {/* Bar Chart - Top 10 */}
+              <div className="h-[400px] w-full">
+                <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 10 Products</h4>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={top5} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
+                  <BarChart data={top10} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
                     <XAxis type="number" hide />
                     <YAxis 
                       dataKey="name" 
                       type="category" 
-                      width={100} 
+                      width={120} 
                       tick={{ fontSize: 11 }} 
                       interval={0}
                     />
@@ -67,7 +67,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
                       formatter={(value: number) => [`${value} days`, 'Usage']}
                     />
                     <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                      {top5.map((entry, index) => (
+                      {top10.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Bar>
@@ -78,7 +78,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               {/* List - Top 20 */}
               <div>
                 <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 20 Products</h4>
-                <ScrollArea className="h-[300px] rounded-md border">
+                <ScrollArea className="h-[400px] rounded-md border">
                   <Table>
                     <TableHeader className="bg-muted/50 sticky top-0">
                       <TableRow>
