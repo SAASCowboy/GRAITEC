@@ -434,7 +434,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
               <CardContent className="mt-auto">
                 <div className="space-y-3 pt-3 border-t border-white/5">
                   {section.recommendations.filter(r => r.condition).length > 0 ? (
-                    section.recommendations.filter(r => r.condition).slice(0, 2).map((rec, i) => (
+                    section.recommendations.filter(r => r.condition).map((rec, i) => (
                       <div key={i} className="flex flex-col gap-1 text-sm group cursor-pointer" onClick={() => toggleService(rec.text, rec.price)}>
                         <div className="flex items-start gap-2">
                            <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
