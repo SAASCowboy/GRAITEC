@@ -7,12 +7,13 @@ interface StatsCardsProps {
     totalUsageDays: number;
     unverifiedUsers: number;
     flexCandidatesCount: number;
+    optimizedBudget: number;
   };
 }
 
 export function StatsCards({ stats }: StatsCardsProps) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Assets</CardTitle>
@@ -57,6 +58,21 @@ export function StatsCards({ stats }: StatsCardsProps) {
           </div>
           <p className="text-xs text-amber-700 dark:text-amber-300">
             Using products &lt; 84 days/year
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="border-emerald-200 bg-emerald-50 dark:bg-emerald-900/10 dark:border-emerald-800">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium text-emerald-900 dark:text-emerald-100">Optimized Budget</CardTitle>
+          <div className="h-4 w-4 text-emerald-600 dark:text-emerald-400 font-bold">$</div>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold text-emerald-900 dark:text-emerald-100" data-testid="stat-optimized-budget">
+            ${stats.optimizedBudget.toLocaleString()}
+          </div>
+          <p className="text-xs text-emerald-700 dark:text-emerald-300">
+            Estimated annual savings
           </p>
         </CardContent>
       </Card>

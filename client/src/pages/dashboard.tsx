@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { FileUpload } from "@/components/file-upload";
 import { StatsCards } from "@/components/stats-cards";
 import { UsageCharts } from "@/components/usage-charts";
 import { FlexCandidates } from "@/components/flex-candidates";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
+import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Activity } from "lucide-react";
@@ -33,6 +34,27 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
+
+  const optimizedBudget = useMemo(() => {
+    if (!data) return 0;
+    
+    // Filter candidates same way as FlexCandidates component (ignore unknown subs)
+    const validCandidates = data.usage.flexCandidates.filter(c => 
+      c.currentSubscription && c.currentSubscription !== 'Unknown'
+    );
+
+    let totalSavings = 0;
+    validCandidates.forEach(c => {
+      const subCost = getSubscriptionCost(c.currentSubscription);
+      const flexCost = calculateFlexCost(c.product, c.daysUsed);
+      const savings = subCost - flexCost;
+      if (savings > 0) {
+        totalSavings += savings;
+      }
+    });
+    
+    return totalSavings;
+  }, [data]);
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -85,7 +107,8 @@ export default function Dashboard() {
                 totalAssets: data.subscriptions.totalAssets,
                 totalUsageDays: data.usage.totalUsageDays,
                 unverifiedUsers: data.users.unverified,
-                flexCandidatesCount: data.usage.flexCandidates.length
+                flexCandidatesCount: data.usage.flexCandidates.length,
+                optimizedBudget: optimizedBudget
               }} 
             />
 
