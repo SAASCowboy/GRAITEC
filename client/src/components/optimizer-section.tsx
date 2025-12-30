@@ -445,7 +445,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
                   </p>
                 </div>
 
-                <CardTitle className="text-base mt-2 text-white">{section.title}</CardTitle>
+                <CardTitle className="text-base mt-2 text-yellow-400">{section.title}</CardTitle>
                 <CardDescription className="text-xs min-h-[40px] text-slate-300">{section.description}</CardDescription>
               </CardHeader>
               <CardContent className="mt-auto">
