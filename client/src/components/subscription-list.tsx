@@ -18,11 +18,12 @@ import { Label } from "@/components/ui/label";
 
 interface SubscriptionListProps {
   subscriptions: SubscriptionDetail[];
+  hideFlex: boolean;
+  onHideFlexChange: (hide: boolean) => void;
 }
 
-export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
+export function SubscriptionList({ subscriptions, hideFlex, onHideFlexChange }: SubscriptionListProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [hideFlex, setHideFlex] = useState(false);
   
   const filteredSubscriptions = subscriptions.filter(sub => 
     !hideFlex || !sub.offeringName.toLowerCase().includes('flex')
@@ -58,7 +59,7 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
             <Switch 
                 id="omit-flex" 
                 checked={hideFlex} 
-                onCheckedChange={setHideFlex}
+                onCheckedChange={onHideFlexChange}
                 className="data-[state=checked]:bg-slate-900" 
             />
             <Label htmlFor="omit-flex" className="text-sm font-medium text-slate-700 cursor-pointer">

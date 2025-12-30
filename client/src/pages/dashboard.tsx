@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
   const [servicesCost, setServicesCost] = useState(0);
   const [viewMode, setViewMode] = useState<'dashboard' | 'report'>('dashboard');
+  const [hideFlex, setHideFlex] = useState(false);
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -32,6 +33,7 @@ export default function Dashboard() {
       setSelectedServices(new Set()); // Reset services
       setServicesCost(0); // Reset service cost
       setViewMode('dashboard'); // Reset view
+      setHideFlex(false); // Reset flex filter
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -90,6 +92,19 @@ export default function Dashboard() {
     
     setServicesCost(total);
   }, [data, selectedServices]);
+
+  // Calculate filtered total assets
+  const filteredTotalAssets = useMemo(() => {
+    if (!data) return 0;
+    
+    if (hideFlex) {
+      return data.subscriptions.list
+        .filter(sub => !sub.offeringName.toLowerCase().includes('flex'))
+        .reduce((sum, sub) => sum + (sub.quantity || 0), 0);
+    }
+    
+    return data.subscriptions.totalAssets;
+  }, [data, hideFlex]);
 
   return (
     <div className="min-h-screen bg-[#1a0b2e]">
@@ -165,7 +180,7 @@ export default function Dashboard() {
 
                     <StatsCards 
                     stats={{
-                        totalAssets: data.subscriptions.totalAssets,
+                        totalAssets: filteredTotalAssets,
                         totalUsageDays: data.usage.totalUsageDays,
                         unverifiedUsers: data.users.unverified,
                         flexCandidatesCount: data.usage.flexCandidates.length,
@@ -175,7 +190,11 @@ export default function Dashboard() {
                     />
 
                     <div className="grid gap-4 md:grid-cols-1">
-                    <SubscriptionList subscriptions={data.subscriptions.list} />
+                    <SubscriptionList 
+                        subscriptions={data.subscriptions.list} 
+                        hideFlex={hideFlex}
+                        onHideFlexChange={setHideFlex}
+                    />
                     <UsageCharts data={data.usage.chartData} />
                     <FlexCandidates 
                         candidates={data.usage.flexCandidates} 
