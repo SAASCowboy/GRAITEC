@@ -333,7 +333,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
           text: "ASA Support",
           condition: true,
           type: "service",
-          price: 150 * (data.users.details?.length || 0)
+          price: 149 * (data.subscriptions.totalAssets || 0)
         }
       ]
     },
