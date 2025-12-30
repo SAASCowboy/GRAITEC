@@ -471,7 +471,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
                         </div>
                         <div className="pl-6 ml-0.5">
                            {rec.description && (
-                             <p className="text-[10px] text-slate-400 mb-1 leading-tight">{rec.description}</p>
+                             <p className="text-[10px] text-orange-400 mb-1 leading-tight">{rec.description}</p>
                            )}
                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
                              ${rec.price.toLocaleString()}
