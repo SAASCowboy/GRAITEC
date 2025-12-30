@@ -19,7 +19,7 @@ interface SubscriptionListProps {
 }
 
 export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Card className="col-span-1 lg:col-span-3">

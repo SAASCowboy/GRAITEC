@@ -21,7 +21,7 @@ const COLORS = [
 ];
 
 export function UsageCharts({ data }: UsageChartsProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   const top10 = data.slice(0, 10);
   const top20 = data.slice(0, 20);
