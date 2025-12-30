@@ -1,5 +1,5 @@
 import { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
@@ -30,6 +30,12 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
     title,
     ...calculateSectionScore(title, data)
   }));
+
+  // Get full recommendation details for selected services
+  const allRecommendations = getOptimizerRecommendations(data).flatMap(s => s.recommendations);
+  const selectedServiceDetails = Array.from(selectedServices).map(serviceName => {
+    return allRecommendations.find(r => r.text === serviceName) || { text: serviceName, description: "Service details not available", price: 0 };
+  });
 
   // Flex Analysis
   const validCandidates = data.usage.flexCandidates.filter(c => 
@@ -81,7 +87,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                                     {s.label}
                                 </Badge>
                             </div>
-                            <p className="text-slate-600 text-sm">{s.rationale}</p>
+                            <p className="text-slate-600 text-sm leading-relaxed">{s.rationale}</p>
                         </div>
                     </div>
                 ))}
@@ -215,13 +221,20 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg text-slate-800 border-b pb-2">Selected Enhancements</h3>
-                        {Array.from(selectedServices).map((service, i) => (
-                            <div key={i} className="flex items-center justify-between p-4 border rounded-lg bg-slate-50 border-slate-200">
-                                <div className="flex items-center gap-3">
-                                    <CheckCircle2 className="w-5 h-5 text-blue-600" />
-                                    <span className="font-medium text-slate-700">{service}</span>
+                        {selectedServiceDetails.map((service, i) => (
+                            <div key={i} className="p-4 border rounded-lg bg-slate-50 border-slate-200">
+                                <div className="flex items-center justify-between mb-2">
+                                    <div className="flex items-center gap-3">
+                                        <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                                        <span className="font-medium text-slate-900 text-lg">{service.text}</span>
+                                    </div>
+                                    <span className="font-mono text-slate-600 bg-slate-200 px-2 py-1 rounded text-sm">
+                                        ${service.price?.toLocaleString()}
+                                    </span>
                                 </div>
-                                <ArrowRight className="w-4 h-4 text-slate-300" />
+                                <p className="text-slate-600 text-sm leading-relaxed pl-8">
+                                    {service.description}
+                                </p>
                             </div>
                         ))}
                     </div>

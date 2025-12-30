@@ -48,21 +48,21 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       if (_hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
           score = 5;
           const days = _getDays(['vault professional', 'construction cloud', 'bim 360']);
-          rationale = `Advanced CDE adoption (${days} days detected) enabling secure, centralized model management.`;
+          rationale = `Advanced CDE adoption detected with ${days} days of usage across the team. This indicates a high level of maturity in handling secure, centralized model management, ensuring data integrity and facilitating sophisticated cloud-based workflows. The organization is effectively leveraging premium data environments to mitigate risk and streamline project delivery.`;
       }
       else if (_hasUsage(['vault', 'docs'])) {
           score = 3;
           const days = _getDays(['vault', 'docs']);
-          rationale = `Basic data management detected (${days} days), but opportunities exist for deeper cloud integration.`;
+          rationale = `Basic data management tools are in use (${days} total usage days), providing a fundamental layer of security. However, there are significant opportunities to deepen cloud integration and automation. Moving beyond basic file storage to a fully managed Common Data Environment (CDE) would further reduce version control errors and enhance cross-team accessibility.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
           score = 2;
           const days = _getDays(['revit', 'civil 3d']);
-          rationale = `File-based workflows detected across ${days} days of usage. Risk of data loss and version control issues.`;
+          rationale = `Workflows appear primarily file-based despite ${days} days of complex design tool usage. This reliance on local or network-based file storage introduces high risks regarding data loss, version conflicts, and overwrites. Implementing a structured data management solution is a critical next step to secure intellectual property.`;
       }
       else {
           score = 1;
-          rationale = "No centralized data management detected. High risk to data integrity.";
+          rationale = "No centralized data management system was detected in the usage patterns. This presents a critical risk to data integrity and project continuity. Immediate action is recommended to establish a basic secure repository for all project data.";
       }
       break;
 
@@ -70,31 +70,31 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       if (_hasUsage(['collaborate pro', 'bim 360 design'])) {
           score = 5;
           const days = _getDays(['collaborate pro', 'bim 360 design']);
-          rationale = `Real-time cloud worksharing active (${days} days). High team alignment and efficiency.`;
+          rationale = `Real-time cloud worksharing is actively used (${days} days), demonstrating a mature collaborative environment. The team is effectively breaking down silos between disciplines, enabling simultaneous co-authoring and reducing coordination latency. This high level of alignment minimizes rework and accelerates project timelines.`;
       }
       else if (_hasUsage(['collaborate', 'bim 360 coordinate'])) {
           score = 4;
           const days = _getDays(['collaborate', 'bim 360 coordinate']);
-          rationale = `Cloud coordination active (${days} days), but potential to upgrade to full design collaboration.`;
+          rationale = `Cloud coordination is active with ${days} days of usage, showing a strong commitment to issue resolution. While the team is managing clashes effectively, there is potential to upgrade to full design collaboration (Pro) to enable real-time co-authoring, further closing the gap between design updates and coordination review.`;
       }
       else if (_hasUsage(['navisworks manage'])) {
           score = 3;
           const days = _getDays(['navisworks manage']);
-          rationale = `Clash detection active with Navisworks (${days} days), but likely disconnected from real-time design.`;
+          rationale = `Clash detection is being performed using Navisworks (${days} days), indicating a defined quality control process. However, this workflow appears disconnected from the real-time design environment, likely leading to longer iteration cycles between clash identification and resolution.`;
       }
       else if (_hasUsage(['navisworks'])) {
           score = 2;
           const days = _getDays(['navisworks']);
-          rationale = `Basic review tools used (${days} days). Limited multidisciplinary coordination.`;
+          rationale = `Basic model review tools are being used (${days} days), but multidisciplinary coordination appears limited. The absence of advanced clash detection or cloud-based issue tracking suggests that coordination is manual and reactive, increasing the risk of field conflicts.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
           score = 2;
           const days = _getDays(['revit', 'civil 3d']);
-          rationale = `Siloed design work (${days} days detected). High risk of field clashes and rework.`;
+          rationale = `Design work is happening in silos (${days} days detected) without evidence of integrated coordination tools. This lack of visibility between disciplines creates a high risk of significant rework and clashes being discovered late in the construction documentation phase or on-site.`;
       }
       else {
           score = 1;
-          rationale = "No coordination tools detected. High risk of errors.";
+          rationale = "No specialized coordination tools were detected. The project is at high risk for inter-disciplinary errors and spatial conflicts, which can lead to costly change orders during construction.";
       }
       break;
 
@@ -106,19 +106,19 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       
       if (bimLevel === 'High') {
           score = 5;
-          rationale = `High BIM adoption (${bimDays} days) suggests mature template and family standardization.`;
+          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a mature environment with standardized templates and families. The organization has successfully transitioned from CAD to BIM, leveraging data-rich models to drive efficiency and consistency in deliverables.`;
       }
       else if (bimLevel === 'Medium') {
           score = 3;
-          rationale = `Transitioning to BIM (${bimDays} days vs ${cadDays} CAD days). Standards likely exist but may need enforcement.`;
+          rationale = `The organization is in a transition phase, with ${bimDays} days of BIM usage versus ${cadDays} days of CAD. While BIM standards likely exist, mixed adoption suggests they may not be rigorously enforced or fully understood by all staff. Focusing on standardization could accelerate the full transition.`;
       }
       else if (cadLevel === 'High') {
           score = 2;
-          rationale = `Heavy AutoCAD reliance (${cadDays} days). Standards likely limited to layer/plot styles.`;
+          rationale = `There is a heavy reliance on AutoCAD (${cadDays} days) compared to BIM tools. Standards are likely limited to visual layer and plot styles rather than data-centric BIM standards. This limits the ability to automate schedules, tagging, and other documentation tasks.`;
       }
       else {
           score = 1;
-          rationale = "Low standardized tool usage detected. Inconsistent deliverables likely.";
+          rationale = "Low usage of standardized design tools was detected. Deliverables are likely inconsistent across projects and users, leading to brand dilution and inefficient production workflows.";
       }
       break;
 
@@ -127,19 +127,19 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       
       if (strugglingUsers === 0) {
           score = 5;
-          rationale = "High adoption rates. Few users showing low usage on complex tools.";
+          rationale = "Adoption rates are excellent, with almost no users showing low engagement on complex tools. This suggests effective onboarding and a continuous learning culture where staff are comfortable and productive with their software investments.";
       } else if (strugglingUsers < 5) {
           score = 4;
-          rationale = `Good adoption, but ${strugglingUsers} users show low usage on complex tools. Targeted training recommended.`;
+          rationale = `Overall adoption is good, but ${strugglingUsers} users are showing low usage on complex toolsets. This minor gap suggests that while most staff are enabled, a targeted intervention or "refresher" training for specific individuals could achieve 100% proficiency.`;
       } else if (strugglingUsers < 10) {
           score = 3;
-          rationale = `Adoption gaps detected. ${strugglingUsers} users have low usage on complex BIM/CAD tools.`;
+          rationale = `Adoption gaps are evident, with ${strugglingUsers} users showing low usage on primary BIM/CAD tools. This indicates that a segment of the workforce may be struggling with the transition or lacking the specific skills needed to utilize the software effectively.`;
       } else if (strugglingUsers < 20) {
           score = 2;
-          rationale = `Significant adoption challenges. ${strugglingUsers} users struggling with complex toolsets.`;
+          rationale = `There are significant adoption challenges, with ${strugglingUsers} users struggling to utilize complex software. This represents a substantial waste of license resources and suggests that current training programs are not meeting the needs of the wider team.`;
       } else {
           score = 1;
-          rationale = `Critical skill gaps likely. ${strugglingUsers} users showing minimal usage of complex software investments.`;
+          rationale = `Critical skill gaps are likely present, with ${strugglingUsers} users showing minimal usage of complex software. This widespread lack of adoption points to a systemic issue with onboarding or training that requires a comprehensive skills assessment and education program.`;
       }
       break;
 
@@ -147,21 +147,21 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       if (_hasUsage(['build', 'plangrid', 'takeoff'])) {
           score = 5;
           const days = _getDays(['build', 'plangrid', 'takeoff']);
-          rationale = `Integrated construction lifecycle (${days} days detected). Seamless handover.`;
+          rationale = `An integrated construction lifecycle is active (${days} usage days), connecting design data directly to the field. This seamless handover process minimizes data loss and ensures that the field team is building from the most current information, closing the loop between office and jobsite.`;
       }
       else if (_hasUsage(['bluebeam'])) {
           score = 3;
           const days = _getDays(['bluebeam']);
-          rationale = `Digital markup workflow active (${days} days). Gap to field data.`;
+          rationale = `Digital markup and review workflows are established (${days} usage days), moving away from paper. However, there is a gap between these static markups and connected field data. Integrating these reviews into a cloud-based issue tracking system would streamline the punch list and handover process.`;
       }
       else if (_hasUsage(['docs'])) {
           score = 2;
           const days = _getDays(['docs']);
-          rationale = `Basic cloud document storage (${days} days). Limited field connectivity.`;
+          rationale = `Basic cloud document storage is in use (${days} days), allowing for file sharing. However, limited connectivity to field-specific tools means that construction administration likely relies on disjointed emails and downloaded PDFs, increasing the risk of building from outdated plans.`;
       }
       else {
           score = 1;
-          rationale = "Traditional delivery methods. High risk of information loss.";
+          rationale = "Traditional delivery methods appear to be the norm, with no integrated digital delivery tools detected. This high-friction workflow increases the risk of information loss during handover and makes tracking project status difficult.";
       }
       break;
   }
@@ -189,28 +189,28 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       recommendations: [
         {
           text: "Graitec PowerPack for Vault",
-          description: "Enhance Vault with 20+ productivity tools",
+          description: "A comprehensive add-on for Autodesk Vault that automates repetitive tasks, enhances data security, and improves search capabilities. Features include advanced watermarking, status-based restrictions, and batch export tools to save hours of manual administration time.",
           condition: _hasUsage(['vault']),
           type: "service",
           price: 2400
         },
         {
           text: "Graitec FileSync for ACC",
-          description: "Seamlessly sync local files to cloud",
+          description: "A robust synchronization solution that bridges the gap between local servers and the Autodesk Construction Cloud. It ensures that your project teams always have access to the latest files regardless of their location, eliminating version conflicts and manual uploads.",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "service",
           price: 1800
         },
         {
           text: "Vault Professional Up and Ready",
-          description: "Expert configuration and implementation",
+          description: "An expert-led implementation service designed to get your team up and running with Vault Professional quickly. Includes server configuration, workflow definition, lifecycle state setup, and user training to ensure a successful deployment from day one.",
           condition: _hasUsage(['inventor', 'autocad']) && !_hasUsage(['vault']),
           type: "service",
           price: 8500
         },
         {
           text: "Autodesk Docs Essentials",
-          description: "Fundamental training for cloud collaboration",
+          description: "A fundamental training course covering the core capabilities of Autodesk Docs. Your team will learn how to manage permissions, conduct design reviews, control document versions, and utilize mobile access, establishing a solid foundation for cloud collaboration.",
           condition: !_hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "training",
           price: 1000
@@ -222,14 +222,14 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       recommendations: [
         {
           text: "BIM Collaborate Pro Essentials",
-          description: "Master real-time cloud worksharing",
+          description: "In-depth training on real-time Revit cloud worksharing. Topics include central model management, package consumption, timeline visualization, and communication workflows, empowering your team to co-author models seamlessly across different locations.",
           condition: _hasUsage(['revit', 'civil 3d']) && !_hasUsage(['collaborate']),
           type: "training",
           price: 1500
         },
         {
           text: "Navisworks Manage Essentials",
-          description: "Learn clash detection and coordination",
+          description: "Comprehensive instruction on 4D simulation and clash detection. Learn to aggregate models, run interference checks, group clashes, and generate reports. This training is essential for coordinators responsible for validating constructability before construction begins.",
           condition: _hasUsage(['revit', 'autocad']) && !_hasUsage(['navisworks']),
           type: "training",
           price: 1000
@@ -241,35 +241,35 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       recommendations: [
         {
           text: "IDEATE Software Bundle",
-          description: "Data management and auditing tools",
+          description: "A premium suite of Revit plugins (BIMLink, Explorer, Sticky, Apps, StyleManager) that address key data management challenges. From auditing models to editing massive datasets in Excel, these tools drastically reduce the time spent on model maintenance and quality control.",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 2200
         },
         {
           text: "Graitec PowerPack for Advance Steel",
-          description: "Accelerate modeling and detailing",
+          description: "Extends the capabilities of Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
           condition: _hasUsage(['advance steel']),
           type: "service",
           price: 1200
         },
         {
           text: "Graitec PowerPack for Inventor",
-          description: "Productivity add-ons for design automation",
+          description: "A productivity toolkit for Inventor users that accelerates design with tools for geometry simplification, batch export, and BOM management. It streamlines the transition from design to manufacturing, reducing clicks and potential errors.",
           condition: _hasUsage(['inventor']),
           type: "service",
           price: 1200
         },
         {
           text: "Graitec Advanced Design",
-          description: "FEM Structural Analysis solution",
+          description: "A mature FEM structural analysis solution specifically designed for BIM workflows. It offers bi-directional integration with Revit, advanced meshing, and code-based design for steel, concrete, and timber, allowing engineers to iterate faster.",
           condition: _hasUsage(['robot', 'revit']),
           type: "service",
           price: 3500
         },
         {
           text: "Revit Template Creation Services",
-          description: "Custom template development for consistency",
+          description: "Professional development of a standardized Revit template tailored to your firm's graphical standards and project types. Includes pre-loaded families, view templates, browser organization, and shared parameters to ensure consistency across all new projects.",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 13500
@@ -281,28 +281,28 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       recommendations: [
         {
           text: "IDEATE for Revit Training",
-          description: "Deep dive into data management workflows",
+          description: "Specialized training focused on mastering the IDEATE software suite. Users will learn advanced workflows for model auditing, data editing, and warning management, transforming them into BIM power users capable of maintaining pristine model health.",
           condition: _hasUsage(['revit']),
           type: "training",
           price: 1500
         },
         {
           text: "Custom Onboarding Session",
-          description: "Tailored adoption strategy for new users",
+          description: "A structured onboarding program developed specifically for your new hires. We cover your company standards, file management protocols, and core software best practices to reduce the ramp-up time and ensure new team members are productive from week one.",
           condition: _getLowUsage() > 0,
           type: "service",
           price: 2500
         },
         {
           text: "Inventor Professional Productivity",
-          description: "Advanced modeling techniques and automation",
+          description: "Advanced training for experienced Inventor users focusing on iLogic automation, model based definition (MBD), and large assembly management. This course is designed to unlock the full potential of the software for complex mechanical design.",
           condition: _hasUsage(['inventor']),
           type: "training",
           price: 3000
         },
         {
           text: "ASA Support",
-          description: "Advanced Support Calculation",
+          description: "Premium technical support providing priority access to GRAITEC's expert application engineers. Includes case management, remote desktop assistance, and proactive health checks to minimize downtime and resolve complex software issues quickly.",
           condition: true,
           type: "service",
           price: 149 * (data.subscriptions.totalAssets || 0)
@@ -314,14 +314,14 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       recommendations: [
         {
           text: "Strucsoft MWF Pro Metal",
-          description: "Automated metal framing for Revit",
+          description: "The industry-standard Revit add-on for automating light gauge steel framing. It automates the creation of wall, floor, and roof framing, generates shop drawings, and produces CNC data, bridging the gap between design and fabrication.",
           condition: _hasUsage(['revit']),
           type: "service",
           price: 3900
         },
         {
           text: "BIM Execution Plan Workshop",
-          description: "Define standards and project goals",
+          description: "A collaborative workshop to define and document your BIM standards and project delivery requirements. We help you create a robust BIM Execution Plan (BEP) that clarifies roles, Level of Development (LOD), and exchange formats to align all stakeholders.",
           condition: _getUsageLevel(['revit', 'civil 3d']) === 'High',
           type: "service",
           price: 2500
