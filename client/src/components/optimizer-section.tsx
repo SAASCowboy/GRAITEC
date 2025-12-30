@@ -320,12 +320,6 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       status: "Active",
       recommendations: [
         {
-          text: "Bluebeam Essentials Training",
-          condition: true, // Almost everyone needs this
-          type: "training",
-          price: 1000
-        },
-        {
           text: "BIM Execution Plan Workshop",
           condition: getUsageLevel(['revit', 'civil 3d']) === 'High',
           type: "service",
