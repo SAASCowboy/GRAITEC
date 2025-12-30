@@ -10,10 +10,18 @@ export interface FlexCandidate {
   currentSubscription?: string;
 }
 
+export interface SubscriptionDetail {
+  offeringName: string;
+  startDate?: string;
+  endDate?: string;
+  quantity: number;
+}
+
 export interface AnalysisResult {
   subscriptions: {
     totalAssets: number;
     details: any[];
+    list: SubscriptionDetail[];
   };
   users: {
     verified: number;
@@ -40,7 +48,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const workbook = read(data, { type: 'binary' });
 
         const result: AnalysisResult = {
-          subscriptions: { totalAssets: 0, details: [] },
+          subscriptions: { totalAssets: 0, details: [], list: [] },
           users: { verified: 0, unverified: 0, details: [], userSubscriptions: {} },
           usage: { 
             totalDaysByProduct: {}, 
@@ -51,6 +59,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           },
         };
 
+        // Initialize list early to avoid undefined if sheet check fails
+        result.subscriptions.list = [];
+
         // 1. Process "Subscriptions" Tab
         const subSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('subscription'));
         if (subSheetName) {
@@ -58,6 +69,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.subscriptions.details = subData;
           
           let totalAssets = 0;
+          const subscriptionsList: SubscriptionDetail[] = [];
 
           // Helper to find column values flexibly
           const getValue = (row: any, keys: string[]) => {
@@ -68,23 +80,51 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
              return null;
           };
 
+          const parseDate = (val: any): string | undefined => {
+             if (!val) return undefined;
+             if (typeof val === 'number') {
+                const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+                return date.toISOString().split('T')[0];
+             }
+             const date = new Date(val);
+             if (!isNaN(date.getTime())) {
+                return date.toISOString().split('T')[0];
+             }
+             return undefined;
+          };
+
           subData.forEach((row: any) => {
             const qtyVal = getValue(row, ['Seats', 'Seat', 'Quantity', 'Qty']);
             const qty = Number(qtyVal);
+            const validQty = !isNaN(qty) ? qty : 1;
             
             if (!isNaN(qty)) {
                 totalAssets += qty;
             } else {
-                // If the column exists but is empty, or if no column found, default to 1?
-                // Logic: If it's a subscription row, it represents at least 1 asset.
                 totalAssets += 1;
             }
+
+            // Extract subscription details
+            const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
+            const startDate = parseDate(getValue(row, ['Start Date', 'Term Start', 'Begin Date']));
+            const endDate = parseDate(getValue(row, ['End Date', 'Term End', 'Expiration']));
+
+            subscriptionsList.push({
+                offeringName: String(offeringName),
+                startDate,
+                endDate,
+                quantity: validQty
+            });
           });
           
           // Fallback if loop didn't run or total is 0 (unlikely with subData.length > 0)
           if (totalAssets === 0 && subData.length > 0) totalAssets = subData.length;
           
           result.subscriptions.totalAssets = totalAssets;
+          result.subscriptions.list = subscriptionsList;
+        } else {
+            // Initialize list if no sheet found to avoid undefined errors
+            result.subscriptions.list = [];
         }
 
         // 2. Process "Users" Tab
