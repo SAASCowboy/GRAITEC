@@ -1,40 +1,60 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { AnalysisResult } from "@/lib/excel-parser";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ChevronDown, ChevronUp, Layers, Info } from "lucide-react";
+import { ChevronDown, Layers, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 
 interface ProductVersionAnalysisProps {
   data: AnalysisResult;
 }
 
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1', '#14b8a6'];
+
 export function ProductVersionAnalysis({ data }: ProductVersionAnalysisProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Extract version data
-  const productVersions = data.usage.productVersions || {};
-  
-  // Sort products by total usage days (descending)
-  const sortedProducts = Object.entries(productVersions)
-    .map(([product, versions]) => {
-      const totalDays = Object.values(versions).reduce((sum, days) => sum + days, 0);
-      return { product, versions, totalDays };
-    })
-    .sort((a, b) => b.totalDays - a.totalDays)
-    .filter(item => item.totalDays > 0); // Filter out products with 0 days if any
+  // Extract version data and summarize by year
+  const versionData = useMemo(() => {
+    const productVersions = data.usage.productVersions || {};
+    const versionSummary: Record<string, number> = {};
 
-  // Helper to identify outdated versions (simple heuristic: older than 3 years)
-  const isOutdated = (version: string) => {
-    const currentYear = new Date().getFullYear();
-    const verYear = parseInt(version);
-    // If version is a year (e.g., 2021) and > 3 years old
-    if (!isNaN(verYear) && verYear > 2000 && verYear < currentYear - 3) return true;
-    return false;
+    Object.values(productVersions).forEach(versions => {
+      Object.entries(versions).forEach(([version, days]) => {
+        // Clean version string (e.g., "2024.1" -> "2024")
+        const mainVersion = version.split('.')[0];
+        
+        // Skip "Unknown" or invalid years if needed, but keep for completeness
+        versionSummary[mainVersion] = (versionSummary[mainVersion] || 0) + days;
+      });
+    });
+
+    // Convert to array for Recharts
+    return Object.entries(versionSummary)
+      .map(([name, value]) => ({ name: `v${name}`, value }))
+      .sort((a, b) => b.value - a.value); // Sort by usage
+  }, [data]);
+
+  const totalUsageDays = versionData.reduce((sum, item) => sum + item.value, 0);
+
+  // Custom tooltip for the pie chart
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      const percent = ((data.value / totalUsageDays) * 100).toFixed(1);
+      return (
+        <div className="bg-white p-3 border border-slate-200 shadow-lg rounded-lg">
+          <p className="font-bold text-slate-800">{data.name}</p>
+          <p className="text-sm text-slate-600">
+            {data.value.toLocaleString()} days
+            <span className="text-slate-400 mx-1">|</span>
+            <span className="font-medium text-blue-600">{percent}%</span>
+          </p>
+        </div>
+      );
+    }
+    return null;
   };
 
   return (
@@ -52,10 +72,10 @@ export function ProductVersionAnalysis({ data }: ProductVersionAnalysisProps) {
                 </div>
                 <div>
                   <CardTitle className="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
-                    Version Usage Analysis
+                    Version Year Analysis
                   </CardTitle>
                   <CardDescription className="text-slate-500 mt-1">
-                    Breakdown of software versions being utilized across the organization
+                    Summary of software usage by version year across all products
                   </CardDescription>
                 </div>
               </div>
@@ -68,67 +88,71 @@ export function ProductVersionAnalysis({ data }: ProductVersionAnalysisProps) {
 
         <CollapsibleContent>
           <CardContent className="p-0">
-            {sortedProducts.length > 0 ? (
-              <div className="divide-y divide-slate-100">
-                {sortedProducts.map(({ product, versions, totalDays }) => {
-                  // Sort versions descending (newest first usually)
-                  const sortedVersions = Object.entries(versions)
-                    .sort((a, b) => {
-                        // Try to sort naturally or numerically
-                        const vA = parseFloat(a[0]) || a[0];
-                        const vB = parseFloat(b[0]) || b[0];
-                        if (typeof vA === 'number' && typeof vB === 'number') return vB - vA;
-                        return String(b[0]).localeCompare(String(a[0]));
-                    });
+            {versionData.length > 0 ? (
+              <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div className="h-[300px] w-full relative">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={versionData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={100}
+                        paddingAngle={2}
+                        dataKey="value"
+                        label={({ name, percent }) => percent > 0.05 ? `${name} ${(percent * 100).toFixed(0)}%` : ''}
+                        labelLine={false}
+                      >
+                        {versionData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} strokeWidth={2} stroke="#fff" />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend 
+                        layout="vertical" 
+                        verticalAlign="middle" 
+                        align="right"
+                        wrapperStyle={{ paddingLeft: "20px" }} 
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  
+                  {/* Center Stat */}
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                    <div className="text-2xl font-bold text-slate-800">{versionData.length}</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Versions</div>
+                  </div>
+                </div>
 
-                  // Calculate percentage for valid versions (excluding 'Unknown')
-                  const knownVersionsTotal = sortedVersions
-                    .filter(([v]) => v !== 'Unknown')
-                    .reduce((sum, [_, days]) => sum + days, 0);
-
-                  return (
-                    <div key={product} className="p-6 hover:bg-slate-50/50 transition-colors">
-                      <div className="flex items-baseline justify-between mb-4">
-                        <h4 className="font-bold text-slate-800 text-base">{product}</h4>
-                        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
-                          {totalDays.toLocaleString()} Usage Days
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {sortedVersions.map(([version, days]) => {
-                          const percentage = (days / totalDays) * 100;
-                          const outdated = isOutdated(version);
-
-                          return (
-                            <div key={version} className="bg-white border border-slate-200 rounded-lg p-3 relative overflow-hidden group">
-                              {/* Background progress bar effect */}
-                              <div 
-                                className="absolute bottom-0 left-0 h-1 bg-blue-500/20" 
-                                style={{ width: `${percentage}%` }}
-                              />
-                              
-                              <div className="flex justify-between items-start mb-2 relative z-10">
-                                <Badge variant={outdated ? "destructive" : "secondary"} className={`
-                                  ${outdated ? 'bg-red-50 text-red-700 hover:bg-red-100 border-red-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'}
-                                  font-mono text-xs border
-                                `}>
-                                  v{version}
-                                </Badge>
-                                <span className="font-bold text-slate-700 text-sm">{Math.round(percentage)}%</span>
-                              </div>
-                              
-                              <div className="flex justify-between items-end relative z-10">
-                                <span className="text-xs text-slate-500 font-medium">Usage</span>
-                                <span className="text-sm font-semibold text-slate-900">{days.toLocaleString()} days</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                <div className="space-y-6">
+                    <div>
+                        <h4 className="font-bold text-slate-900 text-lg mb-2">Usage Distribution</h4>
+                        <p className="text-slate-500 text-sm leading-relaxed">
+                            This chart aggregates usage days for all Autodesk products by their version year. 
+                            A high concentration of usage in older versions indicates an opportunity to standardize 
+                            workflows on the latest releases to improve performance and file compatibility.
+                        </p>
                     </div>
-                  );
-                })}
+
+                    <div className="space-y-3">
+                        <h5 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Versions by Usage</h5>
+                        {versionData.slice(0, 3).map((item, i) => (
+                            <div key={item.name} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }}></div>
+                                    <span className="font-medium text-slate-700">{item.name}</span>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <span className="text-sm text-slate-500">{item.value.toLocaleString()} days</span>
+                                    <span className="text-xs font-bold bg-white px-2 py-1 rounded border border-slate-200 min-w-[3rem] text-center">
+                                        {((item.value / totalUsageDays) * 100).toFixed(1)}%
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
               </div>
             ) : (
               <div className="p-12 text-center">
