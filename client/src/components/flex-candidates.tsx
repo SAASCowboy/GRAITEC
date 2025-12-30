@@ -53,6 +53,16 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
     }
   };
 
+  const selectUnder50Days = () => {
+    const newSelected: Record<string, boolean> = { ...selectedCandidates };
+    filteredCandidates.forEach(c => {
+      if (c.daysUsed < 50) {
+        newSelected[c.email] = true;
+      }
+    });
+    onSelectionChange(newSelected);
+  };
+
   const handleDownload = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
       const subCost = getSubscriptionCost(c.currentSubscription);
@@ -113,6 +123,10 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
           <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={selectUnder50Days}>
+              <Filter className="mr-2 h-4 w-4" />
+              Select &lt; 50 Days
+            </Button>
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
               Export Analysis
