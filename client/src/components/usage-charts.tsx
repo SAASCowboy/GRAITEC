@@ -41,62 +41,64 @@ export function UsageCharts({ data }: UsageChartsProps) {
           </div>
         </div>
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-          <CardContent className="pl-6 pt-6 space-y-8">
-            {/* Bar Chart - Top 5 */}
-            <div className="h-[250px] w-full">
-              <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 5 Products</h4>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={top5} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
-                  <XAxis type="number" hide />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    width={100} 
-                    tick={{ fontSize: 11 }} 
-                    interval={0}
-                  />
-                  <RechartsTooltip 
-                    cursor={{ fill: 'hsl(var(--muted)/0.4)' }}
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      borderColor: 'hsl(var(--border))',
-                      borderRadius: 'var(--radius)',
-                      color: 'hsl(var(--foreground))'
-                    }}
-                    formatter={(value: number) => [`${value} days`, 'Usage']}
-                  />
-                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                    {top5.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Bar Chart - Top 5 */}
+              <div className="h-[300px] w-full">
+                <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 5 Products</h4>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={top5} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
+                    <XAxis type="number" hide />
+                    <YAxis 
+                      dataKey="name" 
+                      type="category" 
+                      width={100} 
+                      tick={{ fontSize: 11 }} 
+                      interval={0}
+                    />
+                    <RechartsTooltip 
+                      cursor={{ fill: 'hsl(var(--muted)/0.4)' }}
+                      contentStyle={{ 
+                        backgroundColor: 'hsl(var(--card))', 
+                        borderColor: 'hsl(var(--border))',
+                        borderRadius: 'var(--radius)',
+                        color: 'hsl(var(--foreground))'
+                      }}
+                      formatter={(value: number) => [`${value} days`, 'Usage']}
+                    />
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                      {top5.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
 
-            {/* List - Top 20 */}
-            <div>
-              <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 20 Products</h4>
-              <ScrollArea className="h-[300px] rounded-md border">
-                <Table>
-                  <TableHeader className="bg-muted/50 sticky top-0">
-                    <TableRow>
-                      <TableHead className="w-[50px] text-center">#</TableHead>
-                      <TableHead>Product</TableHead>
-                      <TableHead className="text-right">Days Used</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {top20.map((item, index) => (
-                      <TableRow key={index}>
-                        <TableCell className="text-center text-muted-foreground text-xs">{index + 1}</TableCell>
-                        <TableCell className="font-medium text-sm">{item.name}</TableCell>
-                        <TableCell className="text-right font-mono text-sm">{item.value}</TableCell>
+              {/* List - Top 20 */}
+              <div>
+                <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 20 Products</h4>
+                <ScrollArea className="h-[300px] rounded-md border">
+                  <Table>
+                    <TableHeader className="bg-muted/50 sticky top-0">
+                      <TableRow>
+                        <TableHead className="w-[50px] text-center">#</TableHead>
+                        <TableHead>Product</TableHead>
+                        <TableHead className="text-right">Days Used</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollArea>
+                    </TableHeader>
+                    <TableBody>
+                      {top20.map((item, index) => (
+                        <TableRow key={index}>
+                          <TableCell className="text-center text-muted-foreground text-xs">{index + 1}</TableCell>
+                          <TableCell className="font-medium text-sm">{item.name}</TableCell>
+                          <TableCell className="text-right font-mono text-sm">{item.value}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </ScrollArea>
+              </div>
             </div>
           </CardContent>
         </CollapsibleContent>
