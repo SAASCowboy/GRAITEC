@@ -12,6 +12,7 @@ import { Activity } from "lucide-react";
 export default function Dashboard() {
   const [data, setData] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -19,6 +20,7 @@ export default function Dashboard() {
     try {
       const result = await parseExcelFile(file);
       setData(result);
+      setSelectedCandidates({}); // Reset selection on new file upload
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -45,16 +47,19 @@ export default function Dashboard() {
 
     let totalSavings = 0;
     validCandidates.forEach(c => {
-      const subCost = getSubscriptionCost(c.currentSubscription);
-      const flexCost = calculateFlexCost(c.product, c.daysUsed);
-      const savings = subCost - flexCost;
-      if (savings > 0) {
-        totalSavings += savings;
+      // Only count if selected
+      if (selectedCandidates[c.email]) {
+        const subCost = getSubscriptionCost(c.currentSubscription);
+        const flexCost = calculateFlexCost(c.product, c.daysUsed);
+        const savings = subCost - flexCost;
+        if (savings > 0) {
+          totalSavings += savings;
+        }
       }
     });
     
     return totalSavings;
-  }, [data]);
+  }, [data, selectedCandidates]);
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -114,7 +119,11 @@ export default function Dashboard() {
 
             <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
                <UsageCharts data={data.usage.chartData} />
-               <FlexCandidates candidates={data.usage.flexCandidates} />
+               <FlexCandidates 
+                 candidates={data.usage.flexCandidates} 
+                 selectedCandidates={selectedCandidates}
+                 onSelectionChange={setSelectedCandidates}
+               />
             </div>
           </motion.div>
         )}

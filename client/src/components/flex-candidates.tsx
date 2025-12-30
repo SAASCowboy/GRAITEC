@@ -22,11 +22,11 @@ import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator"
 
 interface FlexCandidatesProps {
   candidates: FlexCandidate[];
+  selectedCandidates: Record<string, boolean>;
+  onSelectionChange: (selected: Record<string, boolean>) => void;
 }
 
-export function FlexCandidates({ candidates }: FlexCandidatesProps) {
-  // State for selected candidates to "optimize"
-  const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
+export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(true);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
@@ -36,20 +36,20 @@ export function FlexCandidates({ candidates }: FlexCandidatesProps) {
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
-    setSelectedCandidates(prev => ({
-      ...prev,
-      [email]: !prev[email]
-    }));
+    onSelectionChange({
+      ...selectedCandidates,
+      [email]: !selectedCandidates[email]
+    });
   };
 
   const toggleAll = () => {
     const allSelected = filteredCandidates.every(c => selectedCandidates[c.email]);
     if (allSelected) {
-      setSelectedCandidates({});
+      onSelectionChange({});
     } else {
       const newSelected: Record<string, boolean> = {};
       filteredCandidates.forEach(c => newSelected[c.email] = true);
-      setSelectedCandidates(newSelected);
+      onSelectionChange(newSelected);
     }
   };
 
