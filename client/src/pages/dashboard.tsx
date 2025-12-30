@@ -120,7 +120,6 @@ export default function Dashboard() {
             />
 
             <div className="grid gap-4 md:grid-cols-1">
-               <OptimizerSection data={data} />
                <SubscriptionList subscriptions={data.subscriptions.list} />
                <UsageCharts data={data.usage.chartData} />
                <FlexCandidates 
@@ -128,6 +127,7 @@ export default function Dashboard() {
                  selectedCandidates={selectedCandidates}
                  onSelectionChange={setSelectedCandidates}
                />
+               <OptimizerSection data={data} />
             </div>
           </motion.div>
         )}
