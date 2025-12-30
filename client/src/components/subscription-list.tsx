@@ -64,9 +64,7 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
               <Table>
                 <TableHeader className="bg-muted/50 sticky top-0 z-10">
                   <TableRow>
-                    <TableHead className="w-[40%]">Offering Name</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead>End Date</TableHead>
+                    <TableHead className="w-[60%]">Offering Name</TableHead>
                     <TableHead className="text-right">Quantity</TableHead>
                     <TableHead className="text-right">Status</TableHead>
                   </TableRow>
@@ -74,7 +72,7 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
                 <TableBody>
                   {filteredSubs.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="h-24 text-center">
+                      <TableCell colSpan={3} className="h-24 text-center">
                         No subscriptions found matching criteria.
                       </TableCell>
                     </TableRow>
@@ -99,26 +97,20 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
                       return (
                         <TableRow key={index}>
                           <TableCell className="font-medium">
-                            <div className="flex items-center gap-2">
-                                <Package className="h-4 w-4 text-muted-foreground/50" />
-                                {sub.offeringName}
+                            <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-2">
+                                    <Package className="h-4 w-4 text-muted-foreground/50" />
+                                    {sub.offeringName}
+                                </div>
+                                {(sub.startDate || sub.endDate) && (
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground ml-6">
+                                        <Calendar className="h-3 w-3 opacity-70" />
+                                        <span>
+                                            {sub.startDate || '?'} <span className="mx-1">→</span> {sub.endDate || '?'}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {sub.startDate ? (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                    <Calendar className="h-3 w-3" />
-                                    {sub.startDate}
-                                </div>
-                            ) : '-'}
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {sub.endDate ? (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                    <Calendar className="h-3 w-3" />
-                                    {sub.endDate}
-                                </div>
-                            ) : '-'}
                           </TableCell>
                           <TableCell className="text-right font-mono">
                             {sub.quantity}
