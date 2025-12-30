@@ -324,7 +324,7 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
                       style={{ width: `${(score / 5) * 100}%` }}
                     />
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2 leading-tight">
+                  <p className="text-[10px] text-white mt-2 leading-tight">
                     {rationale}
                   </p>
                 </div>
