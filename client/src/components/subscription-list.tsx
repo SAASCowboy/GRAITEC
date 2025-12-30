@@ -20,6 +20,8 @@ interface SubscriptionListProps {
 
 export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
   const [isOpen, setIsOpen] = useState(false);
+  
+  const totalQuantity = subscriptions.reduce((acc, sub) => acc + (sub.quantity || 0), 0);
 
   return (
     <Card className="col-span-1 lg:col-span-3">
@@ -33,7 +35,12 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
               </Button>
             </CollapsibleTrigger>
             <div className="space-y-1.5">
-              <CardTitle>Subscription Inventory</CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle>Subscription Inventory</CardTitle>
+                <Badge variant="secondary" className="ml-2">
+                   Total Qty: {totalQuantity}
+                </Badge>
+              </div>
               <CardDescription>
                 Overview of active subscriptions and renewal dates
               </CardDescription>
