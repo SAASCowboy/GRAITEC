@@ -65,17 +65,20 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           return (
             <Card key={index} className="bg-black border-primary/10 hover:border-primary/30 transition-colors flex flex-col">
               <CardHeader className="pb-3">
-                <div className="flex justify-between items-start">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Icon className="h-5 w-5 text-white" />
-                  </div>
-                  <Badge variant={statusBadge === 'Active' ? 'default' : 'secondary'} className="text-xs">
+                <div className="flex justify-between items-start mb-2">
+                   <div className="flex items-center gap-3">
+                      <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <CardTitle className="text-base text-yellow-400 leading-tight">{section.title}</CardTitle>
+                   </div>
+                  <Badge variant={statusBadge === 'Active' ? 'default' : 'secondary'} className="text-xs shrink-0">
                     {statusBadge}
                   </Badge>
                 </div>
                 
                 {/* Score Card */}
-                <div className="mt-4 mb-2">
+                <div className="mt-2 mb-2">
                   <div className="flex justify-between items-end mb-1">
                     <span className={`text-sm font-bold uppercase tracking-wider ${color}`}>{label}</span>
                     <span className="text-xl font-bold font-mono text-slate-300">{score}/5</span>
@@ -95,9 +98,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                   </p>
                 </div>
 
-                <CardTitle className="text-base mt-2 text-yellow-400">{section.title}</CardTitle>
-                <CardDescription className="text-xs min-h-[40px] text-slate-300">
-                    {/* Description was previously hardcoded, we can add it to the logic or just leave standard text */}
+                <CardDescription className="text-xs min-h-[20px] text-slate-300 hidden">
                     Optimization opportunities and strategic services.
                 </CardDescription>
               </CardHeader>
