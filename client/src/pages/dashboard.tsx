@@ -113,9 +113,9 @@ export default function Dashboard() {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="bg-primary/10 p-2 rounded-lg">
-              <Activity className="w-5 h-5 text-primary" />
+                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-8 object-contain" />
             </div>
-            <h1 className="font-bold text-xl tracking-tight">GRAITEC <span className="font-normal text-muted-foreground">Usage Optimizer</span></h1>
+            <h1 className="font-bold text-xl tracking-tight text-white border-l border-white/20 pl-3 ml-1">Usage Optimizer</h1>
           </div>
           
           {data && (

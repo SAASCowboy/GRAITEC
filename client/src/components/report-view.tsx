@@ -64,10 +64,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
             <div className="flex flex-col gap-4">
                 {/* GRAITEC Logo */}
-                <svg width="180" height="40" viewBox="0 0 180 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <text x="0" y="32" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" fontSize="36" fill="#1E0F69" letterSpacing="-1">GRAITEC</text>
-                    <rect x="165" y="24" width="8" height="8" fill="#EB9105"/>
-                </svg>
+                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-12 w-auto object-contain" />
                 <div>
                     <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-4">Strategic Usage Report</h1>
                     <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
