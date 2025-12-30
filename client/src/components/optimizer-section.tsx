@@ -294,7 +294,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       status: getLowUsageOnComplexProductsCount() > 5 ? "Priority" : "Active",
       recommendations: [
         {
-          text: "Graitec PowerPack for Revit Training",
+          text: "IDEATE for Revit Training",
           condition: hasUsage(['revit']),
           type: "training",
           price: 1500
