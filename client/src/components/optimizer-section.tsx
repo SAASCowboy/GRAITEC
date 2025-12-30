@@ -410,8 +410,8 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
                 {/* Score Card */}
                 <div className="mt-4 mb-2">
                   <div className="flex justify-between items-end mb-1">
-                    <span className={`text-xs font-bold uppercase tracking-wider ${color}`}>{label}</span>
-                    <span className="text-xs font-mono text-slate-400">{score}/5</span>
+                    <span className={`text-sm font-bold uppercase tracking-wider ${color}`}>{label}</span>
+                    <span className="text-xl font-bold font-mono text-slate-300">{score}/5</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
                     <div 
@@ -423,7 +423,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
                       style={{ width: `${(score / 5) * 100}%` }}
                     />
                   </div>
-                  <p className="text-[10px] text-white mt-2 leading-tight">
+                  <p className="text-xs text-white mt-2 leading-tight">
                     {rationale}
                   </p>
                 </div>
