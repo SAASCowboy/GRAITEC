@@ -196,8 +196,7 @@ export default function Dashboard() {
                         hideFlex={hideFlex}
                         onHideFlexChange={setHideFlex}
                     />
-                    <UsageCharts data={data.usage.chartData} />
-                    <ProductVersionAnalysis data={data} />
+                    <UsageCharts data={data} />
                     <FlexCandidates 
                         candidates={data.usage.flexCandidates} 
                         selectedCandidates={selectedCandidates}
