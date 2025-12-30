@@ -1,11 +1,12 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Lightbulb } from "lucide-react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface UsageChartsProps {
   data: Array<{ name: string; value: number }>;
@@ -25,21 +26,76 @@ export function UsageCharts({ data }: UsageChartsProps) {
   const top10 = data.slice(0, 10);
   const top20 = data.slice(0, 20);
 
+  // Generate Insights
+  const insights = useMemo(() => {
+    const findings: string[] = [];
+    const lowerNames = data.map(d => d.name.toLowerCase());
+
+    // 1. Version Fragmentation
+    const hasVersions = data.some(d => /\d{4}/.test(d.name));
+    if (hasVersions) {
+      findings.push("Multiple software versions detected. Standardizing on the latest supported versions (e.g., 2024/2025) can reduce support overhead and ensure compatibility.");
+    }
+
+    // 2. BIM Maturity
+    const bimTools = ['revit', 'civil 3d', 'navisworks', 'bim collaborate', 'insight'];
+    const bimUsage = data.filter(d => bimTools.some(t => d.name.toLowerCase().includes(t)));
+    const cadUsage = data.filter(d => d.name.toLowerCase().includes('autocad'));
+    
+    const bimDays = bimUsage.reduce((acc, curr) => acc + curr.value, 0);
+    const cadDays = cadUsage.reduce((acc, curr) => acc + curr.value, 0);
+
+    if (bimDays > cadDays * 0.5) {
+       findings.push("Strong adoption of BIM authoring tools (Revit, Civil 3D) indicates high BIM maturity. Consider advanced workflows with BIM Collaborate or Navisworks for coordination.");
+    } else if (cadDays > bimDays * 2) {
+       findings.push("Usage is heavily skewed towards AutoCAD-based workflows. There may be opportunities to transition specific teams to BIM tools like Revit or Civil 3D for better efficiency.");
+    }
+
+    // 3. Data & Model Management
+    const mgmtTools = ['docs', 'vault', 'construction cloud', 'bim 360', 'shotgrid'];
+    const hasMgmt = lowerNames.some(name => mgmtTools.some(tool => name.includes(tool)));
+    
+    if (hasMgmt) {
+      findings.push("Active usage of Data Management tools (Vault/ACC) detected. Ensure all project stakeholders have appropriate access levels to maintain data integrity.");
+    } else {
+      findings.push("Low visibility on Data Management tool usage. Recommended to review if project data is being managed centrally via Vault or Autodesk Construction Cloud.");
+    }
+
+    return findings.slice(0, 3);
+  }, [data]);
+
   return (
     <Card className="col-span-1">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <div className="flex flex-row items-center p-6 pb-0 gap-2">
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
-              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
-              <span className="sr-only">Toggle</span>
-            </Button>
-          </CollapsibleTrigger>
-          <div className="space-y-1.5">
-            <CardTitle>Usage Distribution</CardTitle>
-            <CardDescription>Top products by days of usage</CardDescription>
+        <div className="flex flex-col p-6 pb-0 gap-4">
+          <div className="flex flex-row items-center gap-2">
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm" className="w-9 h-9 p-0">
+                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
+                <span className="sr-only">Toggle</span>
+              </Button>
+            </CollapsibleTrigger>
+            <div className="space-y-1.5">
+              <CardTitle>Usage Distribution</CardTitle>
+              <CardDescription>Top products by days of usage</CardDescription>
+            </div>
           </div>
+          
+          {insights.length > 0 && (
+            <Alert className="bg-muted/50 border-primary/20">
+              <Lightbulb className="h-4 w-4 text-primary" />
+              <AlertTitle className="text-primary font-semibold mb-2">Key Insights</AlertTitle>
+              <AlertDescription>
+                <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground">
+                  {insights.map((insight, i) => (
+                    <li key={i}>{insight}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
+        
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <CardContent className="p-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
