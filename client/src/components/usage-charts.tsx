@@ -124,7 +124,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     // Convert to array for Recharts
     return Object.entries(versionSummary)
       .map(([name, value]) => ({ name: `v${name}`, value }))
-      .sort((a, b) => b.value - a.value); // Sort by usage
+      .sort((a, b) => b.name.localeCompare(a.name)); // Sort by version year descending
   }, [fullData]);
 
   const totalUsageDays = versionData.reduce((sum, item) => sum + item.value, 0);
