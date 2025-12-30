@@ -151,14 +151,14 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
             <CardHeader className="pb-3">
               <div className="flex justify-between items-start">
                 <div className="p-2 bg-primary/10 rounded-lg">
-                  <section.icon className="h-5 w-5 text-primary" />
+                  <section.icon className="h-5 w-5 text-white" />
                 </div>
                 <Badge variant={section.status === 'Active' ? 'default' : 'secondary'} className="text-xs">
                   {section.status}
                 </Badge>
               </div>
-              <CardTitle className="text-base mt-4">{section.title}</CardTitle>
-              <CardDescription className="text-xs min-h-[40px]">{section.description}</CardDescription>
+              <CardTitle className="text-base mt-4 text-white">{section.title}</CardTitle>
+              <CardDescription className="text-xs min-h-[40px] text-slate-300">{section.description}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -170,7 +170,7 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
                       ) : (
                         <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
                       )}
-                      <span className="text-slate-200 text-xs leading-tight">{rec.text}</span>
+                      <span className="text-white text-xs leading-tight">{rec.text}</span>
                     </div>
                   ))
                 ) : (
