@@ -113,6 +113,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       Object.entries(versions).forEach(([version, days]) => {
         // Clean version string (e.g., "2024.1" -> "2024")
         const mainVersion = version.split('.')[0];
+        
+        // Exclude Cloud versions
+        if (mainVersion.toLowerCase().includes('cloud') || mainVersion.toLowerCase().includes('vcloud')) return;
+
         versionSummary[mainVersion] = (versionSummary[mainVersion] || 0) + days;
       });
     });
