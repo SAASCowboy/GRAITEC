@@ -11,7 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
   TrendingUp,
-  AlertTriangle
+  AlertTriangle,
+  GraduationCap
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 
@@ -45,6 +46,17 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
     return usageKeys
       .filter(key => keywords.some(kw => key.includes(kw)))
       .reduce((sum, key) => sum + (usageMap[Object.keys(usageMap).find(k => k.toLowerCase() === key) || ''] || 0), 0);
+  };
+
+  // Helper for "Support, Training and Onboarding" scoring
+  const getLowUsageOnComplexProductsCount = () => {
+    const complexKeywords = ['revit', 'civil 3d', 'inventor', 'infraworks', 'navisworks', '3ds max'];
+    
+    // Filter flexCandidates (which are low usage users < 84 days) for complex products
+    return data.usage.flexCandidates.filter(candidate => {
+      const productLower = candidate.product.toLowerCase();
+      return complexKeywords.some(kw => productLower.includes(kw));
+    }).length;
   };
 
   // Scoring Logic Helper
@@ -141,32 +153,26 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
         }
         break;
 
-      case "Simulation & Visualization":
-        // Level 1: None
-        // Level 3: 3ds Max / Basic Rendering
-        // Level 5: Advanced Sim (Insight, InfraWorks, CFD)
-        if (hasUsage(['insight', 'robot', 'cfd', 'infraworks'])) {
+      case "Support, Training and Onboarding":
+        // Analyze based on users that are infrequently using products and complexity of products used
+        // Low usage on complex products = Needs Training/Support = Low Score
+        const strugglingUsers = getLowUsageOnComplexProductsCount();
+        
+        if (strugglingUsers === 0) {
             score = 5;
-            const days = getDays(['insight', 'robot', 'cfd', 'infraworks']);
-            rationale = `Advanced analysis integrated into design process (${days} days detected).`;
-        }
-        else if (hasUsage(['twinmotion', 'v-ray', 'arnold'])) {
+            rationale = "High adoption rates. Few users showing low usage on complex tools.";
+        } else if (strugglingUsers < 5) {
             score = 4;
-            const days = getDays(['twinmotion', 'v-ray', 'arnold']);
-            rationale = `High-end visualization workflows active (${days} days). Good design communication.`;
-        }
-        else if (hasUsage(['3ds max', 'maya'])) {
+            rationale = `Good adoption, but ${strugglingUsers} users show low usage on complex tools. Targeted training recommended.`;
+        } else if (strugglingUsers < 10) {
             score = 3;
-            const days = getDays(['3ds max', 'maya']);
-            rationale = `Standard visualization tools present (${days} days). Analysis capabilities limited.`;
-        }
-        else if (hasUsage(['revit'])) {
+            rationale = `Adoption gaps detected. ${strugglingUsers} users have low usage on complex BIM/CAD tools.`;
+        } else if (strugglingUsers < 20) {
             score = 2;
-            rationale = "Reliance on basic in-product rendering. Limited analysis.";
-        }
-        else {
+            rationale = `Significant adoption challenges. ${strugglingUsers} users struggling with complex toolsets.`;
+        } else {
             score = 1;
-            rationale = "No sim/viz workflows detected. Design intent may be unclear.";
+            rationale = `Critical skill gaps likely. ${strugglingUsers} users showing minimal usage of complex software investments.`;
         }
         break;
 
@@ -282,16 +288,22 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       ]
     },
     {
-      title: "Simulation & Visualization",
-      icon: MonitorPlay,
-      description: "Rendering, analysis, and presentation",
-      status: hasUsage(['3ds max', 'maya', 'insight', 'infra']) ? "Active" : "Opportunity",
+      title: "Support, Training and Onboarding",
+      icon: GraduationCap,
+      description: "Skill development and user adoption",
+      status: getLowUsageOnComplexProductsCount() > 5 ? "Priority" : "Active",
       recommendations: [
         {
-          text: "Twinmotion Essentials Training",
-          condition: hasUsage(['revit']) && !hasUsage(['twinmotion', '3ds max']),
+          text: "Graitec PowerPack for Revit Training",
+          condition: hasUsage(['revit']),
           type: "training",
-          price: 1000
+          price: 1500
+        },
+        {
+          text: "Custom Onboarding Session",
+          condition: getLowUsageOnComplexProductsCount() > 0,
+          type: "service",
+          price: 2500
         },
         {
           text: "Inventor Professional Productivity",
