@@ -223,24 +223,28 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       recommendations: [
         {
           text: "Graitec PowerPack for Vault",
+          description: "Enhance Vault with 20+ productivity tools",
           condition: hasUsage(['vault']),
           type: "service",
           price: 2400
         },
         {
           text: "Graitec FileSync for ACC",
+          description: "Seamlessly sync local files to cloud",
           condition: hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "service",
           price: 1800
         },
         {
           text: "Vault Professional Up and Ready",
+          description: "Expert configuration and implementation",
           condition: hasUsage(['inventor', 'autocad']) && !hasUsage(['vault']),
           type: "service",
           price: 8500
         },
         {
           text: "Autodesk Docs Essentials",
+          description: "Fundamental training for cloud collaboration",
           condition: !hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "training",
           price: 1000
@@ -255,12 +259,14 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       recommendations: [
         {
           text: "BIM Collaborate Pro Essentials",
+          description: "Master real-time cloud worksharing",
           condition: hasUsage(['revit', 'civil 3d']) && !hasUsage(['collaborate']),
           type: "training",
           price: 1500
         },
         {
           text: "Navisworks Manage Essentials",
+          description: "Learn clash detection and coordination",
           condition: hasUsage(['revit', 'autocad']) && !hasUsage(['navisworks']),
           type: "training",
           price: 1000
@@ -275,30 +281,35 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       recommendations: [
         {
           text: "IDEATE Software Bundle",
+          description: "Data management and auditing tools",
           condition: hasUsage(['revit']),
           type: "service",
           price: 2200
         },
         {
           text: "Graitec PowerPack for Advance Steel",
+          description: "Accelerate modeling and detailing",
           condition: hasUsage(['advance steel']),
           type: "service",
           price: 1200
         },
         {
           text: "Graitec PowerPack for Inventor",
+          description: "Productivity add-ons for design automation",
           condition: hasUsage(['inventor']),
           type: "service",
           price: 1200
         },
         {
           text: "Graitec Advanced Design",
+          description: "FEM Structural Analysis solution",
           condition: hasUsage(['robot', 'revit']),
           type: "service",
           price: 3500
         },
         {
           text: "Revit Template Creation Services",
+          description: "Custom template development for consistency",
           condition: hasUsage(['revit']),
           type: "service",
           price: 13500
@@ -313,24 +324,28 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       recommendations: [
         {
           text: "IDEATE for Revit Training",
+          description: "Deep dive into data management workflows",
           condition: hasUsage(['revit']),
           type: "training",
           price: 1500
         },
         {
           text: "Custom Onboarding Session",
+          description: "Tailored adoption strategy for new users",
           condition: getLowUsageOnComplexProductsCount() > 0,
           type: "service",
           price: 2500
         },
         {
           text: "Inventor Professional Productivity",
+          description: "Advanced modeling techniques and automation",
           condition: hasUsage(['inventor']),
           type: "training",
           price: 3000
         },
         {
           text: "ASA Support",
+          description: "Advanced Support Calculation",
           condition: true,
           type: "service",
           price: 149 * (data.subscriptions.totalAssets || 0)
@@ -345,12 +360,14 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       recommendations: [
         {
           text: "Strucsoft MWF Pro Metal",
+          description: "Automated metal framing for Revit",
           condition: hasUsage(['revit']),
           type: "service",
           price: 3900
         },
         {
           text: "BIM Execution Plan Workshop",
+          description: "Define standards and project goals",
           condition: getUsageLevel(['revit', 'civil 3d']) === 'High',
           type: "service",
           price: 2500
@@ -452,7 +469,10 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
                           )}
                           <span className="text-white text-xs leading-tight group-hover:text-emerald-300 transition-colors">{rec.text}</span>
                         </div>
-                        <div className="pl-8">
+                        <div className="pl-6 ml-0.5">
+                           {rec.description && (
+                             <p className="text-[10px] text-slate-400 mb-1 leading-tight">{rec.description}</p>
+                           )}
                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
                              ${rec.price.toLocaleString()}
                            </span>
