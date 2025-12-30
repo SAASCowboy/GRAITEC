@@ -125,7 +125,7 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
         }
         break;
 
-      case "CAD/BIM Standards":
+      case "BIM Productivity & Standards":
         // Proxy: High usage of BIM tools implies better standards than just CAD
         // Score 1: Only AutoCAD
         // Score 3: Mixed BIM/CAD
@@ -222,6 +222,18 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       status: hasUsage(['vault', 'docs', 'construction cloud']) ? "Active" : "Opportunity",
       recommendations: [
         {
+          text: "Graitec PowerPack for Vault",
+          condition: hasUsage(['vault']),
+          type: "service",
+          price: 2400
+        },
+        {
+          text: "Graitec FileSync for ACC",
+          condition: hasUsage(['docs', 'bim 360', 'construction cloud']),
+          type: "service",
+          price: 1800
+        },
+        {
           text: "Vault Professional Up and Ready",
           condition: hasUsage(['inventor', 'autocad']) && !hasUsage(['vault']),
           type: "service",
@@ -232,12 +244,6 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
           condition: !hasUsage(['docs', 'bim 360', 'construction cloud']),
           type: "training",
           price: 1000
-        },
-        {
-          text: "Vault Health Check",
-          condition: hasUsage(['vault']),
-          type: "service",
-          price: 3750
         }
       ]
     },
@@ -262,28 +268,40 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       ]
     },
     {
-      title: "CAD/BIM Standards",
+      title: "BIM Productivity & Standards",
       icon: Layers,
       description: "Template standardization and quality control",
       status: "Review Needed", // Always relevant
       recommendations: [
         {
+          text: "IDEATE Software Bundle",
+          condition: hasUsage(['revit']),
+          type: "service",
+          price: 2200
+        },
+        {
+          text: "Graitec PowerPack for Advance Steel",
+          condition: hasUsage(['advance steel']),
+          type: "service",
+          price: 1200
+        },
+        {
+          text: "Graitec PowerPack for Inventor",
+          condition: hasUsage(['inventor']),
+          type: "service",
+          price: 1200
+        },
+        {
+          text: "Graitec Advanced Design",
+          condition: hasUsage(['robot', 'revit']),
+          type: "service",
+          price: 3500
+        },
+        {
           text: "Revit Template Creation Services",
           condition: hasUsage(['revit']),
           type: "service",
           price: 13500
-        },
-        {
-          text: "Civil 3D Styles & Templates",
-          condition: hasUsage(['civil 3d']),
-          type: "service",
-          price: 18000
-        },
-        {
-          text: "AutoCAD Advanced Training",
-          condition: getUsageLevel(['autocad']) === 'High',
-          type: "training",
-          price: 5000
         }
       ]
     },
@@ -319,6 +337,12 @@ export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) 
       description: "Documentation, plotting, and handover",
       status: "Active",
       recommendations: [
+        {
+          text: "Strucsoft MWF Pro Metal",
+          condition: hasUsage(['revit']),
+          type: "service",
+          price: 3900
+        },
         {
           text: "BIM Execution Plan Workshop",
           condition: getUsageLevel(['revit', 'civil 3d']) === 'High',
