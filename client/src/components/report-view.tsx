@@ -3,8 +3,9 @@ import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimi
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight } from "lucide-react";
+import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 interface ReportViewProps {
   data: AnalysisResult;
@@ -45,14 +46,32 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   const selectedCandidatesList = validCandidates.filter(c => selectedCandidates[c.email]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen">
+    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen print:max-w-none print:p-0 print:pb-0">
       
+      {/* Print Control - Hidden when printing */}
+      <div className="fixed bottom-8 right-8 z-50 print:hidden">
+        <Button 
+            onClick={() => window.print()} 
+            size="lg" 
+            className="shadow-xl rounded-full h-16 w-16 bg-slate-900 hover:bg-slate-800 text-white"
+        >
+            <Printer className="w-8 h-8" />
+        </Button>
+      </div>
+
       {/* Page 1: Strategic Recommendations */}
-      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm">
+      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm print:shadow-none print:p-0 print:h-auto print:min-h-0 print:break-after-page">
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
-            <div>
-                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase">Strategic Usage Report</h1>
-                <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
+            <div className="flex flex-col gap-4">
+                {/* GRAITEC Logo */}
+                <svg width="180" height="40" viewBox="0 0 180 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="32" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" fontSize="36" fill="#1E0F69" letterSpacing="-1">GRAITEC</text>
+                    <rect x="165" y="24" width="8" height="8" fill="#EB9105"/>
+                </svg>
+                <div>
+                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-4">Strategic Usage Report</h1>
+                    <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
+                </div>
             </div>
             <div className="text-right">
                 <div className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Date</div>
