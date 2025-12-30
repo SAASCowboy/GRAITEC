@@ -7,7 +7,9 @@ import {
   Layers, 
   MonitorPlay,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  TrendingUp,
+  AlertTriangle
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 
@@ -33,6 +35,151 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
     if (totalDays > 20) return "Medium";
     if (totalDays > 0) return "Low";
     return "None";
+  };
+
+  // Scoring Logic Helper
+  const calculateScore = (sectionTitle: string): { score: number; label: string; color: string; rationale: string } => {
+    let score = 1;
+    let rationale = "";
+
+    switch (sectionTitle) {
+      case "Model Management":
+        // Level 1: No management
+        // Level 3: Basic Docs/Vault Basic
+        // Level 5: ACC / Vault Pro
+        if (hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
+            score = 5;
+            rationale = "Advanced CDE adoption (ACC/Vault Pro) enabling secure, centralized model management.";
+        }
+        else if (hasUsage(['vault', 'docs'])) {
+            score = 3;
+            rationale = "Basic data management detected, but opportunities exist for deeper cloud integration.";
+        }
+        else if (hasUsage(['revit', 'civil 3d'])) {
+            score = 2;
+            rationale = "File-based workflows detected. Risk of data loss and version control issues.";
+        }
+        else {
+            score = 1;
+            rationale = "No centralized data management detected. High risk to data integrity.";
+        }
+        break;
+
+      case "Collaboration & Coordination":
+        // Level 1: 2D
+        // Level 3: Navisworks
+        // Level 5: BIM Collaborate Pro
+        if (hasUsage(['collaborate pro', 'bim 360 design'])) {
+            score = 5;
+            rationale = "Real-time cloud worksharing active. High team alignment and efficiency.";
+        }
+        else if (hasUsage(['collaborate', 'bim 360 coordinate'])) {
+            score = 4;
+            rationale = "Cloud coordination active, but potential to upgrade to full design collaboration.";
+        }
+        else if (hasUsage(['navisworks manage'])) {
+            score = 3;
+            rationale = "Clash detection active (Navisworks), but likely disconnected from real-time design.";
+        }
+        else if (hasUsage(['navisworks'])) {
+            score = 2;
+            rationale = "Basic review tools used. Limited multidisciplinary coordination.";
+        }
+        else if (hasUsage(['revit', 'civil 3d'])) {
+            score = 2;
+            rationale = "Siloed design work. High risk of field clashes and rework.";
+        }
+        else {
+            score = 1;
+            rationale = "No coordination tools detected. High risk of errors.";
+        }
+        break;
+
+      case "CAD/BIM Standards":
+        // Proxy: High usage of BIM tools implies better standards than just CAD
+        // Score 1: Only AutoCAD
+        // Score 3: Mixed BIM/CAD
+        // Score 5: High BIM Adoption
+        const bimLevel = getUsageLevel(['revit', 'civil 3d']);
+        const cadLevel = getUsageLevel(['autocad']);
+        
+        if (bimLevel === 'High') {
+            score = 5;
+            rationale = "High BIM adoption suggests mature template and family standardization.";
+        }
+        else if (bimLevel === 'Medium') {
+            score = 3;
+            rationale = "Transitioning to BIM. Standards likely exist but may need enforcement.";
+        }
+        else if (cadLevel === 'High') {
+            score = 2;
+            rationale = "Heavy AutoCAD reliance. Standards likely limited to layer/plot styles.";
+        }
+        else {
+            score = 1;
+            rationale = "Low standardized tool usage detected. Inconsistent deliverables likely.";
+        }
+        break;
+
+      case "Simulation & Visualization":
+        // Level 1: None
+        // Level 3: 3ds Max / Basic Rendering
+        // Level 5: Advanced Sim (Insight, InfraWorks, CFD)
+        if (hasUsage(['insight', 'robot', 'cfd', 'infraworks'])) {
+            score = 5;
+            rationale = "Advanced analysis (CFD/Insight) integrated into design process.";
+        }
+        else if (hasUsage(['twinmotion', 'v-ray', 'arnold'])) {
+            score = 4;
+            rationale = "High-end visualization workflows active. Good design communication.";
+        }
+        else if (hasUsage(['3ds max', 'maya'])) {
+            score = 3;
+            rationale = "Standard visualization tools present. Analysis capabilities limited.";
+        }
+        else if (hasUsage(['revit'])) {
+            score = 2;
+            rationale = "Reliance on basic in-product rendering. Limited analysis.";
+        }
+        else {
+            score = 1;
+            rationale = "No sim/viz workflows detected. Design intent may be unclear.";
+        }
+        break;
+
+      case "Project Delivery":
+        // Level 1: Basic
+        // Level 3: Digital Delivery (Bluebeam)
+        // Level 5: Integrated Field/Build
+        if (hasUsage(['build', 'plangrid', 'takeoff'])) {
+            score = 5;
+            rationale = "Integrated construction lifecycle (Build/Takeoff). Seamless handover.";
+        }
+        else if (hasUsage(['bluebeam'])) {
+            score = 3;
+            rationale = "Digital markup workflow (Bluebeam) active. Gap to field data.";
+        }
+        else if (hasUsage(['docs'])) {
+            score = 2;
+            rationale = "Basic cloud document storage. Limited field connectivity.";
+        }
+        else {
+            score = 1;
+            rationale = "Traditional delivery methods. High risk of information loss.";
+        }
+        break;
+    }
+
+    // Map score to Label & Color
+    let label = "High Risk";
+    let color = "text-red-500";
+    
+    if (score === 2) { label = "Lagging"; color = "text-orange-500"; }
+    if (score === 3) { label = "Defined"; color = "text-yellow-500"; }
+    if (score === 4) { label = "Managed"; color = "text-blue-500"; }
+    if (score === 5) { label = "Innovative"; color = "text-emerald-500"; }
+
+    return { score, label, color, rationale };
   };
 
   const sections = [
@@ -146,40 +293,66 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {sections.map((section, index) => (
-          <Card key={index} className="bg-card/50 border-primary/10 hover:border-primary/30 transition-colors">
-            <CardHeader className="pb-3">
-              <div className="flex justify-between items-start">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <section.icon className="h-5 w-5 text-white" />
+        {sections.map((section, index) => {
+          const { score, label, color, rationale } = calculateScore(section.title);
+          
+          return (
+            <Card key={index} className="bg-card/50 border-primary/10 hover:border-primary/30 transition-colors flex flex-col">
+              <CardHeader className="pb-3">
+                <div className="flex justify-between items-start">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <section.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <Badge variant={section.status === 'Active' ? 'default' : 'secondary'} className="text-xs">
+                    {section.status}
+                  </Badge>
                 </div>
-                <Badge variant={section.status === 'Active' ? 'default' : 'secondary'} className="text-xs">
-                  {section.status}
-                </Badge>
-              </div>
-              <CardTitle className="text-base mt-4 text-white">{section.title}</CardTitle>
-              <CardDescription className="text-xs min-h-[40px] text-slate-300">{section.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {section.recommendations.filter(r => r.condition).length > 0 ? (
-                  section.recommendations.filter(r => r.condition).slice(0, 2).map((rec, i) => (
-                    <div key={i} className="flex items-start gap-2 text-sm">
-                      {rec.type === 'service' ? (
-                        <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
-                      ) : (
-                        <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
-                      )}
-                      <span className="text-white text-xs leading-tight">{rec.text}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                
+                {/* Score Card */}
+                <div className="mt-4 mb-2">
+                  <div className="flex justify-between items-end mb-1">
+                    <span className={`text-xs font-bold uppercase tracking-wider ${color}`}>{label}</span>
+                    <span className="text-xs font-mono text-slate-400">{score}/5</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        score <= 2 ? 'bg-red-500' : 
+                        score === 3 ? 'bg-yellow-500' : 
+                        'bg-emerald-500'
+                      }`} 
+                      style={{ width: `${(score / 5) * 100}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2 leading-tight">
+                    {rationale}
+                  </p>
+                </div>
+
+                <CardTitle className="text-base mt-2 text-white">{section.title}</CardTitle>
+                <CardDescription className="text-xs min-h-[40px] text-slate-300">{section.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="mt-auto">
+                <div className="space-y-3 pt-3 border-t border-white/5">
+                  {section.recommendations.filter(r => r.condition).length > 0 ? (
+                    section.recommendations.filter(r => r.condition).slice(0, 2).map((rec, i) => (
+                      <div key={i} className="flex items-start gap-2 text-sm">
+                        {rec.type === 'service' ? (
+                          <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                        )}
+                        <span className="text-white text-xs leading-tight">{rec.text}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
