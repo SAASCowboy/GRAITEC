@@ -37,6 +37,12 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
     return "None";
   };
 
+  const getDays = (keywords: string[]) => {
+    return usageKeys
+      .filter(key => keywords.some(kw => key.includes(kw)))
+      .reduce((sum, key) => sum + (usageMap[Object.keys(usageMap).find(k => k.toLowerCase() === key) || ''] || 0), 0);
+  };
+
   // Scoring Logic Helper
   const calculateScore = (sectionTitle: string): { score: number; label: string; color: string; rationale: string } => {
     let score = 1;
@@ -49,15 +55,18 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         // Level 5: ACC / Vault Pro
         if (hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
             score = 5;
-            rationale = "Advanced CDE adoption (ACC/Vault Pro) enabling secure, centralized model management.";
+            const days = getDays(['vault professional', 'construction cloud', 'bim 360']);
+            rationale = `Advanced CDE adoption (${days} days detected) enabling secure, centralized model management.`;
         }
         else if (hasUsage(['vault', 'docs'])) {
             score = 3;
-            rationale = "Basic data management detected, but opportunities exist for deeper cloud integration.";
+            const days = getDays(['vault', 'docs']);
+            rationale = `Basic data management detected (${days} days), but opportunities exist for deeper cloud integration.`;
         }
         else if (hasUsage(['revit', 'civil 3d'])) {
             score = 2;
-            rationale = "File-based workflows detected. Risk of data loss and version control issues.";
+            const days = getDays(['revit', 'civil 3d']);
+            rationale = `File-based workflows detected across ${days} days of usage. Risk of data loss and version control issues.`;
         }
         else {
             score = 1;
@@ -71,23 +80,28 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         // Level 5: BIM Collaborate Pro
         if (hasUsage(['collaborate pro', 'bim 360 design'])) {
             score = 5;
-            rationale = "Real-time cloud worksharing active. High team alignment and efficiency.";
+            const days = getDays(['collaborate pro', 'bim 360 design']);
+            rationale = `Real-time cloud worksharing active (${days} days). High team alignment and efficiency.`;
         }
         else if (hasUsage(['collaborate', 'bim 360 coordinate'])) {
             score = 4;
-            rationale = "Cloud coordination active, but potential to upgrade to full design collaboration.";
+            const days = getDays(['collaborate', 'bim 360 coordinate']);
+            rationale = `Cloud coordination active (${days} days), but potential to upgrade to full design collaboration.`;
         }
         else if (hasUsage(['navisworks manage'])) {
             score = 3;
-            rationale = "Clash detection active (Navisworks), but likely disconnected from real-time design.";
+            const days = getDays(['navisworks manage']);
+            rationale = `Clash detection active with Navisworks (${days} days), but likely disconnected from real-time design.`;
         }
         else if (hasUsage(['navisworks'])) {
             score = 2;
-            rationale = "Basic review tools used. Limited multidisciplinary coordination.";
+            const days = getDays(['navisworks']);
+            rationale = `Basic review tools used (${days} days). Limited multidisciplinary coordination.`;
         }
         else if (hasUsage(['revit', 'civil 3d'])) {
             score = 2;
-            rationale = "Siloed design work. High risk of field clashes and rework.";
+            const days = getDays(['revit', 'civil 3d']);
+            rationale = `Siloed design work (${days} days detected). High risk of field clashes and rework.`;
         }
         else {
             score = 1;
@@ -102,18 +116,20 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         // Score 5: High BIM Adoption
         const bimLevel = getUsageLevel(['revit', 'civil 3d']);
         const cadLevel = getUsageLevel(['autocad']);
+        const bimDays = getDays(['revit', 'civil 3d']);
+        const cadDays = getDays(['autocad']);
         
         if (bimLevel === 'High') {
             score = 5;
-            rationale = "High BIM adoption suggests mature template and family standardization.";
+            rationale = `High BIM adoption (${bimDays} days) suggests mature template and family standardization.`;
         }
         else if (bimLevel === 'Medium') {
             score = 3;
-            rationale = "Transitioning to BIM. Standards likely exist but may need enforcement.";
+            rationale = `Transitioning to BIM (${bimDays} days vs ${cadDays} CAD days). Standards likely exist but may need enforcement.`;
         }
         else if (cadLevel === 'High') {
             score = 2;
-            rationale = "Heavy AutoCAD reliance. Standards likely limited to layer/plot styles.";
+            rationale = `Heavy AutoCAD reliance (${cadDays} days). Standards likely limited to layer/plot styles.`;
         }
         else {
             score = 1;
@@ -127,15 +143,18 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         // Level 5: Advanced Sim (Insight, InfraWorks, CFD)
         if (hasUsage(['insight', 'robot', 'cfd', 'infraworks'])) {
             score = 5;
-            rationale = "Advanced analysis (CFD/Insight) integrated into design process.";
+            const days = getDays(['insight', 'robot', 'cfd', 'infraworks']);
+            rationale = `Advanced analysis integrated into design process (${days} days detected).`;
         }
         else if (hasUsage(['twinmotion', 'v-ray', 'arnold'])) {
             score = 4;
-            rationale = "High-end visualization workflows active. Good design communication.";
+            const days = getDays(['twinmotion', 'v-ray', 'arnold']);
+            rationale = `High-end visualization workflows active (${days} days). Good design communication.`;
         }
         else if (hasUsage(['3ds max', 'maya'])) {
             score = 3;
-            rationale = "Standard visualization tools present. Analysis capabilities limited.";
+            const days = getDays(['3ds max', 'maya']);
+            rationale = `Standard visualization tools present (${days} days). Analysis capabilities limited.`;
         }
         else if (hasUsage(['revit'])) {
             score = 2;
@@ -153,15 +172,18 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         // Level 5: Integrated Field/Build
         if (hasUsage(['build', 'plangrid', 'takeoff'])) {
             score = 5;
-            rationale = "Integrated construction lifecycle (Build/Takeoff). Seamless handover.";
+            const days = getDays(['build', 'plangrid', 'takeoff']);
+            rationale = `Integrated construction lifecycle (${days} days detected). Seamless handover.`;
         }
         else if (hasUsage(['bluebeam'])) {
             score = 3;
-            rationale = "Digital markup workflow (Bluebeam) active. Gap to field data.";
+            const days = getDays(['bluebeam']);
+            rationale = `Digital markup workflow active (${days} days). Gap to field data.`;
         }
         else if (hasUsage(['docs'])) {
             score = 2;
-            rationale = "Basic cloud document storage. Limited field connectivity.";
+            const days = getDays(['docs']);
+            rationale = `Basic cloud document storage (${days} days). Limited field connectivity.`;
         }
         else {
             score = 1;
