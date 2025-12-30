@@ -8,12 +8,13 @@ interface StatsCardsProps {
     unverifiedUsers: number;
     flexCandidatesCount: number;
     optimizedBudget: number;
+    serviceCost?: number;
   };
 }
 
 export function StatsCards({ stats }: StatsCardsProps) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Assets</CardTitle>
@@ -73,6 +74,21 @@ export function StatsCards({ stats }: StatsCardsProps) {
           </div>
           <p className="text-xs text-emerald-700 dark:text-emerald-300">
             Estimated annual savings
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium text-blue-900 dark:text-blue-100">Service Investment</CardTitle>
+          <div className="h-4 w-4 text-blue-600 dark:text-blue-400 font-bold">$</div>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold text-blue-900 dark:text-blue-100" data-testid="stat-service-cost">
+            ${(stats.serviceCost || 0).toLocaleString()}
+          </div>
+          <p className="text-xs text-blue-700 dark:text-blue-300">
+            Selected services cost
           </p>
         </CardContent>
       </Card>

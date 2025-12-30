@@ -1,5 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useState, useEffect } from "react";
 import { 
   Briefcase, 
   Database, 
@@ -15,11 +17,13 @@ import type { AnalysisResult } from "@/lib/excel-parser";
 
 interface OptimizerSectionProps {
   data: AnalysisResult;
+  onCostChange?: (cost: number) => void;
 }
 
-export function OptimizerSection({ data }: OptimizerSectionProps) {
+export function OptimizerSection({ data, onCostChange }: OptimizerSectionProps) {
   const usageMap = data.usage.totalDaysByProduct;
   const usageKeys = Object.keys(usageMap).map(k => k.toLowerCase());
+  const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
 
   // Helper to check usage
   const hasUsage = (keywords: string[]) => {
@@ -204,7 +208,7 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
     return { score, label, color, rationale };
   };
 
-    const sections = [
+  const sections = [
     {
       title: "Model Management",
       icon: Database,
@@ -319,6 +323,31 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
     }
   ];
 
+  const toggleService = (serviceText: string, price: number) => {
+    const newSelected = new Set(selectedServices);
+    if (newSelected.has(serviceText)) {
+      newSelected.delete(serviceText);
+    } else {
+      newSelected.add(serviceText);
+    }
+    setSelectedServices(newSelected);
+  };
+
+  useEffect(() => {
+    let total = 0;
+    sections.forEach(section => {
+        section.recommendations.forEach(rec => {
+            if (rec.price && selectedServices.has(rec.text)) {
+                total += rec.price;
+            }
+        });
+    });
+
+    if (onCostChange) {
+      onCostChange(total);
+    }
+  }, [selectedServices]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col space-y-2">
@@ -370,16 +399,24 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
                 <div className="space-y-3 pt-3 border-t border-white/5">
                   {section.recommendations.filter(r => r.condition).length > 0 ? (
                     section.recommendations.filter(r => r.condition).slice(0, 2).map((rec, i) => (
-                      <div key={i} className="flex flex-col gap-1 text-sm">
+                      <div key={i} className="flex flex-col gap-1 text-sm group cursor-pointer" onClick={() => toggleService(rec.text, rec.price)}>
                         <div className="flex items-start gap-2">
+                           <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
+                                <Checkbox 
+                                    id={`rec-${i}-${index}`} 
+                                    checked={selectedServices.has(rec.text)}
+                                    onCheckedChange={() => toggleService(rec.text, rec.price)}
+                                    className="border-white/50 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
+                                />
+                           </div>
                           {rec.type === 'service' ? (
                             <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
                           ) : (
                             <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
                           )}
-                          <span className="text-white text-xs leading-tight">{rec.text}</span>
+                          <span className="text-white text-xs leading-tight group-hover:text-emerald-300 transition-colors">{rec.text}</span>
                         </div>
-                        <div className="pl-6">
+                        <div className="pl-8">
                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
                              ${rec.price.toLocaleString()}
                            </span>

@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [data, setData] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
+  const [servicesCost, setServicesCost] = useState(0);
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -23,6 +24,7 @@ export default function Dashboard() {
       const result = await parseExcelFile(file);
       setData(result);
       setSelectedCandidates({}); // Reset selection on new file upload
+      setServicesCost(0); // Reset service cost
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -115,7 +117,8 @@ export default function Dashboard() {
                 totalUsageDays: data.usage.totalUsageDays,
                 unverifiedUsers: data.users.unverified,
                 flexCandidatesCount: data.usage.flexCandidates.length,
-                optimizedBudget: optimizedBudget
+                optimizedBudget: optimizedBudget,
+                serviceCost: servicesCost
               }} 
             />
 
@@ -127,7 +130,7 @@ export default function Dashboard() {
                  selectedCandidates={selectedCandidates}
                  onSelectionChange={setSelectedCandidates}
                />
-               <OptimizerSection data={data} />
+               <OptimizerSection data={data} onCostChange={setServicesCost} />
             </div>
           </motion.div>
         )}
