@@ -6,6 +6,7 @@ export interface FlexCandidate {
   email: string;
   product: string;
   daysUsed: number;
+  lastUsageDate?: string;
   currentSubscription?: string;
 }
 
@@ -22,7 +23,7 @@ export interface AnalysisResult {
   };
   usage: {
     totalDaysByProduct: Record<string, number>;
-    totalDaysByUserProduct: Record<string, Record<string, number>>; // User -> Product -> Days
+    totalDaysByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>>; // User -> Product -> { Days, LastDate }
     totalUsageDays: number;
     flexCandidates: FlexCandidate[];
     chartData: Array<{ name: string; value: number }>;
@@ -165,13 +166,30 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           };
 
           const usageByProduct: Record<string, number> = {};
-          const usageByUserProduct: Record<string, Record<string, number>> = {};
+          const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
 
           usageData.forEach((row: any) => {
             const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
             const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
             const days = Number(daysStr) || 1; // Assuming each row might be a session or aggregated day count
+            
+            // Try to find a date
+            const dateVal = getValue(row, ['Date', 'Day', 'Time', 'Session Start', 'Start Date']);
+            let dateStr: string | null = null;
+            if (dateVal) {
+                // If it's a number (Excel serial date)
+                if (typeof dateVal === 'number') {
+                    const date = new Date(Math.round((dateVal - 25569) * 86400 * 1000));
+                    dateStr = date.toISOString().split('T')[0];
+                } else {
+                   // Try to parse string
+                   const date = new Date(dateVal);
+                   if (!isNaN(date.getTime())) {
+                       dateStr = date.toISOString().split('T')[0];
+                   }
+                }
+            }
 
             // Total Usage by Product
             usageByProduct[product] = (usageByProduct[product] || 0) + days;
@@ -183,7 +201,21 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             if (isTarget || true) { // Analyzing all for now, filter later if strictly needed
               if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
-              usageByUserProduct[user][product] = (usageByUserProduct[user][product] || 0) + days;
+              
+              const current = usageByUserProduct[user][product] || { days: 0, lastDate: null };
+              
+              // Update last date if current row date is newer
+              let newLastDate = current.lastDate;
+              if (dateStr) {
+                  if (!current.lastDate || dateStr > current.lastDate) {
+                      newLastDate = dateStr;
+                  }
+              }
+
+              usageByUserProduct[user][product] = {
+                  days: current.days + days,
+                  lastDate: newLastDate
+              };
             }
           });
 
@@ -250,7 +282,17 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             if (relevantEntries.length === 0) return;
 
             // Calculate TOTAL days across all RELEVANT products for this user
-            const totalDays = relevantEntries.reduce((sum, [_, days]) => sum + days, 0);
+            const totalDays = relevantEntries.reduce((sum, [_, data]) => sum + data.days, 0);
+
+            // Find the latest date among all products
+            let latestDate: string | null = null;
+            relevantEntries.forEach(([_, data]) => {
+                if (data.lastDate) {
+                    if (!latestDate || data.lastDate > latestDate) {
+                        latestDate = data.lastDate;
+                    }
+                }
+            });
 
             if (totalDays < 84) {
                 // Try to parse First/Last name
@@ -286,7 +328,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 // Create a summary string of products used (e.g., "AutoCAD (10), Revit (5)")
                 // Using relevantEntries to only show what counted
                 const productSummary = relevantEntries
-                    .map(([p, d]) => `${p} (${d}d)`)
+                    .map(([p, data]) => `${p} (${data.days}d)`)
                     .join(', ');
 
                 // Look up subscription from the Users tab data
@@ -298,6 +340,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   email,
                   product: productSummary, // Storing summary here for now as the interface expects string
                   daysUsed: totalDays,
+                  lastUsageDate: latestDate || undefined,
                   currentSubscription
                 });
             }

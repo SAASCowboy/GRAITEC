@@ -216,13 +216,14 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                 <TableHead>Current Subscription</TableHead>
                 <TableHead>Products Used</TableHead>
                 <TableHead className="text-right">Usage</TableHead>
+                <TableHead className="text-right">Last Active</TableHead>
                 <TableHead className="text-right">Optimization</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredCandidates.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
+                  <TableCell colSpan={8} className="h-24 text-center">
                     No candidates found matching criteria.
                   </TableCell>
                 </TableRow>
@@ -288,6 +289,9 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm">
                         {candidate.daysUsed}d
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                        {candidate.lastUsageDate || '-'}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex flex-col items-end gap-1">
