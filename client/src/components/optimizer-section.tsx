@@ -204,7 +204,7 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
     return { score, label, color, rationale };
   };
 
-  const sections = [
+    const sections = [
     {
       title: "Model Management",
       icon: Database,
@@ -214,17 +214,20 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         {
           text: "Vault Professional Up and Ready",
           condition: hasUsage(['inventor', 'autocad']) && !hasUsage(['vault']),
-          type: "service"
+          type: "service",
+          price: 8500
         },
         {
           text: "Autodesk Docs Essentials",
           condition: !hasUsage(['docs', 'bim 360', 'construction cloud']),
-          type: "training"
+          type: "training",
+          price: 1000
         },
         {
           text: "Vault Health Check",
           condition: hasUsage(['vault']),
-          type: "service"
+          type: "service",
+          price: 3750
         }
       ]
     },
@@ -237,12 +240,14 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         {
           text: "BIM Collaborate Pro Essentials",
           condition: hasUsage(['revit', 'civil 3d']) && !hasUsage(['collaborate']),
-          type: "training"
+          type: "training",
+          price: 1500
         },
         {
           text: "Navisworks Manage Essentials",
           condition: hasUsage(['revit', 'autocad']) && !hasUsage(['navisworks']),
-          type: "training"
+          type: "training",
+          price: 1000
         }
       ]
     },
@@ -255,17 +260,20 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         {
           text: "Revit Template Creation Services",
           condition: hasUsage(['revit']),
-          type: "service"
+          type: "service",
+          price: 13500
         },
         {
           text: "Civil 3D Styles & Templates",
           condition: hasUsage(['civil 3d']),
-          type: "service"
+          type: "service",
+          price: 18000
         },
         {
           text: "AutoCAD Advanced Training",
           condition: getUsageLevel(['autocad']) === 'High',
-          type: "training"
+          type: "training",
+          price: 5000
         }
       ]
     },
@@ -278,12 +286,14 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         {
           text: "Twinmotion Essentials Training",
           condition: hasUsage(['revit']) && !hasUsage(['twinmotion', '3ds max']),
-          type: "training"
+          type: "training",
+          price: 1000
         },
         {
           text: "Inventor Professional Productivity",
           condition: hasUsage(['inventor']),
-          type: "training"
+          type: "training",
+          price: 3000
         }
       ]
     },
@@ -296,12 +306,14 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
         {
           text: "Bluebeam Essentials Training",
           condition: true, // Almost everyone needs this
-          type: "training"
+          type: "training",
+          price: 1000
         },
         {
           text: "BIM Execution Plan Workshop",
           condition: getUsageLevel(['revit', 'civil 3d']) === 'High',
-          type: "service"
+          type: "service",
+          price: 2500
         }
       ]
     }
@@ -358,13 +370,20 @@ export function OptimizerSection({ data }: OptimizerSectionProps) {
                 <div className="space-y-3 pt-3 border-t border-white/5">
                   {section.recommendations.filter(r => r.condition).length > 0 ? (
                     section.recommendations.filter(r => r.condition).slice(0, 2).map((rec, i) => (
-                      <div key={i} className="flex items-start gap-2 text-sm">
-                        {rec.type === 'service' ? (
-                          <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
-                        ) : (
-                          <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
-                        )}
-                        <span className="text-white text-xs leading-tight">{rec.text}</span>
+                      <div key={i} className="flex flex-col gap-1 text-sm">
+                        <div className="flex items-start gap-2">
+                          {rec.type === 'service' ? (
+                            <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                          )}
+                          <span className="text-white text-xs leading-tight">{rec.text}</span>
+                        </div>
+                        <div className="pl-6">
+                           <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
+                             ${rec.price.toLocaleString()}
+                           </span>
+                        </div>
                       </div>
                     ))
                   ) : (
