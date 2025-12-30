@@ -1,0 +1,266 @@
+import { AnalysisResult } from "@/lib/excel-parser";
+import { calculateSectionScore } from "@/lib/optimizer-logic";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
+import { Separator } from "@/components/ui/separator";
+import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+interface ReportViewProps {
+  data: AnalysisResult;
+  selectedServices: Set<string>;
+  servicesCost: number;
+  flexSavings: number;
+  selectedCandidates: Record<string, boolean>;
+}
+
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates }: ReportViewProps) {
+  const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  
+  // Sections for Strategic Recommendations
+  const sections = [
+    "Model Management",
+    "Collaboration & Coordination",
+    "BIM Productivity & Standards",
+    "Support, Training and Onboarding",
+    "Project Delivery"
+  ];
+
+  const scores = sections.map(title => ({
+    title,
+    ...calculateSectionScore(title, data)
+  }));
+
+  // Flex Analysis
+  const validCandidates = data.usage.flexCandidates.filter(c => 
+    c.currentSubscription && c.currentSubscription !== 'Unknown'
+  );
+
+  const selectedCandidatesList = validCandidates.filter(c => selectedCandidates[c.email]);
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen">
+      
+      {/* Page 1: Strategic Recommendations */}
+      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm">
+        <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
+            <div>
+                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase">Strategic Usage Report</h1>
+                <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
+            </div>
+            <div className="text-right">
+                <div className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Date</div>
+                <div className="text-lg font-medium">{currentDate}</div>
+            </div>
+        </div>
+
+        <div className="mb-10">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <Target className="w-6 h-6 text-emerald-600" />
+                Strategic Maturity Assessment
+            </h2>
+            <div className="grid grid-cols-1 gap-6">
+                {scores.map((s, i) => (
+                    <div key={i} className="flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
+                        <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${
+                            s.score >= 4 ? 'bg-emerald-100 text-emerald-700' :
+                            s.score === 3 ? 'bg-amber-100 text-amber-700' :
+                            'bg-red-100 text-red-700'
+                        }`}>
+                            <span className="text-2xl font-bold">{s.score}</span>
+                            <span className="text-[10px] font-bold uppercase">/ 5</span>
+                        </div>
+                        <div className="flex-1">
+                            <div className="flex justify-between items-center mb-1">
+                                <h3 className="font-bold text-lg text-slate-800">{s.title}</h3>
+                                <Badge variant="outline" className={`${
+                                     s.score >= 4 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                     s.score === 3 ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                     'bg-red-50 text-red-700 border-red-200'
+                                }`}>
+                                    {s.label}
+                                </Badge>
+                            </div>
+                            <p className="text-slate-600 text-sm">{s.rationale}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+            <span>GRAITEC Usage Optimizer</span>
+            <span>Page 1 / 3</span>
+        </div>
+      </div>
+
+      {/* Page 2: FLEX Analysis */}
+      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8">
+        <div className="border-b border-slate-200 pb-4 mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                <Zap className="w-8 h-8 text-amber-500" />
+                Flex Access Analysis
+            </h2>
+            <p className="text-slate-500 mt-2">Optimization opportunities through consumption-based licensing</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8 mb-10">
+            <Card className="bg-emerald-50 border-emerald-100">
+                <CardHeader>
+                    <CardTitle className="text-emerald-800">Potential Savings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-4xl font-bold text-emerald-600">
+                        ${flexSavings.toLocaleString()}
+                    </div>
+                    <p className="text-emerald-700/80 text-sm mt-2">Annual savings by switching low-usage users to Flex</p>
+                </CardContent>
+            </Card>
+            <Card className="bg-slate-50 border-slate-200">
+                <CardHeader>
+                    <CardTitle className="text-slate-800">Candidates Identified</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-4xl font-bold text-slate-700">
+                        {selectedCandidatesList.length} <span className="text-xl font-normal text-slate-400">users</span>
+                    </div>
+                    <p className="text-slate-500 text-sm mt-2">Users selected for transition to Flex tokens</p>
+                </CardContent>
+            </Card>
+        </div>
+
+        <div className="mb-6">
+            <h3 className="font-bold text-lg text-slate-800 mb-4">Detailed Breakdown</h3>
+            <div className="border rounded-md overflow-hidden">
+                <table className="w-full text-sm text-left">
+                    <thead className="bg-slate-100 text-slate-600 font-semibold border-b">
+                        <tr>
+                            <th className="p-3">User</th>
+                            <th className="p-3">Current Sub</th>
+                            <th className="p-3 text-right">Days Used</th>
+                            <th className="p-3 text-right">Est. Savings</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                        {selectedCandidatesList.length > 0 ? (
+                            selectedCandidatesList.map((c, i) => {
+                                const subCost = getSubscriptionCost(c.currentSubscription || '');
+                                const flexCost = calculateFlexCost(c.product, c.daysUsed);
+                                const savings = subCost - flexCost;
+                                return (
+                                    <tr key={i} className="hover:bg-slate-50">
+                                        <td className="p-3">
+                                            <div className="font-medium text-slate-900">{c.firstName} {c.lastName}</div>
+                                            <div className="text-slate-500 text-xs">{c.email}</div>
+                                        </td>
+                                        <td className="p-3 text-slate-600">{c.currentSubscription}</td>
+                                        <td className="p-3 text-right font-mono text-slate-600">{c.daysUsed}</td>
+                                        <td className="p-3 text-right font-mono text-emerald-600 font-medium">+${savings.toLocaleString()}</td>
+                                    </tr>
+                                );
+                            })
+                        ) : (
+                            <tr>
+                                <td colSpan={4} className="p-8 text-center text-slate-500 italic">
+                                    No candidates selected for Flex transition.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-100 rounded-lg p-4 mt-4">
+            <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5" />
+                <div>
+                    <h4 className="font-semibold text-amber-800">Strategic Insight</h4>
+                    <p className="text-sm text-amber-700 mt-1">
+                        Transitioning these {selectedCandidatesList.length} users to Flex tokens allows you to reduce fixed subscription costs 
+                        while maintaining access for occasional usage. Monitor token consumption monthly to ensure usage remains within the economical threshold.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+            <span>GRAITEC Usage Optimizer</span>
+            <span>Page 2 / 3</span>
+        </div>
+      </div>
+
+      {/* Page 3: Optimizer Options */}
+      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8">
+        <div className="border-b border-slate-200 pb-4 mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                <TrendingUp className="w-8 h-8 text-blue-500" />
+                Service Optimization Plan
+            </h2>
+            <p className="text-slate-500 mt-2">Recommended services to enhance workflow maturity and productivity</p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 mb-10">
+            {selectedServices.size > 0 ? (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center bg-slate-900 text-white p-6 rounded-lg shadow-lg">
+                        <div>
+                            <h3 className="text-xl font-bold">Total Investment</h3>
+                            <p className="text-slate-300">Combined cost of selected services</p>
+                        </div>
+                        <div className="text-3xl font-mono font-bold text-emerald-400">
+                            ${servicesCost.toLocaleString()}
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h3 className="font-bold text-lg text-slate-800 border-b pb-2">Selected Enhancements</h3>
+                        {Array.from(selectedServices).map((service, i) => (
+                            <div key={i} className="flex items-center justify-between p-4 border rounded-lg bg-slate-50 border-slate-200">
+                                <div className="flex items-center gap-3">
+                                    <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                                    <span className="font-medium text-slate-700">{service}</span>
+                                </div>
+                                <ArrowRight className="w-4 h-4 text-slate-300" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                 <div className="text-center py-20 bg-slate-50 rounded-lg border border-dashed border-slate-300">
+                    <p className="text-slate-500 text-lg">No additional services selected.</p>
+                    <p className="text-slate-400 text-sm mt-2">Review the Optimizer section in the dashboard to add productivity enhancements.</p>
+                </div>
+            )}
+        </div>
+
+        <div className="bg-blue-50 border border-blue-100 rounded-lg p-6">
+            <h3 className="font-bold text-blue-900 mb-2">Next Steps</h3>
+            <ul className="space-y-2 text-blue-800 text-sm">
+                <li className="flex items-start gap-2">
+                    <span className="font-bold">1.</span>
+                    Review these recommendations with your GRAITEC Customer Success Manager.
+                </li>
+                <li className="flex items-start gap-2">
+                    <span className="font-bold">2.</span>
+                    Validate the Flex candidates list to confirm user roles match occasional usage patterns.
+                </li>
+                <li className="flex items-start gap-2">
+                    <span className="font-bold">3.</span>
+                    Schedule the selected training and onboarding sessions to address identified skill gaps.
+                </li>
+                <li className="flex items-start gap-2">
+                    <span className="font-bold">4.</span>
+                    Implement the recommended data management tools to secure your intellectual property.
+                </li>
+            </ul>
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+            <span>GRAITEC Usage Optimizer</span>
+            <span>Page 3 / 3</span>
+        </div>
+      </div>
+    </div>
+  );
+}

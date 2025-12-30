@@ -1,21 +1,26 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { FileUpload } from "@/components/file-upload";
 import { StatsCards } from "@/components/stats-cards";
 import { UsageCharts } from "@/components/usage-charts";
 import { FlexCandidates } from "@/components/flex-candidates";
 import { SubscriptionList } from "@/components/subscription-list";
 import { OptimizerSection } from "@/components/optimizer-section";
+import { ReportView } from "@/components/report-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
+import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { Activity } from "lucide-react";
+import { Activity, FileText, LayoutDashboard } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
   const [data, setData] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
+  const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
   const [servicesCost, setServicesCost] = useState(0);
+  const [viewMode, setViewMode] = useState<'dashboard' | 'report'>('dashboard');
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -24,7 +29,9 @@ export default function Dashboard() {
       const result = await parseExcelFile(file);
       setData(result);
       setSelectedCandidates({}); // Reset selection on new file upload
+      setSelectedServices(new Set()); // Reset services
       setServicesCost(0); // Reset service cost
+      setViewMode('dashboard'); // Reset view
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -41,6 +48,7 @@ export default function Dashboard() {
     }
   };
 
+  // Calculate optimized budget (Flex Savings)
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
     
@@ -65,6 +73,24 @@ export default function Dashboard() {
     return totalSavings;
   }, [data, selectedCandidates]);
 
+  // Calculate Services Cost
+  useEffect(() => {
+    if (!data) return;
+    
+    const recommendations = getOptimizerRecommendations(data);
+    let total = 0;
+    
+    recommendations.forEach(section => {
+        section.recommendations.forEach(rec => {
+            if (selectedServices.has(rec.text)) {
+                total += rec.price;
+            }
+        });
+    });
+    
+    setServicesCost(total);
+  }, [data, selectedServices]);
+
   return (
     <div className="min-h-screen bg-[#1a0b2e]">
       {/* Header */}
@@ -76,7 +102,31 @@ export default function Dashboard() {
             </div>
             <h1 className="font-bold text-xl tracking-tight">GRAITEC <span className="font-normal text-muted-foreground">Usage Optimizer</span></h1>
           </div>
-          <div className="text-sm text-muted-foreground">v1.0</div>
+          
+          {data && (
+            <div className="flex items-center gap-2">
+                <Button 
+                    variant={viewMode === 'dashboard' ? 'default' : 'ghost'} 
+                    size="sm"
+                    onClick={() => setViewMode('dashboard')}
+                    className="gap-2"
+                >
+                    <LayoutDashboard className="w-4 h-4" />
+                    Dashboard
+                </Button>
+                <Button 
+                    variant={viewMode === 'report' ? 'default' : 'ghost'} 
+                    size="sm"
+                    onClick={() => setViewMode('report')}
+                    className="gap-2"
+                >
+                    <FileText className="w-4 h-4" />
+                    Report
+                </Button>
+            </div>
+          )}
+
+          <div className="text-sm text-muted-foreground hidden md:block">v1.0</div>
         </div>
       </header>
 
@@ -101,37 +151,53 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             className="space-y-8"
           >
-            <div className="flex justify-between items-center">
-               <h2 className="text-2xl font-bold tracking-tight text-white">Dashboard Overview</h2>
-               <button 
-                 onClick={() => setData(null)}
-                 className="text-sm text-slate-300 hover:text-white transition-colors underline"
-               >
-                 Upload new file
-               </button>
-            </div>
+            {viewMode === 'dashboard' ? (
+                <>
+                    <div className="flex justify-between items-center">
+                    <h2 className="text-2xl font-bold tracking-tight text-white">Dashboard Overview</h2>
+                    <button 
+                        onClick={() => setData(null)}
+                        className="text-sm text-slate-300 hover:text-white transition-colors underline"
+                    >
+                        Upload new file
+                    </button>
+                    </div>
 
-            <StatsCards 
-              stats={{
-                totalAssets: data.subscriptions.totalAssets,
-                totalUsageDays: data.usage.totalUsageDays,
-                unverifiedUsers: data.users.unverified,
-                flexCandidatesCount: data.usage.flexCandidates.length,
-                optimizedBudget: optimizedBudget,
-                serviceCost: servicesCost
-              }} 
-            />
+                    <StatsCards 
+                    stats={{
+                        totalAssets: data.subscriptions.totalAssets,
+                        totalUsageDays: data.usage.totalUsageDays,
+                        unverifiedUsers: data.users.unverified,
+                        flexCandidatesCount: data.usage.flexCandidates.length,
+                        optimizedBudget: optimizedBudget,
+                        serviceCost: servicesCost
+                    }} 
+                    />
 
-            <div className="grid gap-4 md:grid-cols-1">
-               <SubscriptionList subscriptions={data.subscriptions.list} />
-               <UsageCharts data={data.usage.chartData} />
-               <FlexCandidates 
-                 candidates={data.usage.flexCandidates} 
-                 selectedCandidates={selectedCandidates}
-                 onSelectionChange={setSelectedCandidates}
-               />
-               <OptimizerSection data={data} onCostChange={setServicesCost} />
-            </div>
+                    <div className="grid gap-4 md:grid-cols-1">
+                    <SubscriptionList subscriptions={data.subscriptions.list} />
+                    <UsageCharts data={data.usage.chartData} />
+                    <FlexCandidates 
+                        candidates={data.usage.flexCandidates} 
+                        selectedCandidates={selectedCandidates}
+                        onSelectionChange={setSelectedCandidates}
+                    />
+                    <OptimizerSection 
+                        data={data} 
+                        selectedServices={selectedServices}
+                        onSelectionChange={setSelectedServices}
+                    />
+                    </div>
+                </>
+            ) : (
+                <ReportView 
+                    data={data} 
+                    selectedServices={selectedServices} 
+                    servicesCost={servicesCost}
+                    flexSavings={optimizedBudget}
+                    selectedCandidates={selectedCandidates}
+                />
+            )}
           </motion.div>
         )}
       </main>
