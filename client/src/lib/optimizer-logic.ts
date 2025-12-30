@@ -174,6 +174,8 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
   if (score === 4) { label = "Managed"; color = "text-blue-500"; }
   if (score === 5) { label = "Innovative"; color = "text-emerald-500"; }
 
+  return { score, label, color, rationale };
+};
 
 export const getOptimizerRecommendations = (data: AnalysisResult) => {
   const usageMap = data.usage.totalDaysByProduct;
