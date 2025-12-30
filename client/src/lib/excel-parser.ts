@@ -192,20 +192,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           
           // Prepare Chart Data
-          // We want Top 5 + "Other"
+          // Return all products sorted by usage for the component to filter
           const sortedProducts = Object.entries(usageByProduct)
             .map(([name, value]) => ({ name, value }))
             .sort((a, b) => b.value - a.value);
 
-          const top5 = sortedProducts.slice(0, 5);
-          const others = sortedProducts.slice(5);
-          
-          if (others.length > 0) {
-             const otherTotal = others.reduce((sum, item) => sum + item.value, 0);
-             top5.push({ name: 'Others', value: otherTotal });
-          }
-          
-          result.usage.chartData = top5;
+          result.usage.chartData = sortedProducts;
 
           // Identify Flex Candidates (< 84 days TOTAL)
           const flexCandidates: FlexCandidate[] = [];

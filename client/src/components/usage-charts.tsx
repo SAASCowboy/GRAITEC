@@ -1,9 +1,11 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface UsageChartsProps {
   data: Array<{ name: string; value: number }>;
@@ -15,14 +17,16 @@ const COLORS = [
   'hsl(var(--chart-3))', 
   'hsl(var(--chart-4))', 
   'hsl(var(--chart-5))',
-  'hsl(var(--muted-foreground))' // Color for "Others"
 ];
 
 export function UsageCharts({ data }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(true);
 
+  const top5 = data.slice(0, 5);
+  const top20 = data.slice(0, 20);
+
   return (
-    <Card className="col-span-1 lg:col-span-2">
+    <Card className="col-span-1">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <div className="flex flex-row items-center p-6 pb-0 gap-2">
           <CollapsibleTrigger asChild>
@@ -33,40 +37,26 @@ export function UsageCharts({ data }: UsageChartsProps) {
           </CollapsibleTrigger>
           <div className="space-y-1.5">
             <CardTitle>Usage Distribution</CardTitle>
-            <CardDescription>Top 5 products vs Others (by usage days)</CardDescription>
+            <CardDescription>Top products by days of usage</CardDescription>
           </div>
         </div>
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-          <CardContent className="pl-2 pt-6">
-            <div className="h-[350px] w-full">
+          <CardContent className="pl-6 pt-6 space-y-8">
+            {/* Bar Chart - Top 5 */}
+            <div className="h-[250px] w-full">
+              <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 5 Products</h4>
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={data}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
-                      const RADIAN = Math.PI / 180;
-                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
-                    
-                      return percent > 0.05 ? (
-                        <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-xs font-bold pointer-events-none drop-shadow-md">
-                          {`${(percent * 100).toFixed(0)}%`}
-                        </text>
-                      ) : null;
-                    }}
-                    outerRadius={120}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {data.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="hsl(var(--background))" strokeWidth={2} />
-                    ))}
-                  </Pie>
+                <BarChart data={top5} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
+                  <XAxis type="number" hide />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category" 
+                    width={100} 
+                    tick={{ fontSize: 11 }} 
+                    interval={0}
+                  />
                   <RechartsTooltip 
+                    cursor={{ fill: 'hsl(var(--muted)/0.4)' }}
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))', 
                       borderColor: 'hsl(var(--border))',
@@ -75,14 +65,38 @@ export function UsageCharts({ data }: UsageChartsProps) {
                     }}
                     formatter={(value: number) => [`${value} days`, 'Usage']}
                   />
-                  <Legend 
-                    layout="vertical" 
-                    verticalAlign="middle" 
-                    align="right"
-                    formatter={(value, entry: any) => <span className="text-sm text-foreground ml-2">{value}</span>}
-                  />
-                </PieChart>
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                    {top5.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Bar>
+                </BarChart>
               </ResponsiveContainer>
+            </div>
+
+            {/* List - Top 20 */}
+            <div>
+              <h4 className="text-sm font-medium mb-4 text-muted-foreground uppercase tracking-wider">Top 20 Products</h4>
+              <ScrollArea className="h-[300px] rounded-md border">
+                <Table>
+                  <TableHeader className="bg-muted/50 sticky top-0">
+                    <TableRow>
+                      <TableHead className="w-[50px] text-center">#</TableHead>
+                      <TableHead>Product</TableHead>
+                      <TableHead className="text-right">Days Used</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {top20.map((item, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="text-center text-muted-foreground text-xs">{index + 1}</TableCell>
+                        <TableCell className="font-medium text-sm">{item.name}</TableCell>
+                        <TableCell className="text-right font-mono text-sm">{item.value}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
             </div>
           </CardContent>
         </CollapsibleContent>
