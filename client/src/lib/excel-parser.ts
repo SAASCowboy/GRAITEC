@@ -32,6 +32,7 @@ export interface AnalysisResult {
   usage: {
     totalDaysByProduct: Record<string, number>;
     totalDaysByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>>; // User -> Product -> { Days, LastDate }
+    productVersions: Record<string, Record<string, number>>; // Product -> Version -> Days
     totalUsageDays: number;
     flexCandidates: FlexCandidate[];
     chartData: Array<{ name: string; value: number }>;
@@ -53,6 +54,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
+            productVersions: {},
             totalUsageDays: 0,
             flexCandidates: [],
             chartData: []
@@ -207,10 +209,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           const usageByProduct: Record<string, number> = {};
           const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+          const productVersions: Record<string, Record<string, number>> = {};
 
           usageData.forEach((row: any) => {
             const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
             const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
+            const version = getValue(row, ['Version', 'Ver', 'Release', 'Year']) || 'Unknown';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
             const days = Number(daysStr) || 1; // Assuming each row might be a session or aggregated day count
             
@@ -233,6 +237,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Total Usage by Product
             usageByProduct[product] = (usageByProduct[product] || 0) + days;
+
+            // Product Versions
+            if (!productVersions[product]) productVersions[product] = {};
+            productVersions[product][String(version)] = (productVersions[product][String(version)] || 0) + days;
 
             // Usage by User for specific products
             // Target products: AutoCAD, Revit, Civil 3D, Navisworks, Inventor, Fusion
@@ -261,6 +269,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           result.usage.totalDaysByProduct = usageByProduct;
           result.usage.totalDaysByUserProduct = usageByUserProduct;
+          result.usage.productVersions = productVersions;
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           
           // Prepare Chart Data
