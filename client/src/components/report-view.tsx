@@ -201,7 +201,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <TrendingUp className="w-8 h-8 text-blue-500" />
-                Service Optimization Plan
+                Optimization Plan
             </h2>
             <p className="text-slate-500 mt-2">Recommended services to enhance workflow maturity and productivity</p>
         </div>
