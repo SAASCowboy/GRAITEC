@@ -13,6 +13,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ChevronDown, Calendar, Package } from "lucide-react";
 import type { SubscriptionDetail } from "@/lib/excel-parser";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface SubscriptionListProps {
   subscriptions: SubscriptionDetail[];
@@ -20,8 +22,13 @@ interface SubscriptionListProps {
 
 export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [hideFlex, setHideFlex] = useState(false);
   
-  const totalQuantity = subscriptions.reduce((acc, sub) => acc + (sub.quantity || 0), 0);
+  const filteredSubscriptions = subscriptions.filter(sub => 
+    !hideFlex || !sub.offeringName.toLowerCase().includes('flex')
+  );
+
+  const totalQuantity = filteredSubscriptions.reduce((acc, sub) => acc + (sub.quantity || 0), 0);
 
   return (
     <Card className="col-span-1 lg:col-span-3">
@@ -46,6 +53,18 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
               </CardDescription>
             </div>
           </div>
+          
+          <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-lg border border-slate-200">
+            <Switch 
+                id="omit-flex" 
+                checked={hideFlex} 
+                onCheckedChange={setHideFlex}
+                className="data-[state=checked]:bg-slate-900" 
+            />
+            <Label htmlFor="omit-flex" className="text-sm font-medium text-slate-700 cursor-pointer">
+                Omit Flex
+            </Label>
+          </div>
         </div>
         
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
@@ -60,14 +79,14 @@ export function SubscriptionList({ subscriptions }: SubscriptionListProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {subscriptions.length === 0 ? (
+                  {filteredSubscriptions.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={3} className="h-24 text-center">
                         No subscriptions found matching criteria.
                       </TableCell>
                     </TableRow>
                   ) : (
-                    subscriptions.map((sub, index) => {
+                    filteredSubscriptions.map((sub, index) => {
                       // Determine status
                       const today = new Date();
                       const endDate = sub.endDate ? new Date(sub.endDate) : null;
