@@ -13,12 +13,17 @@ interface UsageChartsProps {
 }
 
 const COLORS = [
-  'hsl(var(--chart-1))', 
-  'hsl(var(--chart-2))', 
-  'hsl(var(--chart-3))', 
-  'hsl(var(--chart-4))', 
-  'hsl(var(--chart-5))',
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1', '#14b8a6'
+  '#EB9105', // Graitec Orange (Primary)
+  '#1E0F69', // Graitec Purple (Secondary)
+  '#5B5B5B', // Dark Grey (Neutral)
+  '#3b82f6', // Blue
+  '#10b981', // Emerald
+  '#f59e0b', // Amber
+  '#ef4444', // Red
+  '#8b5cf6', // Violet
+  '#ec4899', // Pink
+  '#6366f1', // Indigo
+  '#14b8a6'  // Teal
 ];
 
 export function UsageCharts({ data: fullData }: UsageChartsProps) {
