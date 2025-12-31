@@ -107,17 +107,23 @@ export function SubscriptionList({ subscriptions, hideFlex, onHideFlexChange }: 
                       return (
                         <TableRow key={index}>
                           <TableCell className="font-medium">
-                            <div className="flex flex-col gap-1">
+                            <div className="flex flex-col gap-1.5 py-1">
                                 <div className="flex items-center gap-2">
-                                    <Package className="h-4 w-4 text-muted-foreground/50" />
-                                    {sub.offeringName}
+                                    <Package className="h-4 w-4 text-blue-600/70" />
+                                    <span className="text-slate-900 font-semibold">{sub.offeringName}</span>
                                 </div>
                                 {(sub.startDate || sub.endDate) && (
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground ml-6">
-                                        <Calendar className="h-3 w-3 opacity-70" />
-                                        <span>
-                                            {sub.startDate || '?'} <span className="mx-1">→</span> {sub.endDate || '?'}
-                                        </span>
+                                    <div className="flex items-center gap-2 text-xs ml-6">
+                                        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-1 rounded text-slate-600">
+                                            <Calendar className="h-3 w-3 text-slate-400" />
+                                            <span className="font-mono">
+                                                {sub.startDate || 'N/A'}
+                                            </span>
+                                            <span className="text-slate-400 mx-1">→</span>
+                                            <span className="font-mono">
+                                                {sub.endDate || 'N/A'}
+                                            </span>
+                                        </div>
                                     </div>
                                 )}
                             </div>
