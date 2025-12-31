@@ -23,7 +23,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
     "Model Management",
     "Collaboration & Coordination",
     "BIM Productivity & Standards",
-    "Support, Training and Onboarding",
+    "Support and Training",
     "Project Delivery"
   ];
 

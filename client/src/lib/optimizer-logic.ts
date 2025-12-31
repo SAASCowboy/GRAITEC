@@ -122,7 +122,7 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       }
       break;
 
-    case "Support, Training and Onboarding":
+    case "Support and Training":
       const strugglingUsers = _getLowUsage();
       
       if (strugglingUsers === 0) {
@@ -288,7 +288,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       ]
     },
     {
-      title: "Support, Training and Onboarding",
+      title: "Support and Training",
       recommendations: [
         {
           text: "IDEATE for Revit Training",
