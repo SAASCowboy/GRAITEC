@@ -27,7 +27,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
     switch(title) {
         case "Model Management": return Database;
         case "Collaboration & Coordination": return Users;
-        case "BIM Productivity & Standards": return Layers;
+        case "CAD/BIM Standards": return Layers;
         case "Support and Training": return GraduationCap;
         case "Project Delivery": return Briefcase;
         default: return Layers;

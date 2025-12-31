@@ -98,19 +98,24 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       }
       break;
 
-    case "BIM Productivity & Standards":
+    case "CAD/BIM Standards":
       const bimLevel = _getUsageLevel(['revit', 'civil 3d']);
       const cadLevel = _getUsageLevel(['autocad']);
       const bimDays = _getDays(['revit', 'civil 3d']);
       const cadDays = _getDays(['autocad']);
-      
-      if (bimLevel === 'High') {
+      const hasPowerPack = _hasUsage(['powerpack', 'graitec']); // Placeholder for detection
+
+      if (hasPowerPack) {
           score = 5;
-          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a mature environment with standardized templates and families. The organization has successfully transitioned from CAD to BIM, leveraging data-rich models to drive efficiency and consistency in deliverables.`;
+          rationale = `Excellent standards maturity detected. The team is actively using specialized productivity tools (GRAITEC PowerPack) alongside core BIM platforms. This indicates a focus on automation, consistent deliverables, and efficiency beyond out-of-the-box capabilities.`;
+      }
+      else if (bimLevel === 'High') {
+          score = 3;
+          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. Implementing automation tools (like PowerPack) would elevate this to a refined, optimized workflow.`;
       }
       else if (bimLevel === 'Medium') {
           score = 3;
-          rationale = `The organization is in a transition phase, with ${bimDays} days of BIM usage versus ${cadDays} days of CAD. While BIM standards likely exist, mixed adoption suggests they may not be rigorously enforced or fully understood by all staff. Focusing on standardization could accelerate the full transition.`;
+          rationale = `The organization is in a transition phase, with ${bimDays} days of BIM usage versus ${cadDays} days of CAD. While BIM standards likely exist, mixed adoption suggests they may not be rigorously enforced. Focusing on standardization and 'Up & Ready' implementation services could accelerate the full transition.`;
       }
       else if (cadLevel === 'High') {
           score = 2;
@@ -243,26 +248,26 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       ]
     },
     {
-      title: "BIM Productivity & Standards",
+      title: "CAD/BIM Standards",
       recommendations: [
         {
-          text: "IDEATE Software Bundle",
-          description: "A premium suite of Revit plugins (BIMLink, Explorer, Sticky, Apps, StyleManager) that address key data management challenges. From auditing models to editing massive datasets in Excel, these tools drastically reduce the time spent on model maintenance and quality control.",
-          shortDescription: "Data management and auditing tools",
+          text: "GRAITEC PowerPack for Revit",
+          description: "An essential productivity plugin offering 80+ tools for architecture, engineering, and construction. Key features include the Family Manager for standardizing content, Link to Excel for data management, and automated numbering tools. It drastically reduces repetitive tasks and ensures compliance with company standards.",
+          shortDescription: "80+ productivity tools for Revit",
           condition: _hasUsage(['revit']),
           type: "service",
-          price: 2200
+          price: 900
         },
         {
-          text: "Graitec PowerPack for Advance Steel",
-          description: "Extends the capabilities of Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
+          text: "GRAITEC PowerPack for Advance Steel",
+          description: "Extends Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
           shortDescription: "Accelerate modeling and detailing",
           condition: _hasUsage(['advance steel']),
           type: "service",
           price: 1200
         },
         {
-          text: "Graitec PowerPack for Inventor",
+          text: "GRAITEC PowerPack for Inventor",
           description: "A productivity toolkit for Inventor users that accelerates design with tools for geometry simplification, batch export, and BOM management. It streamlines the transition from design to manufacturing, reducing clicks and potential errors.",
           shortDescription: "Productivity add-ons for design automation",
           condition: _hasUsage(['inventor']),
@@ -270,20 +275,28 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
           price: 1200
         },
         {
-          text: "Graitec Advanced Design",
-          description: "A mature FEM structural analysis solution specifically designed for BIM workflows. It offers bi-directional integration with Revit, advanced meshing, and code-based design for steel, concrete, and timber, allowing engineers to iterate faster.",
-          shortDescription: "FEM Structural Analysis solution",
-          condition: _hasUsage(['robot', 'revit']),
+          text: "GRAITEC PowerPack for Vault",
+          description: "Enhances Vault data management with tools for watermarking, PDF export, and status restrictions. It ensures that the right data is available to the right people, improving overall data governance and standard compliance.",
+          shortDescription: "Advanced data management tools",
+          condition: _hasUsage(['vault']),
           type: "service",
-          price: 3500
+          price: 2400
         },
         {
-          text: "Revit Template Creation Services",
-          description: "Professional development of a standardized Revit template tailored to your firm's graphical standards and project types. Includes pre-loaded families, view templates, browser organization, and shared parameters to ensure consistency across all new projects.",
-          shortDescription: "Custom template development for consistency",
+          text: "BIMUp 'Up & Ready' Implementation",
+          description: "A comprehensive implementation service based on GRAITEC's BIMUp methodology. We configure your templates, families, and standards to ensure your team starts with a production-ready environment. Includes role-based training to ensure rapid adoption.",
+          shortDescription: "Complete BIM implementation service",
+          condition: _getUsageLevel(['revit', 'civil 3d']) !== 'High',
+          type: "service",
+          price: 8500
+        },
+        {
+          text: "IDEATE Software Bundle",
+          description: "A premium suite of Revit plugins (BIMLink, Explorer, Sticky, Apps, StyleManager) for advanced data auditing. Perfect for BIM Managers needing deep control over model data quality and standards enforcement.",
+          shortDescription: "Advanced model auditing and data tools",
           condition: _hasUsage(['revit']),
           type: "service",
-          price: 13500
+          price: 2200
         }
       ]
     },

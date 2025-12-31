@@ -22,7 +22,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   const sections = [
     "Model Management",
     "Collaboration & Coordination",
-    "BIM Productivity & Standards",
+    "CAD/BIM Standards",
     "Support and Training",
     "Project Delivery"
   ];
