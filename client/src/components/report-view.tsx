@@ -62,11 +62,11 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       {/* Page 1: Strategic Recommendations */}
       <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm print:shadow-none print:p-0 print:h-auto print:min-h-0 print:break-after-page">
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-6">
                 {/* GRAITEC Logo */}
-                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-12 w-auto object-contain" />
+                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-24 w-auto object-contain self-start" />
                 <div>
-                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-4">Strategic Usage Report</h1>
+                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-2">Strategic Usage Report</h1>
                     <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
                 </div>
             </div>
