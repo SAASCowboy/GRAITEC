@@ -73,7 +73,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       if (revitDays > 50 && !hasProduct(['dynamo'])) {
         findings.push({
           category: "Architecture",
-          insight: "Consider Dynamo automation for repetitive Revit tasks like sheet generation, annotation, and code compliance checks. GRAITEC PowerPack offers 80+ ready-made productivity tools."
+          insight: "Consider Dynamo automation for repetitive Revit tasks like sheet generation, annotation, and code compliance checks to improve productivity."
         });
       }
       if (hasProduct(['3ds max', 'twinmotion']) && revitDays > 20) {

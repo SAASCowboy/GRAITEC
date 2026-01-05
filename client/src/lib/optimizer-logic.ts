@@ -251,14 +251,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult) => {
       title: "CAD/BIM Standards",
       recommendations: [
         {
-          text: "GRAITEC PowerPack for Revit",
-          description: "An essential productivity plugin offering 80+ tools for architecture, engineering, and construction. Key features include the Family Manager for standardizing content, Link to Excel for data management, and automated numbering tools. It drastically reduces repetitive tasks and ensures compliance with company standards.",
-          shortDescription: "80+ productivity tools for Revit",
-          condition: _hasUsage(['revit']),
-          type: "service",
-          price: 900
-        },
-        {
           text: "GRAITEC PowerPack for Advance Steel",
           description: "Extends Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
           shortDescription: "Accelerate modeling and detailing",
