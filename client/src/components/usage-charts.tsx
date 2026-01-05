@@ -35,78 +35,158 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   const top10 = data.slice(0, 10);
   const top20 = data.slice(0, 20);
 
-  // Generate Insights
+  // Generate Insights - Industry-aligned analysis
   const insights = useMemo(() => {
-    const findings: string[] = [];
+    const findings: { category: string; insight: string }[] = [];
     const lowerNames = data.map(d => d.name.toLowerCase());
-
-    // 1. Version Fragmentation
-    const hasVersions = data.some(d => /\d{4}/.test(d.name));
-    if (hasVersions) {
-      findings.push("Multiple software versions detected. Standardizing on the latest supported versions (e.g., 2024/2025) can reduce support overhead and ensure compatibility.");
-    }
-
-    // 2. BIM Maturity
-    const bimTools = ['revit', 'civil 3d', 'navisworks', 'bim collaborate', 'insight'];
-    const bimUsage = data.filter(d => bimTools.some(t => d.name.toLowerCase().includes(t)));
-    const cadUsage = data.filter(d => d.name.toLowerCase().includes('autocad'));
     
-    const bimDays = bimUsage.reduce((acc, curr) => acc + curr.value, 0);
-    const cadDays = cadUsage.reduce((acc, curr) => acc + curr.value, 0);
+    // Helper to check usage
+    const hasProduct = (keywords: string[]) => lowerNames.some(name => keywords.some(kw => name.includes(kw)));
+    const getUsageDays = (keywords: string[]) => data
+      .filter(d => keywords.some(kw => d.name.toLowerCase().includes(kw)))
+      .reduce((sum, d) => sum + d.value, 0);
 
-    if (bimDays > cadDays * 0.5) {
-       findings.push("Strong adoption of BIM authoring tools (Revit, Civil 3D) indicates high BIM maturity. Consider advanced workflows with BIM Collaborate or Navisworks for coordination.");
-    } else if (cadDays > bimDays * 2) {
-       findings.push("Usage is heavily skewed towards AutoCAD-based workflows. There may be opportunities to transition specific teams to BIM tools like Revit or Civil 3D for better efficiency.");
-    }
-
-    // 3. Data & Model Management
-    const mgmtTools = ['docs', 'vault', 'construction cloud', 'bim 360', 'shotgrid'];
-    const hasMgmt = lowerNames.some(name => mgmtTools.some(tool => name.includes(tool)));
+    // Categorize industry presence
+    const hasArchitecture = hasProduct(['revit', '3ds max', 'formit', 'twinmotion']);
+    const hasConstruction = hasProduct(['build', 'plangrid', 'bim 360', 'navisworks', 'takeoff', 'docs']);
+    const hasManufacturing = hasProduct(['inventor', 'fusion', 'vault', 'alias', 'moldflow', 'netfabb']);
+    const hasCivilEngineering = hasProduct(['civil 3d', 'infraworks', 'recap', 'grading']);
     
-    if (hasMgmt) {
-      findings.push("Active usage of Data Management tools (Vault/ACC) detected. Ensure all project stakeholders have appropriate access levels to maintain data integrity.");
-    } else {
-      findings.push("Low visibility on Data Management tool usage. Recommended to review if project data is being managed centrally via Vault or Autodesk Construction Cloud.");
+    // Usage metrics
+    const revitDays = getUsageDays(['revit']);
+    const civil3dDays = getUsageDays(['civil 3d']);
+    const inventorDays = getUsageDays(['inventor']);
+    const fusionDays = getUsageDays(['fusion']);
+    const autocadDays = getUsageDays(['autocad']);
+    const navisworksDays = getUsageDays(['navisworks']);
+    const vaultDays = getUsageDays(['vault']);
+    const accDays = getUsageDays(['docs', 'build', 'bim 360', 'construction cloud']);
+
+    // === ARCHITECTURE INSIGHTS ===
+    if (hasArchitecture) {
+      if (revitDays > 100 && !hasProduct(['bim collaborate', 'collaborate pro'])) {
+        findings.push({
+          category: "Architecture",
+          insight: "High Revit usage detected without cloud collaboration. BIM Collaborate Pro enables real-time co-authoring across locations, reducing coordination latency by up to 50%."
+        });
+      }
+      if (revitDays > 50 && !hasProduct(['dynamo'])) {
+        findings.push({
+          category: "Architecture",
+          insight: "Consider Dynamo automation for repetitive Revit tasks like sheet generation, annotation, and code compliance checks. GRAITEC PowerPack offers 80+ ready-made productivity tools."
+        });
+      }
+      if (hasProduct(['3ds max', 'twinmotion']) && revitDays > 20) {
+        findings.push({
+          category: "Architecture",
+          insight: "Visualization tools paired with Revit detected. Ensure Twinmotion for Revit integration is active for real-time walkthrough capabilities directly from BIM models."
+        });
+      }
     }
 
-    // 4. Manufacturing vs Visualization
-    const mfgTools = ['inventor', 'fusion', 'alias'];
-    const vizTools = ['3ds max', 'maya', 'v-ray', 'arnold'];
-    
-    const hasMfg = lowerNames.some(name => mfgTools.some(tool => name.includes(tool)));
-    const hasViz = lowerNames.some(name => vizTools.some(tool => name.includes(tool)));
-
-    if (hasMfg) {
-        findings.push("Manufacturing capabilities detected (Inventor/Fusion). Consider exploring Generative Design or Nesting utilities to optimize material usage and production.");
+    // === CONSTRUCTION INSIGHTS ===
+    if (hasConstruction) {
+      if (navisworksDays > 20 && !hasProduct(['coordinate', 'build'])) {
+        findings.push({
+          category: "Construction",
+          insight: "Navisworks coordination is active but cloud-based issue tracking appears limited. Autodesk Build centralizes clash issues, RFIs, and submittals in one connected platform."
+        });
+      }
+      if (accDays > 10) {
+        findings.push({
+          category: "Construction",
+          insight: "Autodesk Construction Cloud usage detected. Maximize value with ACC Connect integrations to eliminate duplicate data entry between field and finance systems."
+        });
+      }
+      if (hasProduct(['plangrid', 'build']) && !hasProduct(['takeoff', 'cost'])) {
+        findings.push({
+          category: "Construction",
+          insight: "Field management is active but cost integration may be underutilized. Connect field data (issues, RFIs) to cost activities for real-time budget impact visibility."
+        });
+      }
     }
 
-    if (hasViz) {
-        findings.push("High-end visualization tools detected. Verify if cloud rendering credits are being utilized efficiently vs. local rendering hardware.");
+    // === MANUFACTURING INSIGHTS ===
+    if (hasManufacturing) {
+      if (inventorDays > 50 && !vaultDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "High Inventor usage without Vault detected. Implementing Vault Professional ensures version control, design reuse, and data security for your IP assets."
+        });
+      }
+      if (fusionDays > 20) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Fusion usage detected. Leverage integrated CAD/CAM capabilities and Generative Design to optimize material usage and reduce production time."
+        });
+      }
+      if (inventorDays > 30 && !hasProduct(['fusion'])) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Consider Fusion for CAM programming on Inventor-designed parts. The complementary workflow accelerates design-to-manufacture handoff."
+        });
+      }
+      if (vaultDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Vault is in use. GRAITEC PowerPack for Vault adds advanced features like watermarking, status-based restrictions, and batch PDF export."
+        });
+      }
     }
 
-    // 5. Service Recommendations
-    if (bimDays > 10) {
-        findings.push("Recommendation: Enhance team efficiency with 'Revit Productivity Training' or 'BIM Management Services' to optimize your high Revit usage.");
+    // === CIVIL ENGINEERING INSIGHTS ===
+    if (hasCivilEngineering) {
+      if (civil3dDays > 50 && !hasProduct(['infraworks'])) {
+        findings.push({
+          category: "Civil Engineering",
+          insight: "High Civil 3D usage without InfraWorks. InfraWorks enables rapid conceptual optioneering and stakeholder visualization before detailed design."
+        });
+      }
+      if (civil3dDays > 30) {
+        findings.push({
+          category: "Civil Engineering",
+          insight: "Ensure Civil 3D templates include pre-built standards (layers, styles, label styles). Well-configured templates can reduce drawing setup time by 70%."
+        });
+      }
+      if (hasProduct(['recap'])) {
+        findings.push({
+          category: "Civil Engineering",
+          insight: "Reality capture in use. ReCap Pro can auto-extract surface features from point clouds with ~95% accuracy, accelerating existing conditions modeling."
+        });
+      }
     }
 
-    if (cadDays > 50) {
-        findings.push("Recommendation: Consider 'AutoCAD Advanced Training' to ensure your team is leveraging the full power of AutoCAD toolsets.");
+    // === CROSS-INDUSTRY INSIGHTS ===
+    // Version fragmentation
+    const versions = new Set<string>();
+    data.forEach(d => {
+      const match = d.name.match(/20\d{2}/);
+      if (match) versions.add(match[0]);
+    });
+    if (versions.size > 2) {
+      findings.push({
+        category: "Standards",
+        insight: `${versions.size} different software versions detected (${Array.from(versions).sort().reverse().slice(0, 3).join(', ')}...). Standardizing reduces support overhead and ensures file compatibility.`
+      });
     }
 
-    if (hasMfg) {
-        findings.push("Recommendation: Adopt 'Inventor Professional Productivity Training' or 'Vault Professional Up and Ready' to streamline your manufacturing data management.");
-    }
-    
-    if (hasMgmt) {
-        findings.push("Recommendation: Maximize your investment with 'Autodesk Build Essentials' or 'Vault Health Check' services to ensure robust data security.");
-    }
-    
-    if (lowerNames.some(n => n.includes('civil 3d'))) {
-        findings.push("Recommendation: Improve infrastructure workflows with 'Civil 3D Essentials Training' or 'Project Mentoring' services.");
+    // Data management gap
+    if (!vaultDays && !accDays && (revitDays > 20 || civil3dDays > 20 || inventorDays > 20)) {
+      findings.push({
+        category: "Data Management",
+        insight: "No centralized data management detected for complex design tools. Implement Vault or Autodesk Docs as a Common Data Environment (CDE) to protect IP and enable ISO 19650 compliance."
+      });
     }
 
-    return findings.slice(0, 5);
+    // CAD-heavy with low BIM
+    if (autocadDays > (revitDays + civil3dDays) * 2 && autocadDays > 100) {
+      findings.push({
+        category: "Digital Transformation",
+        insight: "Usage is heavily CAD-centric. 79% of AEC leaders say future firm growth depends on digital tools. Consider targeted BIM pilot projects to build internal expertise."
+      });
+    }
+
+    return findings.slice(0, 6);
   }, [data]);
 
   // Extract version data and summarize by year
@@ -185,16 +265,16 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                 
                 {isInsightsOpen && (
                     <div className="px-4 pb-4 animate-in slide-in-from-top-2 fade-in duration-200">
-                        <ul className="list-disc pl-4 space-y-1 text-sm text-red-900/80 pt-2 border-t border-red-200">
-                        {insights.map((insight, i) => (
-                            <li 
-                            key={i}
-                            className={insight.startsWith("Recommendation:") ? "text-blue-600 font-medium" : ""}
-                            >
-                            {insight}
-                            </li>
+                        <div className="space-y-3 pt-3 border-t border-red-200">
+                        {insights.map((item, i) => (
+                            <div key={i} className="flex gap-3 text-sm">
+                              <span className="inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-white rounded whitespace-nowrap h-5">
+                                {item.category}
+                              </span>
+                              <span className="text-slate-700 leading-relaxed">{item.insight}</span>
+                            </div>
                         ))}
-                        </ul>
+                        </div>
                     </div>
                 )}
             </div>
