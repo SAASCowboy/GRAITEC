@@ -27,9 +27,10 @@ interface FlexCandidatesProps {
   selectedCandidates: Record<string, boolean>;
   onSelectionChange: (selected: Record<string, boolean>) => void;
   hideFlex?: boolean;
+  onHideFlexChange?: (hide: boolean) => void;
 }
 
-export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false }: FlexCandidatesProps) {
+export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false, onHideFlexChange }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
@@ -199,14 +200,26 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
 
             <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
 
+            {/* Omit Flex Toggle */}
+            {onHideFlexChange && (
+              <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-lg border border-slate-200">
+                <Switch 
+                    id="omit-flex-candidates" 
+                    checked={hideFlex} 
+                    onCheckedChange={onHideFlexChange}
+                    className="data-[state=checked]:bg-slate-900" 
+                />
+                <Label htmlFor="omit-flex-candidates" className="text-sm font-medium text-slate-700 cursor-pointer">
+                    Omit Flex
+                </Label>
+              </div>
+            )}
+
+            <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
+
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
               Export
-            </Button>
-            <Button variant="default" size="sm" asChild>
-              <a href="https://www.autodesk.com/buying/flex/estimator-tool" target="_blank" rel="noopener noreferrer">
-                Flex Estimator <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
             </Button>
           </div>
         </div>

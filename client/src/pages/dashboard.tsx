@@ -194,7 +194,6 @@ export default function Dashboard() {
                     <SubscriptionList 
                         subscriptions={data.subscriptions.list} 
                         hideFlex={hideFlex}
-                        onHideFlexChange={setHideFlex}
                     />
                     <UsageCharts data={data} />
                     <FlexCandidates 
@@ -202,6 +201,7 @@ export default function Dashboard() {
                         selectedCandidates={selectedCandidates}
                         onSelectionChange={setSelectedCandidates}
                         hideFlex={hideFlex}
+                        onHideFlexChange={setHideFlex}
                     />
                     <OptimizerSection 
                         data={data} 

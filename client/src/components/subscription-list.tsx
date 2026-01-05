@@ -18,11 +18,10 @@ import { Label } from "@/components/ui/label";
 
 interface SubscriptionListProps {
   subscriptions: SubscriptionDetail[];
-  hideFlex: boolean;
-  onHideFlexChange: (hide: boolean) => void;
+  hideFlex?: boolean;
 }
 
-export function SubscriptionList({ subscriptions, hideFlex, onHideFlexChange }: SubscriptionListProps) {
+export function SubscriptionList({ subscriptions, hideFlex = false }: SubscriptionListProps) {
   const [isOpen, setIsOpen] = useState(false);
   
   const filteredSubscriptions = subscriptions.filter(sub => 
@@ -53,18 +52,6 @@ export function SubscriptionList({ subscriptions, hideFlex, onHideFlexChange }: 
                 Overview of active subscriptions and renewal dates
               </CardDescription>
             </div>
-          </div>
-          
-          <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-lg border border-slate-200">
-            <Switch 
-                id="omit-flex" 
-                checked={hideFlex} 
-                onCheckedChange={onHideFlexChange}
-                className="data-[state=checked]:bg-slate-900" 
-            />
-            <Label htmlFor="omit-flex" className="text-sm font-medium text-slate-700 cursor-pointer">
-                Omit Flex
-            </Label>
           </div>
         </div>
         
