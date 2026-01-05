@@ -133,6 +133,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         // 2. Process "Users" Tab
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
         const userSubscriptions: Record<string, string> = {};
+        const allUniqueUsers = new Set<string>(); // Track all unique users across tabs
 
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
@@ -164,6 +165,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Extract Subscription info if available
             const email = getValue(row, ['Email', 'User', 'Name']);
+            
+            // Track unique users
+            if (email) {
+              allUniqueUsers.add(String(email).toLowerCase().trim());
+            }
+            
             // Priority given to "Offering Name" if available, then fallback to other keys
             const subscription = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service', 'Subscription', 'Access', 'License']);
             
@@ -191,7 +198,6 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           });
           result.users.verified = verified;
           result.users.unverified = unverified;
-          result.users.totalUsers = userData.length;
           result.users.userSubscriptions = userSubscriptions;
         }
 
@@ -216,6 +222,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           usageData.forEach((row: any) => {
             const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
             const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
+            
+            // Track unique users from usage data
+            if (user && user !== 'Unknown User') {
+              allUniqueUsers.add(String(user).toLowerCase().trim());
+            }
             const version = getValue(row, ['Version', 'Ver', 'Release', 'Year']) || 'Unknown';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
             const days = Number(daysStr) || 1; // Assuming each row might be a session or aggregated day count
@@ -399,6 +410,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           
           result.usage.flexCandidates = flexCandidates.sort((a, b) => a.daysUsed - b.daysUsed);
         }
+
+        // Set total unique users from combined Users and Usage tabs
+        result.users.totalUsers = allUniqueUsers.size;
 
         resolve(result);
       } catch (error) {
