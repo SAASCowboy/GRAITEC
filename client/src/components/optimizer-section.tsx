@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,7 +9,8 @@ import {
   Layers, 
   CheckCircle2,
   AlertCircle,
-  GraduationCap
+  GraduationCap,
+  ChevronDown
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimizer-logic";
@@ -20,6 +22,7 @@ interface OptimizerSectionProps {
 }
 
 export function OptimizerSection({ data, selectedServices, onSelectionChange }: OptimizerSectionProps) {
+  const [isOpen, setIsOpen] = useState(true);
   const recommendations = getOptimizerRecommendations(data);
 
   // Helper to get icon
@@ -45,12 +48,19 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Optimizer</h2>
-        <p className="text-slate-300">Strategic recommendations to enhance workflow efficiency and maturity.</p>
+    <div className="space-y-4">
+      <div 
+        className="flex items-center justify-between cursor-pointer group"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <div className="flex flex-col space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-white group-hover:text-primary transition-colors">Optimizer</h2>
+          <p className="text-slate-300 text-sm">Strategic recommendations to enhance workflow efficiency and maturity.</p>
+        </div>
+        <ChevronDown className={`h-6 w-6 text-white transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
       </div>
 
+      {isOpen && (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {recommendations.map((section, index) => {
           const { score, label, color, rationale } = calculateSectionScore(section.title, data);
@@ -142,6 +152,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           );
         })}
       </div>
+      )}
     </div>
   );
 }
