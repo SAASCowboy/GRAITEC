@@ -73,14 +73,14 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           const statusBadge = score >= 3 ? "Active" : "Opportunity";
 
           return (
-            <Card key={index} className="bg-black border-primary/10 hover:border-primary/30 transition-colors flex flex-col">
+            <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start mb-2">
                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-primary/10 rounded-lg shrink-0">
-                        <Icon className="h-5 w-5 text-white" />
+                      <div className="p-2 bg-[#1E0F69]/10 rounded-lg shrink-0">
+                        <Icon className="h-5 w-5 text-[#1E0F69]" />
                       </div>
-                      <CardTitle className="text-base text-yellow-400 leading-tight">{section.title}</CardTitle>
+                      <CardTitle className="text-base text-[#1E0F69] leading-tight font-semibold">{section.title}</CardTitle>
                    </div>
                   <Badge variant={statusBadge === 'Active' ? 'default' : 'secondary'} className="text-xs shrink-0">
                     {statusBadge}
@@ -91,9 +91,9 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                 <div className="mt-2 mb-2">
                   <div className="flex justify-between items-end mb-1">
                     <span className={`text-sm font-bold uppercase tracking-wider ${color}`}>{label}</span>
-                    <span className="text-xl font-bold font-mono text-slate-300">{score}/5</span>
+                    <span className="text-xl font-bold font-mono text-slate-700">{score}/5</span>
                   </div>
-                  <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div 
                       className={`h-full rounded-full transition-all duration-500 ${
                         score <= 2 ? 'bg-red-500' : 
@@ -103,17 +103,17 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                       style={{ width: `${(score / 5) * 100}%` }}
                     />
                   </div>
-                  <p className="text-xs text-white mt-2 leading-tight">
+                  <p className="text-xs text-slate-600 mt-2 leading-tight">
                     {rationale}
                   </p>
                 </div>
 
-                <CardDescription className="text-xs min-h-[20px] text-slate-300 hidden">
+                <CardDescription className="text-xs min-h-[20px] text-slate-500 hidden">
                     Optimization opportunities and strategic services.
                 </CardDescription>
               </CardHeader>
               <CardContent className="mt-auto">
-                <div className="space-y-3 pt-3 border-t border-white/5">
+                <div className="space-y-3 pt-3 border-t border-slate-100">
                   {section.recommendations.filter(r => r.condition).length > 0 ? (
                     section.recommendations.filter(r => r.condition).map((rec, i) => (
                       <div key={i} className="flex flex-col gap-1 text-sm group cursor-pointer" onClick={() => toggleService(rec.text, rec.price)}>
@@ -123,21 +123,21 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                                     id={`rec-${i}-${index}`} 
                                     checked={selectedServices.has(rec.text)}
                                     onCheckedChange={() => toggleService(rec.text, rec.price)}
-                                    className="border-white/50 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
+                                    className="border-slate-300 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
                                 />
                            </div>
                           {rec.type === 'service' ? (
-                            <CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                           ) : (
-                            <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                            <AlertCircle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
                           )}
-                          <span className="text-white text-xs leading-tight group-hover:text-emerald-300 transition-colors">{rec.text}</span>
+                          <span className="text-slate-700 text-xs leading-tight group-hover:text-emerald-600 transition-colors">{rec.text}</span>
                         </div>
                         <div className="pl-6 ml-0.5">
                            {(rec.shortDescription || rec.description) && (
-                             <p className="text-[10px] text-orange-400 mb-1 leading-tight">{rec.shortDescription || rec.description}</p>
+                             <p className="text-[10px] text-[#EB9105] mb-1 leading-tight">{rec.shortDescription || rec.description}</p>
                            )}
-                           <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
+                           <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
                              ${rec.price.toLocaleString()}
                            </span>
                         </div>
