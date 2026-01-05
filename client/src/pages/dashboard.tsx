@@ -183,7 +183,7 @@ export default function Dashboard() {
                     stats={{
                         totalAssets: filteredTotalAssets,
                         totalUsageDays: data.usage.totalUsageDays,
-                        unverifiedUsers: data.users.unverified,
+                        totalUsers: data.users.totalUsers,
                         flexCandidatesCount: data.usage.flexCandidates.length,
                         optimizedBudget: optimizedBudget,
                         serviceCost: servicesCost

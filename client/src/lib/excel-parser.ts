@@ -26,6 +26,7 @@ export interface AnalysisResult {
   users: {
     verified: number;
     unverified: number;
+    totalUsers: number;
     details: any[];
     userSubscriptions: Record<string, string>; // Email -> Subscription Name
   };
@@ -50,7 +51,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [], list: [] },
-          users: { verified: 0, unverified: 0, details: [], userSubscriptions: {} },
+          users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {} },
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
@@ -190,6 +191,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           });
           result.users.verified = verified;
           result.users.unverified = unverified;
+          result.users.totalUsers = userData.length;
           result.users.userSubscriptions = userSubscriptions;
         }
 

@@ -1,11 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Package, AlertTriangle, Calendar, Wallet, TrendingUp } from "lucide-react";
+import { Users, Package, Calendar, Wallet, TrendingUp } from "lucide-react";
 
 interface StatsCardsProps {
   stats: {
     totalAssets: number;
     totalUsageDays: number;
-    unverifiedUsers: number;
+    totalUsers: number;
     flexCandidatesCount: number;
     optimizedBudget: number;
     serviceCost?: number;
@@ -39,13 +39,13 @@ export function StatsCards({ stats }: StatsCardsProps) {
         </CardContent>
       </Card>
 
-      <Card className={`hover:shadow-lg transition-all border-l-4 bg-white/95 backdrop-blur ${stats.unverifiedUsers > 0 ? 'border-l-[#EB9105]' : 'border-l-slate-200'}`}>
+      <Card className="hover:shadow-lg transition-all border-l-4 border-l-[#1E0F69] bg-white/95 backdrop-blur">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-3">
-          <CardTitle className={`text-xs font-bold uppercase tracking-wider truncate ${stats.unverifiedUsers > 0 ? 'text-[#EB9105]' : 'text-slate-400'}`}>Unverified</CardTitle>
-          <AlertTriangle className={`h-4 w-4 ${stats.unverifiedUsers > 0 ? 'text-[#EB9105]' : 'text-slate-300'}`} />
+          <CardTitle className="text-xs font-bold uppercase tracking-wider text-[#1E0F69] truncate">Total Users</CardTitle>
+          <Users className="h-4 w-4 text-[#1E0F69]" />
         </CardHeader>
         <CardContent className="p-3 pt-0">
-          <div className={`text-2xl font-black ${stats.unverifiedUsers > 0 ? 'text-[#EB9105]' : 'text-slate-400'}`} data-testid="stat-unverified">{stats.unverifiedUsers}</div>
+          <div className="text-2xl font-black text-slate-800" data-testid="stat-total-users">{stats.totalUsers}</div>
         </CardContent>
       </Card>
 
