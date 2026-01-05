@@ -296,9 +296,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Identify Flex Candidates (< 84 days TOTAL)
           const flexCandidates: FlexCandidate[] = [];
           
-          // Strict Allowlist for Flex Candidates
+          // Strict Allowlist for Flex Candidates (AutoCAD excluded)
           const ALLOWED_PRODUCTS = [
-            'AutoCAD', 
             'Civil 3D', 
             'Revit', 
             'Inventor', 
