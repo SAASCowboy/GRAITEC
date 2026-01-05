@@ -33,10 +33,18 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const [threshold, setThreshold] = useState(1);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
-  // When hideFlex is on, also hide users whose subscription contains "flex"
+  // When hideFlex is on, hide users who are already on Flex (check subscription AND product)
   const filteredCandidates = candidates.filter(c => {
     if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
-    if (hideFlex && c.currentSubscription.toLowerCase().includes('flex')) return false;
+    if (hideFlex) {
+      const subLower = c.currentSubscription.toLowerCase();
+      const productLower = c.product.toLowerCase();
+      // Exclude if subscription or product indicates Flex usage
+      if (subLower.includes('flex') || subLower.includes('token') || 
+          productLower.includes('flex') || productLower.includes('token')) {
+        return false;
+      }
+    }
     return true;
   });
   
