@@ -333,7 +333,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'driver',
                  'connector',
                  'performance',
-                 'feedback'
+                 'feedback',
+                 'dwg history'
                ];
                
                if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
