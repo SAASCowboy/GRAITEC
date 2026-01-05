@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -16,7 +16,8 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
-import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List, Calendar } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -31,22 +32,44 @@ interface FlexCandidatesProps {
 export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
+  const [dateFilter, setDateFilter] = useState<string>("all");
+
+  // Calculate date cutoffs
+  const getDateCutoff = (filter: string): Date | null => {
+    const now = new Date();
+    switch (filter) {
+      case "30": return new Date(now.setDate(now.getDate() - 30));
+      case "60": return new Date(now.setDate(now.getDate() - 60));
+      case "90": return new Date(now.setDate(now.getDate() - 90));
+      case "180": return new Date(now.setDate(now.getDate() - 180));
+      case "365": return new Date(now.setDate(now.getDate() - 365));
+      default: return null;
+    }
+  };
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
   // When hideFlex is on, hide users who are already on Flex (check subscription AND product)
-  const filteredCandidates = candidates.filter(c => {
-    if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
-    if (hideFlex) {
-      const subLower = c.currentSubscription.toLowerCase();
-      const productLower = c.product.toLowerCase();
-      // Exclude if subscription or product indicates Flex usage
-      if (subLower.includes('flex') || subLower.includes('token') || 
-          productLower.includes('flex') || productLower.includes('token')) {
-        return false;
+  const filteredCandidates = useMemo(() => {
+    const dateCutoff = getDateCutoff(dateFilter);
+    
+    return candidates.filter(c => {
+      if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
+      if (hideFlex) {
+        const subLower = c.currentSubscription.toLowerCase();
+        const productLower = c.product.toLowerCase();
+        if (subLower.includes('flex') || subLower.includes('token') || 
+            productLower.includes('flex') || productLower.includes('token')) {
+          return false;
+        }
       }
-    }
-    return true;
-  });
+      // Apply date filter
+      if (dateCutoff && c.lastUsageDate) {
+        const candidateDate = new Date(c.lastUsageDate);
+        if (candidateDate < dateCutoff) return false;
+      }
+      return true;
+    });
+  }, [candidates, hideFlex, dateFilter]);
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
@@ -140,7 +163,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
-          <div className="flex gap-4 items-center">
+          <div className="flex gap-4 items-center flex-wrap">
             {/* Slider Control */}
             <div className="flex items-center gap-4 border rounded-md px-3 py-2 bg-muted/20">
               <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
@@ -154,6 +177,24 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                 onValueChange={handleSliderChange}
                 className="w-[120px]"
               />
+            </div>
+
+            {/* Date Filter */}
+            <div className="flex items-center gap-2 border rounded-md px-3 py-1.5 bg-muted/20">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger className="w-[130px] border-0 bg-transparent h-7 text-sm">
+                  <SelectValue placeholder="Last Active" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Time</SelectItem>
+                  <SelectItem value="30">Last 30 Days</SelectItem>
+                  <SelectItem value="60">Last 60 Days</SelectItem>
+                  <SelectItem value="90">Last 90 Days</SelectItem>
+                  <SelectItem value="180">Last 6 Months</SelectItem>
+                  <SelectItem value="365">Last Year</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
