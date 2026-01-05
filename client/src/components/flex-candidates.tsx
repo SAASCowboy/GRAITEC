@@ -25,15 +25,19 @@ interface FlexCandidatesProps {
   candidates: FlexCandidate[];
   selectedCandidates: Record<string, boolean>;
   onSelectionChange: (selected: Record<string, boolean>) => void;
+  hideFlex?: boolean;
 }
 
-export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange }: FlexCandidatesProps) {
+export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
+  // When hideFlex is on, also hide users whose subscription contains "flex"
   const filteredCandidates = candidates.filter(c => {
-    return c.currentSubscription && c.currentSubscription !== 'Unknown';
+    if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
+    if (hideFlex && c.currentSubscription.toLowerCase().includes('flex')) return false;
+    return true;
   });
   
   // Handlers for selection

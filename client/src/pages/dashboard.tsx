@@ -201,6 +201,7 @@ export default function Dashboard() {
                         candidates={data.usage.flexCandidates} 
                         selectedCandidates={selectedCandidates}
                         onSelectionChange={setSelectedCandidates}
+                        hideFlex={hideFlex}
                     />
                     <OptimizerSection 
                         data={data} 
