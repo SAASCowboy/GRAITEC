@@ -147,7 +147,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           const Icon = getIcon(section.title);
           
           const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Developing" : finalScore <= 4 ? "Proficient" : "Optimized";
-          const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-blue-600" : "text-emerald-600";
+          const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-emerald-500" : "text-emerald-700";
           const statusBadge = finalScore >= 3 ? "Active" : "Opportunity";
 
           return (
@@ -176,7 +176,8 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                       className={`h-full rounded-full transition-all duration-500 ${
                         finalScore <= 2 ? 'bg-red-500' : 
                         finalScore <= 3 ? 'bg-yellow-500' : 
-                        'bg-emerald-500'
+                        finalScore <= 4 ? 'bg-emerald-400' :
+                        'bg-emerald-600'
                       }`} 
                       style={{ width: `${(finalScore / 5) * 100}%` }}
                     />
