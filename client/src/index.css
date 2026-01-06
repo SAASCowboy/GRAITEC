@@ -161,3 +161,44 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Slider color variants */
+.slider-red [data-radix-slider-range] {
+  background-color: #ef4444;
+}
+.slider-red [data-radix-slider-thumb] {
+  border-color: #ef4444;
+}
+.slider-red [data-radix-slider-track] {
+  background-color: #fee2e2;
+}
+
+.slider-yellow [data-radix-slider-range] {
+  background-color: #eab308;
+}
+.slider-yellow [data-radix-slider-thumb] {
+  border-color: #eab308;
+}
+.slider-yellow [data-radix-slider-track] {
+  background-color: #fef9c3;
+}
+
+.slider-blue [data-radix-slider-range] {
+  background-color: #3b82f6;
+}
+.slider-blue [data-radix-slider-thumb] {
+  border-color: #3b82f6;
+}
+.slider-blue [data-radix-slider-track] {
+  background-color: #dbeafe;
+}
+
+.slider-green [data-radix-slider-range] {
+  background-color: #10b981;
+}
+.slider-green [data-radix-slider-thumb] {
+  border-color: #10b981;
+}
+.slider-green [data-radix-slider-track] {
+  background-color: #d1fae5;
+}
