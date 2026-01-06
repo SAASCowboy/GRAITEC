@@ -103,7 +103,7 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const cadLevel = _getUsageLevel(['autocad']);
       const bimDays = _getDays(['revit', 'civil 3d']);
       const cadDays = _getDays(['autocad']);
-      const hasPowerPack = _hasUsage(['powerpack', 'graitec']); // Placeholder for detection
+      const hasPowerPack = _hasUsage(['powerpack', 'graitec']);
 
       if (hasPowerPack) {
           score = 5;
@@ -182,173 +182,357 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
   return { score, label, color, rationale };
 };
 
-export const getOptimizerRecommendations = (data: AnalysisResult) => {
+interface Recommendation {
+  text: string;
+  description: string;
+  shortDescription: string;
+  condition: boolean;
+  type: "service" | "training" | "product";
+  price: number;
+  scoreRange: [number, number];
+}
+
+export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: Record<string, number>) => {
   const usageMap = data.usage.totalDaysByProduct;
   const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
   const _getUsageLevel = (kw: string[]) => getUsageLevel(usageMap, kw);
   const _getLowUsage = () => getLowUsageOnComplexProductsCount(data);
 
+  const getEffectiveScore = (section: string) => {
+    const { score: dataScore } = calculateSectionScore(section, data);
+    const userScore = userScores?.[section] ?? 1;
+    return (dataScore + (userScore * 2)) / 3;
+  };
+
+  const filterByScore = (recs: Recommendation[], section: string) => {
+    const effectiveScore = getEffectiveScore(section);
+    return recs
+      .filter(r => r.condition && effectiveScore >= r.scoreRange[0] && effectiveScore <= r.scoreRange[1])
+      .map(({ scoreRange, ...rest }) => rest);
+  };
+
   return [
     {
       title: "Model Management",
-      recommendations: [
+      recommendations: filterByScore([
         {
-          text: "Graitec PowerPack for Vault",
-          description: "A comprehensive add-on for Autodesk Vault that automates repetitive tasks, enhances data security, and improves search capabilities. Features include advanced watermarking, status-based restrictions, and batch export tools to save hours of manual administration time.",
-          shortDescription: "Enhance Vault with 20+ productivity tools",
+          text: "Autodesk Docs Quick Start",
+          description: "Foundational implementation service to establish your Common Data Environment (CDE). Includes folder structure setup, permission configuration, and basic training to move from file-based workflows to secure cloud storage.",
+          shortDescription: "Establish secure cloud document management",
+          condition: true,
+          type: "service",
+          price: 3500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Vault Professional Up & Ready",
+          description: "Expert-led implementation service designed to deploy Vault Professional quickly. Includes server configuration, lifecycle states, revision control, and user training for manufacturing and design teams.",
+          shortDescription: "Complete Vault deployment and configuration",
+          condition: _hasUsage(['inventor', 'autocad']),
+          type: "service",
+          price: 8500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "GRAITEC FileSync for ACC",
+          description: "Synchronizes files between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, and local servers. Automated backups, real-time updates, and scheduled syncing eliminate version conflicts.",
+          shortDescription: "Bridge local files to cloud platforms",
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud']),
+          type: "product",
+          price: 1800,
+          scoreRange: [2, 3] as [number, number]
+        },
+        {
+          text: "Vault Optimization Workshop",
+          description: "A consultative review of your existing Vault implementation to identify workflow bottlenecks, optimize lifecycle states, and improve search/retrieval performance for faster project access.",
+          shortDescription: "Optimize existing Vault workflows",
           condition: _hasUsage(['vault']),
           type: "service",
-          price: 2400
-        },
-        {
-          text: "Graitec FileSync for ACC",
-          description: "A robust synchronization solution that bridges the gap between local servers and the Autodesk Construction Cloud. It ensures that your project teams always have access to the latest files regardless of their location, eliminating version conflicts and manual uploads.",
-          shortDescription: "Seamlessly sync local files to cloud",
-          condition: _hasUsage(['docs', 'bim 360', 'construction cloud']),
-          type: "service",
-          price: 1800
-        },
-        {
-          text: "Vault Professional Up and Ready",
-          description: "An expert-led implementation service designed to get your team up and running with Vault Professional quickly. Includes server configuration, workflow definition, lifecycle state setup, and user training to ensure a successful deployment from day one.",
-          shortDescription: "Expert configuration and implementation",
-          condition: _hasUsage(['inventor', 'autocad']) && !_hasUsage(['vault']),
-          type: "service",
-          price: 8500
-        },
-        {
-          text: "Autodesk Docs Essentials",
-          description: "A fundamental training course covering the core capabilities of Autodesk Docs. Your team will learn how to manage permissions, conduct design reviews, control document versions, and utilize mobile access, establishing a solid foundation for cloud collaboration.",
-          shortDescription: "Fundamental training for cloud collaboration",
-          condition: !_hasUsage(['docs', 'bim 360', 'construction cloud']),
-          type: "training",
-          price: 1000
-        }
-      ]
-    },
-    {
-      title: "Collaboration & Coordination",
-      recommendations: [
-        {
-          text: "BIM Collaborate Pro Essentials",
-          description: "In-depth training on real-time Revit cloud worksharing. Topics include central model management, package consumption, timeline visualization, and communication workflows, empowering your team to co-author models seamlessly across different locations.",
-          shortDescription: "Master real-time cloud worksharing",
-          condition: _hasUsage(['revit', 'civil 3d']) && !_hasUsage(['collaborate']),
-          type: "training",
-          price: 1500
-        },
-        {
-          text: "Navisworks Manage Essentials",
-          description: "Comprehensive instruction on 4D simulation and clash detection. Learn to aggregate models, run interference checks, group clashes, and generate reports. This training is essential for coordinators responsible for validating constructability before construction begins.",
-          shortDescription: "Learn clash detection and coordination",
-          condition: _hasUsage(['revit', 'autocad']) && !_hasUsage(['navisworks']),
-          type: "training",
-          price: 1000
-        }
-      ]
-    },
-    {
-      title: "CAD/BIM Standards",
-      recommendations: [
-        {
-          text: "GRAITEC PowerPack for Advance Steel",
-          description: "Extends Advance Steel with specialized connections, cold-rolled detailing tools, and automated drawing generation. It fills the gaps in out-of-the-box functionality to speed up the detailing and fabrication workflow.",
-          shortDescription: "Accelerate modeling and detailing",
-          condition: _hasUsage(['advance steel']),
-          type: "service",
-          price: 1200
-        },
-        {
-          text: "GRAITEC PowerPack for Inventor",
-          description: "A productivity toolkit for Inventor users that accelerates design with tools for geometry simplification, batch export, and BOM management. It streamlines the transition from design to manufacturing, reducing clicks and potential errors.",
-          shortDescription: "Productivity add-ons for design automation",
-          condition: _hasUsage(['inventor']),
-          type: "service",
-          price: 1200
+          price: 4500,
+          scoreRange: [2, 4] as [number, number]
         },
         {
           text: "GRAITEC PowerPack for Vault",
-          description: "Enhances Vault data management with tools for watermarking, PDF export, and status restrictions. It ensures that the right data is available to the right people, improving overall data governance and standard compliance.",
-          shortDescription: "Advanced data management tools",
+          description: "20+ productivity tools including advanced watermarking, status-based restrictions, batch export, and enhanced search. Automates repetitive admin tasks and improves data governance.",
+          shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
-          type: "service",
-          price: 2400
+          type: "product",
+          price: 2400,
+          scoreRange: [3, 5] as [number, number]
         },
         {
-          text: "BIMUp 'Up & Ready' Implementation",
-          description: "A comprehensive implementation service based on GRAITEC's BIMUp methodology. We configure your templates, families, and standards to ensure your team starts with a production-ready environment. Includes role-based training to ensure rapid adoption.",
-          shortDescription: "Complete BIM implementation service",
-          condition: _getUsageLevel(['revit', 'civil 3d']) !== 'High',
+          text: "ACC Advanced Administration",
+          description: "Training for BIM managers on advanced ACC features: custom attributes, automated workflows, API integrations, and enterprise-level permission management.",
+          shortDescription: "Master advanced cloud administration",
+          condition: _hasUsage(['construction cloud', 'bim 360']),
+          type: "training",
+          price: 2000,
+          scoreRange: [4, 5] as [number, number]
+        }
+      ], "Model Management")
+    },
+    {
+      title: "Collaboration & Coordination",
+      recommendations: filterByScore([
+        {
+          text: "Navisworks Essentials Training",
+          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation. Essential for teams beginning their coordination journey.",
+          shortDescription: "Foundation for model coordination",
+          condition: !_hasUsage(['navisworks']),
+          type: "training",
+          price: 1200,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "BIM Coordination Services",
+          description: "GRAITEC provides dedicated BIM coordinators for your projects. Weekly clash detection, coordination meeting management, and issue tracking using Navisworks and ACC Build.",
+          shortDescription: "Outsourced coordination expertise",
+          condition: true,
           type: "service",
-          price: 8500
+          price: 5000,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Navisworks Manage Advanced",
+          description: "Advanced training covering 4D simulation, Clash Detective automation, search sets, and integration with issue tracking. For coordinators ready to optimize their workflow.",
+          shortDescription: "Advanced clash detection techniques",
+          condition: _hasUsage(['navisworks']),
+          type: "training",
+          price: 1500,
+          scoreRange: [2, 3] as [number, number]
+        },
+        {
+          text: "BIM Collaborate Pro Essentials",
+          description: "In-depth training on real-time Revit cloud worksharing. Master central model management, package consumption, and communication workflows for multi-office collaboration.",
+          shortDescription: "Enable real-time cloud worksharing",
+          condition: _hasUsage(['revit', 'civil 3d']),
+          type: "training",
+          price: 1500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Coordination Workflow Optimization",
+          description: "Consultancy to streamline your existing coordination process. Includes clash grouping strategies, automated reporting, and integration with design authoring tools.",
+          shortDescription: "Optimize coordination efficiency",
+          condition: _hasUsage(['navisworks', 'collaborate']),
+          type: "service",
+          price: 3500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "ACC Build Implementation",
+          description: "Implementation of Autodesk Build for field collaboration, RFI management, and quality workflows. Connects design coordination directly to construction activities.",
+          shortDescription: "Extend coordination to the field",
+          condition: _hasUsage(['collaborate', 'bim 360']),
+          type: "service",
+          price: 6000,
+          scoreRange: [4, 5] as [number, number]
+        }
+      ], "Collaboration & Coordination")
+    },
+    {
+      title: "CAD/BIM Standards",
+      recommendations: filterByScore([
+        {
+          text: "BIMUp 'Up & Ready' Implementation",
+          description: "Comprehensive BIM implementation based on GRAITEC's BIMUp methodology. Configure templates, families, standards, and provide role-based training for production-ready environments.",
+          shortDescription: "Complete BIM standards setup",
+          condition: true,
+          type: "service",
+          price: 8500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "CAD Standards Development",
+          description: "Creation of standardized AutoCAD templates, layer schemes, and plot styles. Includes documentation and training to ensure consistent deliverables across all projects.",
+          shortDescription: "Establish CAD standards library",
+          condition: _hasUsage(['autocad']),
+          type: "service",
+          price: 4500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Revit Template Development",
+          description: "Custom Revit template creation with project parameters, view templates, schedules, and annotation families aligned to your company standards and deliverable requirements.",
+          shortDescription: "Custom Revit template creation",
+          condition: _hasUsage(['revit']),
+          type: "service",
+          price: 6000,
+          scoreRange: [2, 3] as [number, number]
+        },
+        {
+          text: "GRAITEC Advance Design",
+          description: "Powerful FEM structural analysis software with Eurocode and North American standards. Design concrete, timber, steel, and composite structures with automated load generation and code checking.",
+          shortDescription: "Structural analysis with code compliance",
+          condition: _hasUsage(['revit', 'advance steel']),
+          type: "product",
+          price: 4200,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Advance Steel",
+          description: "Extends Advance Steel with parametric connections, cold-rolled detailing, and automated drawing generation. Accelerates modeling and fabrication workflows.",
+          shortDescription: "Enhanced steel detailing tools",
+          condition: _hasUsage(['advance steel']),
+          type: "product",
+          price: 1200,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Inventor",
+          description: "Productivity toolkit for Inventor with geometry simplification, batch export, and BOM management. Streamlines design-to-manufacturing workflows.",
+          shortDescription: "Inventor productivity add-ons",
+          condition: _hasUsage(['inventor']),
+          type: "product",
+          price: 1200,
+          scoreRange: [3, 5] as [number, number]
         },
         {
           text: "IDEATE Software Bundle",
-          description: "A premium suite of Revit plugins (BIMLink, Explorer, Sticky, Apps, StyleManager) for advanced data auditing. Perfect for BIM Managers needing deep control over model data quality and standards enforcement.",
-          shortDescription: "Advanced model auditing and data tools",
+          description: "Premium Revit plugins (BIMLink, Explorer, Sticky, StyleManager) for advanced data auditing. Deep control over model data quality and standards enforcement.",
+          shortDescription: "Model auditing and data tools",
           condition: _hasUsage(['revit']),
-          type: "service",
-          price: 2200
+          type: "product",
+          price: 2200,
+          scoreRange: [4, 5] as [number, number]
         }
-      ]
+      ], "CAD/BIM Standards")
     },
     {
       title: "Support and Training",
-      recommendations: [
+      recommendations: filterByScore([
         {
-          text: "IDEATE for Revit Training",
-          description: "Specialized training focused on mastering the IDEATE software suite. Users will learn advanced workflows for model auditing, data editing, and warning management, transforming them into BIM power users capable of maintaining pristine model health.",
-          shortDescription: "Deep dive into data management workflows",
-          condition: _hasUsage(['revit']),
-          type: "training",
-          price: 1500
-        },
-        {
-          text: "Custom Onboarding Session",
-          description: "A structured onboarding program developed specifically for your new hires. We cover your company standards, file management protocols, and core software best practices to reduce the ramp-up time and ensure new team members are productive from week one.",
-          shortDescription: "Tailored adoption strategy for new users",
-          condition: _getLowUsage() > 0,
-          type: "service",
-          price: 2500
-        },
-        {
-          text: "Inventor Professional Productivity",
-          description: "Advanced training for experienced Inventor users focusing on iLogic automation, model based definition (MBD), and large assembly management. This course is designed to unlock the full potential of the software for complex mechanical design.",
-          shortDescription: "Advanced modeling techniques and automation",
-          condition: _hasUsage(['inventor']),
-          type: "training",
-          price: 3000
-        },
-        {
-          text: "ASA Support",
-          description: "Premium technical support providing priority access to GRAITEC's expert application engineers. Includes case management, remote desktop assistance, and proactive health checks to minimize downtime and resolve complex software issues quickly.",
-          shortDescription: "Advanced Support Calculation",
+          text: "Comprehensive Skills Assessment",
+          description: "Evaluate your team's current software proficiency levels with structured assessments. Identify knowledge gaps and create personalized learning paths for each user.",
+          shortDescription: "Identify training needs across team",
           condition: true,
           type: "service",
-          price: 149 * (data.subscriptions.totalAssets || 0)
+          price: 2500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Autodesk Essentials Training Bundle",
+          description: "Foundational training package covering core Autodesk applications (AutoCAD, Revit, or Inventor). Half-day sessions with certified instructors and hands-on exercises.",
+          shortDescription: "Core software fundamentals training",
+          condition: true,
+          type: "training",
+          price: 3500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Custom Onboarding Program",
+          description: "Structured onboarding for new hires covering company standards, file management, and software best practices. Reduce ramp-up time and ensure productivity from week one.",
+          shortDescription: "Tailored new hire training",
+          condition: _getLowUsage() > 5,
+          type: "service",
+          price: 2500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Role-Based Advanced Training",
+          description: "Specialized training tracks for different roles: BIM Coordinators, Project Managers, Designers. Content tailored to actual job responsibilities and workflows.",
+          shortDescription: "Training aligned to job roles",
+          condition: true,
+          type: "training",
+          price: 4000,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC ASA Premium Support",
+          description: "Priority access to GRAITEC's expert application engineers. Includes case management, remote assistance, proactive health checks, and guaranteed response times.",
+          shortDescription: "Priority technical support",
+          condition: true,
+          type: "service",
+          price: 149 * Math.max(data.subscriptions.totalAssets || 1, 10),
+          scoreRange: [2, 5] as [number, number]
+        },
+        {
+          text: "Autodesk Certification Prep",
+          description: "Preparation courses for Autodesk Certified Professional (ACP) exams. Includes practice tests, study materials, and instructor-led review sessions.",
+          shortDescription: "Prepare for professional certification",
+          condition: true,
+          type: "training",
+          price: 1800,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Continuous Learning Program",
+          description: "Annual training subscription with quarterly sessions, new feature updates, and access to GRAITEC's learning management system with on-demand content.",
+          shortDescription: "Ongoing education subscription",
+          condition: true,
+          type: "service",
+          price: 6000,
+          scoreRange: [4, 5] as [number, number]
         }
-      ]
+      ], "Support and Training")
     },
     {
       title: "Project Delivery",
-      recommendations: [
+      recommendations: filterByScore([
         {
-          text: "Strucsoft MWF Pro Metal",
-          description: "The industry-standard Revit add-on for automating light gauge steel framing. It automates the creation of wall, floor, and roof framing, generates shop drawings, and produces CNC data, bridging the gap between design and fabrication.",
-          shortDescription: "Automated metal framing for Revit",
-          condition: _hasUsage(['revit']),
+          text: "Digital Delivery Assessment",
+          description: "Review your current project delivery workflows to identify digitization opportunities. Includes recommendations for tools, processes, and training investments.",
+          shortDescription: "Evaluate delivery modernization",
+          condition: true,
           type: "service",
-          price: 3900
+          price: 2500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Bluebeam Essentials Training",
+          description: "Training on digital markup, document comparison, and collaborative review workflows. Move from paper-based processes to efficient digital documentation.",
+          shortDescription: "Digital markup fundamentals",
+          condition: !_hasUsage(['bluebeam']),
+          type: "training",
+          price: 1200,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "GRAITEC Advance Workshop",
+          description: "Manufacturing execution system (MES) for rebar, steel, and precast fabrication. BIM import, production monitoring, CNC output, and stock optimization.",
+          shortDescription: "Fabrication workflow automation",
+          condition: _hasUsage(['advance steel', 'revit']),
+          type: "product",
+          price: 5500,
+          scoreRange: [2, 4] as [number, number]
         },
         {
           text: "BIM Execution Plan Workshop",
-          description: "A collaborative workshop to define and document your BIM standards and project delivery requirements. We help you create a robust BIM Execution Plan (BEP) that clarifies roles, Level of Development (LOD), and exchange formats to align all stakeholders.",
-          shortDescription: "Define standards and project goals",
-          condition: _getUsageLevel(['revit', 'civil 3d']) === 'High',
+          description: "Collaborative workshop to define BIM standards and project delivery requirements. Create a robust BEP with roles, LOD requirements, and exchange formats.",
+          shortDescription: "Define project BIM standards",
+          condition: _hasUsage(['revit', 'civil 3d']),
           type: "service",
-          price: 2500
+          price: 3500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Strucsoft MWF Pro Metal",
+          description: "Industry-standard Revit add-on for automated light gauge steel framing. Create wall, floor, and roof framing, generate shop drawings, and produce CNC data.",
+          shortDescription: "Automated metal framing for Revit",
+          condition: _hasUsage(['revit']),
+          type: "product",
+          price: 3900,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "ACC Build Field Deployment",
+          description: "Full implementation of Autodesk Build for field teams. Includes mobile setup, RFI workflows, quality checklists, and safety management configuration.",
+          shortDescription: "Connected field operations",
+          condition: _hasUsage(['construction cloud', 'bim 360']),
+          type: "service",
+          price: 7500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Digital Twin Strategy",
+          description: "Consultancy to develop your digital twin roadmap. Connect design data to operations, facilities management, and asset lifecycle tracking.",
+          shortDescription: "Plan for operational digital twins",
+          condition: _hasUsage(['build', 'construction cloud']),
+          type: "service",
+          price: 8500,
+          scoreRange: [4, 5] as [number, number]
         }
-      ]
+      ], "Project Delivery")
     }
   ];
 };

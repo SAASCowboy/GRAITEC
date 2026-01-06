@@ -40,7 +40,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
     "Support and Training": 1,
     "Project Delivery": 1
   });
-  const recommendations = getOptimizerRecommendations(data);
+  const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
     setUserScores(prev => ({ ...prev, [category]: value[0] }));
