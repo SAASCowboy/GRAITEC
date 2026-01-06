@@ -269,7 +269,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
       <CardContent>
         <div className="max-h-[500px] overflow-auto rounded-md border">
           <Table>
-            <TableHeader className="bg-muted/50 sticky top-0 z-10">
+            <TableHeader className="bg-white dark:bg-slate-950 sticky top-0 z-10 shadow-sm">
               <TableRow>
                 <TableHead className="w-[50px]">
                   <Checkbox 
