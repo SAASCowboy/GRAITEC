@@ -97,10 +97,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           <span className="text-xs text-slate-500 ml-2">(Weighted 2x in final score)</span>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mb-4 border-b border-slate-100 pb-3">
-          <span><strong className="text-slate-700">1</strong> = Initial/Ad-hoc</span>
-          <span><strong className="text-slate-700">2</strong> = Developing</span>
-          <span><strong className="text-slate-700">3</strong> = Defined</span>
-          <span><strong className="text-slate-700">4</strong> = Managed</span>
+          <span><strong className="text-slate-700">1</strong> = Needs Attention</span>
+          <span><strong className="text-slate-700">2</strong> = Opportunity</span>
+          <span><strong className="text-slate-700">3</strong> = Developing</span>
+          <span><strong className="text-slate-700">4</strong> = Proficient</span>
           <span><strong className="text-slate-700">5</strong> = Optimized</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
