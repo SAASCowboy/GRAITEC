@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
 import { 
   Briefcase, 
   Database, 
@@ -10,10 +11,19 @@ import {
   CheckCircle2,
   AlertCircle,
   GraduationCap,
-  ChevronDown
+  ChevronDown,
+  UserCheck
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimizer-logic";
+
+const CATEGORIES = [
+  { key: "Model Management", icon: Database },
+  { key: "Collaboration & Coordination", icon: Users },
+  { key: "CAD/BIM Standards", icon: Layers },
+  { key: "Support and Training", icon: GraduationCap },
+  { key: "Project Delivery", icon: Briefcase }
+];
 
 interface OptimizerSectionProps {
   data: AnalysisResult;
@@ -23,7 +33,24 @@ interface OptimizerSectionProps {
 
 export function OptimizerSection({ data, selectedServices, onSelectionChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [userScores, setUserScores] = useState<Record<string, number>>({
+    "Model Management": 3,
+    "Collaboration & Coordination": 3,
+    "CAD/BIM Standards": 3,
+    "Support and Training": 3,
+    "Project Delivery": 3
+  });
   const recommendations = getOptimizerRecommendations(data);
+
+  const handleUserScoreChange = (category: string, value: number[]) => {
+    setUserScores(prev => ({ ...prev, [category]: value[0] }));
+  };
+
+  const getWeightedScore = (category: string, dataScore: number): number => {
+    const userScore = userScores[category] || 3;
+    const weightedScore = (dataScore + (userScore * 2)) / 3;
+    return Math.round(weightedScore * 10) / 10;
+  };
 
   // Helper to get icon
   const getIcon = (title: string) => {
@@ -61,16 +88,52 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
       </div>
 
       {isOpen && (
+      <>
+      {/* Self-Assessment Sliders */}
+      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <UserCheck className="h-5 w-5 text-[#1E0F69]" />
+          <h3 className="text-lg font-semibold text-[#1E0F69]">Self-Assessment</h3>
+          <span className="text-xs text-slate-500 ml-2">(Weighted 2x in final score)</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          {CATEGORIES.map(({ key, icon: CatIcon }) => (
+            <div key={key} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CatIcon className="h-4 w-4 text-slate-500" />
+                  <span className="text-xs font-medium text-slate-700 truncate" title={key}>
+                    {key.length > 18 ? key.substring(0, 18) + '...' : key}
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
+              </div>
+              <Slider
+                value={[userScores[key]]}
+                min={1}
+                max={5}
+                step={1}
+                onValueChange={(v) => handleUserScoreChange(key, v)}
+                className="w-full"
+              />
+              <div className="flex justify-between text-[10px] text-slate-400">
+                <span>1</span>
+                <span>5</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {recommendations.map((section, index) => {
-          const { score, label, color, rationale } = calculateSectionScore(section.title, data);
+          const { score: dataScore, label: dataLabel, color: dataColor, rationale } = calculateSectionScore(section.title, data);
+          const finalScore = getWeightedScore(section.title, dataScore);
           const Icon = getIcon(section.title);
           
-          // Determine status based on score roughly for the badge
-          const status = score < 3 ? "Opportunity" : score === 3 ? "Active" : "Optimized";
-          // Or use the logic from previous implementation if critical, but simplified here for now as logic was mixed in component
-          // Actually, let's just use "Active" vs "Opportunity" based on score for visual consistency
-          const statusBadge = score >= 3 ? "Active" : "Opportunity";
+          const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Developing" : finalScore <= 4 ? "Proficient" : "Optimized";
+          const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-blue-600" : "text-emerald-600";
+          const statusBadge = finalScore >= 3 ? "Active" : "Opportunity";
 
           return (
             <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
@@ -91,16 +154,16 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                 <div className="mt-2 mb-2">
                   <div className="flex justify-between items-end mb-1">
                     <span className={`text-sm font-bold uppercase tracking-wider ${color}`}>{label}</span>
-                    <span className="text-xl font-bold font-mono text-slate-700">{score}/5</span>
+                    <span className="text-xl font-bold font-mono text-slate-700">{finalScore}/5</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div 
                       className={`h-full rounded-full transition-all duration-500 ${
-                        score <= 2 ? 'bg-red-500' : 
-                        score === 3 ? 'bg-yellow-500' : 
+                        finalScore <= 2 ? 'bg-red-500' : 
+                        finalScore <= 3 ? 'bg-yellow-500' : 
                         'bg-emerald-500'
                       }`} 
-                      style={{ width: `${(score / 5) * 100}%` }}
+                      style={{ width: `${(finalScore / 5) * 100}%` }}
                     />
                   </div>
                   <p className="text-xs text-slate-600 mt-2 leading-tight">
@@ -152,6 +215,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           );
         })}
       </div>
+      </>
       )}
     </div>
   );
