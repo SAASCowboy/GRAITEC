@@ -1,8 +1,15 @@
-import { useState, useCallback } from 'react';
-import { Upload, FileSpreadsheet, AlertCircle } from 'lucide-react';
+import { useCallback } from 'react';
+import { Upload, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
-import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+
+const PROCESS_STEPS = [
+  { step: 1, label: "Load Usage Data" },
+  { step: 2, label: "Identify Trends and Insights" },
+  { step: 3, label: "Optimize Investment" },
+  { step: 4, label: "Create a Success Plan" },
+  { step: 5, label: "Generate Report" }
+];
 
 interface FileUploadProps {
   onFileUpload: (file: File) => void;
@@ -27,43 +34,67 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
   });
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      <div
-        {...getRootProps()}
-        className={cn(
-          "relative group cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-all duration-300 ease-in-out",
-          isDragActive 
-            ? "border-primary bg-primary/5 scale-[1.02]" 
-            : "border-border bg-card hover:border-primary/50 hover:bg-accent/50",
-          isLoading ? "opacity-50 pointer-events-none" : ""
-        )}
-      >
-        <input {...getInputProps()} data-testid="input-file-upload" />
-        
-        <div className="flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
-          <div className={cn(
-            "p-4 rounded-full bg-primary/10 transition-transform duration-300 group-hover:scale-110",
-            isDragActive ? "scale-110" : ""
-          )}>
-            {isLoading ? (
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-            ) : (
-              <Upload className="w-8 h-8 text-primary" />
+    <div className="w-full max-w-4xl mx-auto">
+      <div className="flex flex-col lg:flex-row gap-8 items-stretch">
+        {/* Upload Area */}
+        <div className="flex-1">
+          <div
+            {...getRootProps()}
+            className={cn(
+              "relative group cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-all duration-300 ease-in-out h-full",
+              isDragActive 
+                ? "border-primary bg-primary/5 scale-[1.02]" 
+                : "border-border bg-card hover:border-primary/50 hover:bg-accent/50",
+              isLoading ? "opacity-50 pointer-events-none" : ""
             )}
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-xl font-semibold tracking-tight">
-              {isDragActive ? "Drop the file here" : "Upload usage report"}
-            </h3>
-            <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-              Drag and drop your CSV or Excel file here, or click to browse.
-            </p>
-          </div>
+          >
+            <input {...getInputProps()} data-testid="input-file-upload" />
+            
+            <div className="flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
+              <div className={cn(
+                "p-4 rounded-full bg-primary/10 transition-transform duration-300 group-hover:scale-110",
+                isDragActive ? "scale-110" : ""
+              )}>
+                {isLoading ? (
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                ) : (
+                  <Upload className="w-8 h-8 text-primary" />
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  {isDragActive ? "Drop the file here" : "Upload usage report"}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                  Drag and drop your CSV or Excel file here, or click to browse.
+                </p>
+              </div>
 
-          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1 rounded-full border border-border/50">
-            <FileSpreadsheet className="w-3 h-3" />
-            <span>Supports .xlsx, .xls, .csv</span>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1 rounded-full border border-border/50">
+                <FileSpreadsheet className="w-3 h-3" />
+                <span>Supports .xlsx, .xls, .csv</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Process Steps */}
+        <div className="lg:w-72 bg-card rounded-xl border border-border p-6">
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+            How It Works
+          </h4>
+          <div className="space-y-4">
+            {PROCESS_STEPS.map((item) => (
+              <div key={item.step} className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1E0F69] text-white flex items-center justify-center text-sm font-bold">
+                  {item.step}
+                </div>
+                <div className="pt-0.5">
+                  <span className="text-sm font-medium text-foreground">{item.label}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
