@@ -148,9 +148,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Opportunity" : finalScore <= 4 ? "Developing" : "Optimized";
           const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-emerald-500" : "text-emerald-700";
           const badgeVariant = finalScore <= 2 ? "destructive" : finalScore <= 3 ? "secondary" : "default";
+          const bgColor = finalScore <= 2 ? "bg-red-50 border-red-200" : finalScore <= 3 ? "bg-yellow-50 border-yellow-200" : finalScore <= 4 ? "bg-emerald-50 border-emerald-200" : "bg-emerald-100 border-emerald-300";
 
           return (
-            <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
+            <Card key={index} className={`${bgColor} hover:border-primary/50 transition-colors flex flex-col shadow-sm`}>
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start mb-2">
                    <div className="flex items-center gap-3">
