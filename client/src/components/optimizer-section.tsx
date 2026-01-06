@@ -52,10 +52,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
     return Math.round(weightedScore * 10) / 10;
   };
 
-  const getSliderColor = (value: number): "red" | "yellow" | "blue" | "green" => {
+  const getSliderColor = (value: number): "red" | "yellow" | "lightgreen" | "green" => {
     if (value <= 2) return "red";
     if (value <= 3) return "yellow";
-    if (value <= 4) return "blue";
+    if (value <= 4) return "lightgreen";
     return "green";
   };
 
