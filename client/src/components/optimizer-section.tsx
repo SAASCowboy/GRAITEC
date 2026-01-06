@@ -52,11 +52,11 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
     return Math.round(weightedScore * 10) / 10;
   };
 
-  const getSliderColor = (value: number): string => {
-    if (value <= 2) return "slider-red";
-    if (value <= 3) return "slider-yellow";
-    if (value <= 4) return "slider-blue";
-    return "slider-green";
+  const getSliderColor = (value: number): "red" | "yellow" | "blue" | "green" => {
+    if (value <= 2) return "red";
+    if (value <= 3) return "yellow";
+    if (value <= 4) return "blue";
+    return "green";
   };
 
   // Helper to get icon
@@ -122,16 +122,15 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                 </div>
                 <span className="text-sm font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
               </div>
-              <div className={getSliderColor(userScores[key])}>
-                <Slider
-                  value={[userScores[key]]}
-                  min={1}
-                  max={5}
-                  step={1}
-                  onValueChange={(v) => handleUserScoreChange(key, v)}
-                  className="w-full"
-                />
-              </div>
+              <Slider
+                value={[userScores[key]]}
+                min={1}
+                max={5}
+                step={1}
+                onValueChange={(v) => handleUserScoreChange(key, v)}
+                colorVariant={getSliderColor(userScores[key])}
+                className="w-full"
+              />
               <div className="flex justify-between text-[10px] text-slate-400">
                 <span>1</span>
                 <span>5</span>
