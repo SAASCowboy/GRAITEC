@@ -104,11 +104,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           <span className="text-xs text-slate-500 ml-2">(Weighted 2x in final score)</span>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mb-4 border-b border-slate-100 pb-3">
-          <span><strong className="text-slate-700">1</strong> = Needs Attention</span>
-          <span><strong className="text-slate-700">2</strong> = Opportunity</span>
-          <span><strong className="text-slate-700">3</strong> = Developing</span>
-          <span><strong className="text-slate-700">4</strong> = Proficient</span>
-          <span><strong className="text-slate-700">5</strong> = Optimized</span>
+          <span><strong className="text-slate-700">1-2</strong> = Needs Attention</span>
+          <span><strong className="text-slate-700">2-3</strong> = Opportunity</span>
+          <span><strong className="text-slate-700">3-4</strong> = Developing</span>
+          <span><strong className="text-slate-700">4-5</strong> = Optimized</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           {CATEGORIES.map(({ key, icon: CatIcon }) => (
@@ -146,7 +145,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           const finalScore = getWeightedScore(section.title, dataScore);
           const Icon = getIcon(section.title);
           
-          const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Developing" : finalScore <= 4 ? "Proficient" : "Optimized";
+          const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Opportunity" : finalScore <= 4 ? "Developing" : "Optimized";
           const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-emerald-500" : "text-emerald-700";
           const statusBadge = finalScore >= 3 ? "Active" : "Opportunity";
 
