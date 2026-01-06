@@ -34,11 +34,11 @@ interface OptimizerSectionProps {
 export function OptimizerSection({ data, selectedServices, onSelectionChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [userScores, setUserScores] = useState<Record<string, number>>({
-    "Model Management": 3,
-    "Collaboration & Coordination": 3,
-    "CAD/BIM Standards": 3,
-    "Support and Training": 3,
-    "Project Delivery": 3
+    "Model Management": 1,
+    "Collaboration & Coordination": 1,
+    "CAD/BIM Standards": 1,
+    "Support and Training": 1,
+    "Project Delivery": 1
   });
   const recommendations = getOptimizerRecommendations(data);
 
