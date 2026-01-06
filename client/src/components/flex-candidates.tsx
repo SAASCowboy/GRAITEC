@@ -1,13 +1,5 @@
 import { useState, useMemo } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ExternalLink, Download, Calculator, DollarSign, ArrowRight, Filter, ChevronDown, List, Calendar } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -267,32 +259,33 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
       </div>
 
       <CardContent>
-        <div className="max-h-[500px] overflow-auto rounded-md border">
-          <Table>
-            <TableHeader className="bg-white dark:bg-slate-950 sticky top-0 z-10 shadow-sm">
-              <TableRow>
-                <TableHead className="w-[50px]">
-                  <Checkbox 
-                    checked={filteredCandidates.length > 0 && selectedCount === filteredCandidates.length}
-                    onCheckedChange={toggleAll}
-                  />
-                </TableHead>
-                <TableHead>User Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Current Subscription</TableHead>
-                <TableHead>Products Used</TableHead>
-                <TableHead className="text-right">Usage</TableHead>
-                <TableHead className="text-right">Last Active</TableHead>
-                <TableHead className="text-right">Optimization</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        <div className="rounded-md border">
+          <div className="max-h-[500px] overflow-auto">
+            <table className="w-full caption-bottom text-sm">
+              <thead className="bg-white dark:bg-slate-950 sticky top-0 z-10 [&_tr]:border-b">
+                <tr className="border-b transition-colors">
+                  <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground w-[50px]">
+                    <Checkbox 
+                      checked={filteredCandidates.length > 0 && selectedCount === filteredCandidates.length}
+                      onCheckedChange={toggleAll}
+                    />
+                  </th>
+                  <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">User Name</th>
+                  <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Email</th>
+                  <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Current Subscription</th>
+                  <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Products Used</th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Usage</th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Last Active</th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Optimization</th>
+                </tr>
+              </thead>
+              <tbody className="[&_tr:last-child]:border-0">
               {filteredCandidates.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center">
+                <tr className="border-b">
+                  <td colSpan={8} className="h-24 text-center p-2">
                     No candidates found matching criteria.
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
               ) : (
                 filteredCandidates.map((candidate, i) => {
                   const subCost = getSubscriptionCost(candidate.currentSubscription);
@@ -308,24 +301,24 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                   const showDetailed = productsList.length > 1;
 
                   return (
-                    <TableRow key={i} className={isSelected ? "bg-muted/30" : ""}>
-                      <TableCell>
+                    <tr key={i} className={`border-b transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted/30" : ""}`}>
+                      <td className="p-2 align-middle">
                         <Checkbox 
                           checked={isSelected}
                           onCheckedChange={() => toggleCandidate(candidate.email)}
                         />
-                      </TableCell>
-                      <TableCell className="font-medium">
+                      </td>
+                      <td className="p-2 align-middle font-medium">
                         {candidate.firstName} {candidate.lastName}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">{candidate.email}</TableCell>
-                      <TableCell>
+                      </td>
+                      <td className="p-2 align-middle text-muted-foreground text-xs">{candidate.email}</td>
+                      <td className="p-2 align-middle">
                         <Badge variant="outline" className="font-normal text-xs whitespace-nowrap">
                           {candidate.currentSubscription || 'Unknown'}
                         </Badge>
                         <div className="text-[10px] text-muted-foreground mt-1">Est. ${subCost}/yr</div>
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td className="p-2 align-middle">
                         {showDetailed ? (
                           <Popover>
                             <PopoverTrigger asChild>
@@ -352,14 +345,14 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                             {candidate.product}
                           </Badge>
                         )}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-sm">
+                      </td>
+                      <td className="p-2 align-middle text-right font-mono text-sm">
                         {candidate.daysUsed}d
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                      </td>
+                      <td className="p-2 align-middle text-right font-mono text-xs text-muted-foreground">
                         {candidate.lastUsageDate || '-'}
-                      </TableCell>
-                      <TableCell className="text-right">
+                      </td>
+                      <td className="p-2 align-middle text-right">
                         <div className="flex flex-col items-end gap-1">
                           <div className="flex items-center gap-1 text-emerald-600 font-medium text-sm">
                             <DollarSign className="w-3 h-3" />
@@ -369,13 +362,14 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                             Est. cost: ${flexCost.toLocaleString()}
                           </div>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                   );
                 })
               )}
-            </TableBody>
-          </Table>
+            </tbody>
+            </table>
+          </div>
         </div>
       </CardContent>
       </CollapsibleContent>
