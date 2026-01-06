@@ -147,7 +147,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
           
           const label = finalScore <= 2 ? "Needs Attention" : finalScore <= 3 ? "Opportunity" : finalScore <= 4 ? "Developing" : "Optimized";
           const color = finalScore <= 2 ? "text-red-600" : finalScore <= 3 ? "text-yellow-600" : finalScore <= 4 ? "text-emerald-500" : "text-emerald-700";
-          const statusBadge = finalScore >= 3 ? "Active" : "Opportunity";
+          const badgeVariant = finalScore <= 2 ? "destructive" : finalScore <= 3 ? "secondary" : "default";
 
           return (
             <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
@@ -159,8 +159,8 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                       </div>
                       <CardTitle className="text-base text-[#1E0F69] leading-tight font-semibold">{section.title}</CardTitle>
                    </div>
-                  <Badge variant={statusBadge === 'Active' ? 'default' : 'secondary'} className="text-xs shrink-0">
-                    {statusBadge}
+                  <Badge variant={badgeVariant} className="text-xs shrink-0">
+                    {label}
                   </Badge>
                 </div>
                 
