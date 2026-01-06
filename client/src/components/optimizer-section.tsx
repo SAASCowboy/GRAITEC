@@ -91,10 +91,17 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
       <>
       {/* Self-Assessment Sliders */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex items-center gap-2 mb-2">
           <UserCheck className="h-5 w-5 text-[#1E0F69]" />
           <h3 className="text-lg font-semibold text-[#1E0F69]">Self-Assessment</h3>
           <span className="text-xs text-slate-500 ml-2">(Weighted 2x in final score)</span>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mb-4 border-b border-slate-100 pb-3">
+          <span><strong className="text-slate-700">1</strong> = Initial/Ad-hoc</span>
+          <span><strong className="text-slate-700">2</strong> = Developing</span>
+          <span><strong className="text-slate-700">3</strong> = Defined</span>
+          <span><strong className="text-slate-700">4</strong> = Managed</span>
+          <span><strong className="text-slate-700">5</strong> = Optimized</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           {CATEGORIES.map(({ key, icon: CatIcon }) => (
