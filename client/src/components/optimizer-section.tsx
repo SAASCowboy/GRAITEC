@@ -151,24 +151,24 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
 
           return (
             <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
-              <CardHeader className="pb-3">
-                <div className="flex justify-between items-start mb-2">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 bg-[#1E0F69]/10 rounded-lg shrink-0">
-                        <Icon className="h-5 w-5 text-[#1E0F69]" />
-                      </div>
-                      <CardTitle className="text-base text-[#1E0F69] leading-tight font-semibold">{section.title}</CardTitle>
-                   </div>
-                  <Badge className={`text-xs shrink-0 ${badgeColor}`}>
-                    {label}
-                  </Badge>
+              <CardHeader className="pb-3 space-y-3">
+                {/* Header with icon and title */}
+                <div className="flex items-start gap-2">
+                  <div className="p-1.5 bg-[#1E0F69]/10 rounded-lg shrink-0">
+                    <Icon className="h-4 w-4 text-[#1E0F69]" />
+                  </div>
+                  <CardTitle className="text-sm text-[#1E0F69] leading-snug font-semibold line-clamp-2 min-h-[2.5rem]">
+                    {section.title}
+                  </CardTitle>
                 </div>
-                
-                {/* Score Card */}
-                <div className="mt-2 mb-2">
-                  <div className="flex justify-between items-end mb-1">
-                    <span className={`text-sm font-bold uppercase tracking-wider ${color}`}>{label}</span>
-                    <span className="text-xl font-bold font-mono text-slate-700">{finalScore}/5</span>
+
+                {/* Score display */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge className={`text-[10px] px-2 py-0.5 shrink-0 ${badgeColor}`}>
+                      {label}
+                    </Badge>
+                    <span className="text-lg font-bold font-mono text-slate-700">{finalScore}/5</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div 
@@ -181,14 +181,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange }: 
                       style={{ width: `${(finalScore / 5) * 100}%` }}
                     />
                   </div>
-                  <p className="text-xs text-slate-600 mt-2 leading-tight">
+                  <p className="text-xs text-slate-600 leading-tight">
                     {rationale}
                   </p>
                 </div>
-
-                <CardDescription className="text-xs min-h-[20px] text-slate-500 hidden">
-                    Optimization opportunities and strategic services.
-                </CardDescription>
               </CardHeader>
               <CardContent className="mt-auto">
                 <div className="space-y-3 pt-3 border-t border-slate-100">
