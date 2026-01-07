@@ -1,0 +1,69 @@
+# GRAITEC Usage Optimizer
+
+## Overview
+
+A web application for analyzing Autodesk subscription usage data and identifying cost optimization opportunities. Users upload Excel files containing subscription and usage data, and the application provides insights on flex licensing candidates, service recommendations, and generates optimization reports.
+
+The application is built with a React frontend and Express backend, using a client-server architecture with shared TypeScript types.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight router)
+- **State Management**: TanStack Query for server state, React useState for local state
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS v4 with CSS variables for theming
+- **Charts**: Recharts for data visualization
+- **Animations**: Framer Motion
+- **File Handling**: react-dropzone for file uploads, xlsx library for Excel parsing
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Server**: Node.js HTTP server
+- **Build Tool**: esbuild for production bundling
+- **Development**: Vite dev server with HMR proxy
+
+### Data Flow
+1. User uploads Excel file via drag-and-drop interface
+2. File is parsed client-side using xlsx library
+3. Analysis results displayed in dashboard with charts and tables
+4. Users can select optimization recommendations
+5. Final report can be generated and exported
+
+### Key Design Patterns
+- **Shared Schema**: TypeScript types defined in `shared/schema.ts` used by both client and server
+- **Component-Based UI**: Modular React components in `client/src/components/`
+- **Utility-First CSS**: Tailwind with custom theme variables for GRAITEC branding
+- **Client-Side Processing**: Excel parsing and analysis happens in browser for privacy
+
+### File Structure
+- `client/` - React frontend application
+- `server/` - Express backend API
+- `shared/` - Shared TypeScript schemas and types
+- `migrations/` - Database migration files (Drizzle)
+
+## External Dependencies
+
+### Database
+- **ORM**: Drizzle ORM configured for PostgreSQL
+- **Schema**: User table with UUID primary keys defined in `shared/schema.ts`
+- **Storage**: Currently uses in-memory storage (`MemStorage` class) with interface for database integration
+
+### Third-Party Libraries
+- **Excel Processing**: xlsx library for reading spreadsheet files
+- **Validation**: Zod with drizzle-zod for schema validation
+- **UI Primitives**: Radix UI component library
+- **Icons**: Lucide React icon set
+
+### Build & Development
+- **Bundler**: Vite for frontend, esbuild for backend production builds
+- **Type Checking**: TypeScript with strict mode
+- **CSS Processing**: PostCSS with Tailwind and Autoprefixer
+
+### Environment Variables
+- `DATABASE_URL` - PostgreSQL connection string (required for database features)
