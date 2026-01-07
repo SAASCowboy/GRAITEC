@@ -536,3 +536,310 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
     }
   ];
 };
+
+export interface SuccessOutcome {
+  title: string;
+  description: string;
+  targetMetrics: {
+    metric: string;
+    current: string;
+    target: string;
+    benchmark: string;
+  }[];
+  roiBenchmarks: {
+    label: string;
+    value: string;
+    industry: string;
+  }[];
+  timeframe: string;
+  priority: "high" | "medium";
+  category: string;
+}
+
+export const generateSuccessOutcomes = (
+  data: AnalysisResult,
+  userScores: Record<string, number>,
+  selectedServices: Set<string>,
+  flexSavings: number
+): SuccessOutcome[] => {
+  const usageMap = data.usage.totalDaysByProduct;
+  const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
+  const _getDays = (kw: string[]) => getDays(usageMap, kw);
+
+  const sections = [
+    "Model Management",
+    "Collaboration & Coordination", 
+    "CAD/BIM Standards",
+    "Support and Training",
+    "Project Delivery"
+  ];
+
+  const getEffectiveScore = (section: string) => {
+    const { score: dataScore } = calculateSectionScore(section, data);
+    const userScore = userScores[section] ?? 1;
+    return (dataScore + (userScore * 2)) / 3;
+  };
+
+  const sectionScores = sections.map(s => ({
+    section: s,
+    score: getEffectiveScore(s),
+    dataScore: calculateSectionScore(s, data).score,
+    userScore: userScores[s] ?? 1
+  }));
+
+  const lowestScoreSections = [...sectionScores].sort((a, b) => a.score - b.score).slice(0, 2);
+
+  const outcomes: SuccessOutcome[] = [];
+
+  const totalUsers = data.users.totalUsers;
+  const totalAssets = data.subscriptions.totalAssets;
+  const flexCandidates = data.usage.flexCandidates.length;
+  const utilizationRate = totalUsers > 0 ? Math.round((totalAssets / totalUsers) * 100) : 0;
+
+  lowestScoreSections.forEach((sectionData, index) => {
+    const { section, score } = sectionData;
+    
+    switch (section) {
+      case "Model Management":
+        outcomes.push({
+          title: "Data Governance & Model Security",
+          description: "Establish a secure, centralized data management system to protect intellectual property, reduce version conflicts, and enable efficient project data access across teams.",
+          targetMetrics: [
+            {
+              metric: "Version Conflict Rate",
+              current: score < 3 ? "High (untracked)" : "Moderate",
+              target: "<1% monthly",
+              benchmark: "Industry leaders achieve <0.5% conflict rate with proper CDE implementation"
+            },
+            {
+              metric: "Data Recovery Time",
+              current: score < 3 ? ">4 hours" : "1-2 hours",
+              target: "<15 minutes",
+              benchmark: "Cloud-based PDM systems enable 95% faster recovery than file-based systems"
+            },
+            {
+              metric: "File Search Efficiency",
+              current: score < 3 ? "Manual search" : "Partial indexing",
+              target: "<30 seconds",
+              benchmark: "Vault Professional users report 75% reduction in file retrieval time"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Productivity Gain",
+              value: "15-25%",
+              industry: "AEC firms report 20% average time savings with centralized data management"
+            },
+            {
+              label: "Risk Reduction",
+              value: "$50K-200K/yr",
+              industry: "Avoided costs from data loss, version errors, and rework per mid-size firm"
+            },
+            {
+              label: "Payback Period",
+              value: "6-9 months",
+              industry: "Typical CDE implementation payback for organizations with 50+ users"
+            }
+          ],
+          timeframe: "90 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+
+      case "Collaboration & Coordination":
+        const navisworksDays = _getDays(['navisworks']);
+        outcomes.push({
+          title: "Cross-Discipline Coordination Excellence",
+          description: "Implement real-time coordination workflows to detect clashes early, reduce field conflicts, and accelerate project timelines through connected multidisciplinary collaboration.",
+          targetMetrics: [
+            {
+              metric: "Clash Detection Coverage",
+              current: navisworksDays > 0 ? `${navisworksDays} days active` : "Not implemented",
+              target: "100% of coordinated trades",
+              benchmark: "74% of contractors using BIM report significant reduction in RFIs"
+            },
+            {
+              metric: "Rework Rate",
+              current: score < 3 ? "8-10% (industry avg)" : "4-6%",
+              target: "<1%",
+              benchmark: "ACC users report 36% reduction in rework through early clash detection"
+            },
+            {
+              metric: "Coordination Cycle Time",
+              current: score < 3 ? "Weekly manual review" : "2-3 day cycles",
+              target: "Real-time",
+              benchmark: "Cloud worksharing reduces coordination latency by 75%"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Rework Cost Savings",
+              value: "20-40%",
+              industry: "BIM coordination typically saves 3-5% of total project cost in avoided rework"
+            },
+            {
+              label: "Schedule Improvement",
+              value: "10-15%",
+              industry: "Coordinated projects show 50% improvement in on-time completion rates"
+            },
+            {
+              label: "Defect Reduction",
+              value: "41%",
+              industry: "Autodesk Construction Cloud benchmark for clash-resolved projects"
+            }
+          ],
+          timeframe: "60 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+
+      case "CAD/BIM Standards":
+        const bimDays = _getDays(['revit', 'civil 3d']);
+        const cadDays = _getDays(['autocad']);
+        outcomes.push({
+          title: "Standards-Driven Production Efficiency",
+          description: "Develop and enforce comprehensive CAD/BIM standards to ensure consistent deliverables, automate repetitive tasks, and maximize the value of your software investment.",
+          targetMetrics: [
+            {
+              metric: "Template Adoption",
+              current: score < 3 ? "Inconsistent" : "Partial",
+              target: "100% project compliance",
+              benchmark: "Organizations with enforced templates report 30% faster project setup"
+            },
+            {
+              metric: "Automation Level",
+              current: bimDays > cadDays ? "BIM-capable" : "Manual processes",
+              target: "80% automated schedules/tagging",
+              benchmark: "PowerPack users report 50% reduction in documentation time"
+            },
+            {
+              metric: "Deliverable Consistency",
+              current: score < 3 ? "Variable quality" : "Mostly consistent",
+              target: "Zero non-conformance",
+              benchmark: "ISO 19650 compliant firms achieve 95%+ deliverable acceptance"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Documentation Time",
+              value: "25-50% faster",
+              industry: "Standardized BIM environments reduce CD production by 30% average"
+            },
+            {
+              label: "Error Reduction",
+              value: "60-80%",
+              industry: "Automated standards checking reduces manual QA effort by 70%"
+            },
+            {
+              label: "Training Efficiency",
+              value: "40% faster onboarding",
+              industry: "New hires reach productivity 40% faster with documented standards"
+            }
+          ],
+          timeframe: "120 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+
+      case "Support and Training":
+        const lowUsageUsers = getLowUsageOnComplexProductsCount(data);
+        outcomes.push({
+          title: "Workforce Enablement & Adoption",
+          description: "Close skill gaps and maximize software utilization through targeted training, structured support, and continuous learning programs aligned to actual usage patterns.",
+          targetMetrics: [
+            {
+              metric: "Software Proficiency",
+              current: lowUsageUsers > 10 ? `${lowUsageUsers} users underutilizing` : `${lowUsageUsers} minor gaps`,
+              target: "90%+ team proficiency",
+              benchmark: "Trained teams show 75-240% productivity increase on modeled tasks"
+            },
+            {
+              metric: "License Utilization",
+              current: `${utilizationRate}% ratio`,
+              target: ">85% active utilization",
+              benchmark: "Optimized license pools achieve 90%+ utilization with Flex supplements"
+            },
+            {
+              metric: "Support Ticket Volume",
+              current: score < 3 ? "High/unknown" : "Moderate",
+              target: "25% reduction YoY",
+              benchmark: "Proactive training reduces support requests by 40% on average"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Productivity per User",
+              value: "25-35% increase",
+              industry: "Certified professionals demonstrate 30% higher output than untrained peers"
+            },
+            {
+              label: "License Cost Optimization",
+              value: `$${flexSavings.toLocaleString()}/yr potential`,
+              industry: "Right-sized licensing typically saves 15-30% of subscription spend"
+            },
+            {
+              label: "Employee Retention",
+              value: "20% improvement",
+              industry: "Investment in training correlates with 20% higher technical staff retention"
+            }
+          ],
+          timeframe: "90 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+
+      case "Project Delivery":
+        outcomes.push({
+          title: "Connected Project Lifecycle",
+          description: "Bridge the gap between design and construction with integrated digital delivery tools that connect office workflows to field operations, ensuring data continuity from concept to handover.",
+          targetMetrics: [
+            {
+              metric: "Design-to-Field Latency",
+              current: score < 3 ? "Days (manual handoff)" : "Hours",
+              target: "Real-time sync",
+              benchmark: "ACC Build users report 75% faster drawing distribution to field"
+            },
+            {
+              metric: "RFI Processing Time",
+              current: score < 3 ? "5-7 days average" : "2-3 days",
+              target: "<24 hours",
+              benchmark: "Digital RFI workflows reduce response time by 60%"
+            },
+            {
+              metric: "Punch List Efficiency",
+              current: score < 3 ? "Paper-based" : "Partial digital",
+              target: "100% mobile capture",
+              benchmark: "Mobile punch lists reduce closeout time by 40%"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Project Acceleration",
+              value: "5-10%",
+              industry: "Integrated delivery reduces overall project duration by 5-10%"
+            },
+            {
+              label: "Change Order Reduction",
+              value: "25-35%",
+              industry: "Connected workflows reduce field-originated change orders by 30%"
+            },
+            {
+              label: "Handover Efficiency",
+              value: "50% faster",
+              industry: "Digital handover packages reduce closeout admin by 50%"
+            }
+          ],
+          timeframe: "120 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+    }
+  });
+
+  return outcomes.slice(0, 2);
+};

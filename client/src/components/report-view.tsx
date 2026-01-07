@@ -1,9 +1,9 @@
 import { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer } from "lucide-react";
+import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer, Trophy, BarChart3, Clock, Flag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -13,10 +13,13 @@ interface ReportViewProps {
   servicesCost: number;
   flexSavings: number;
   selectedCandidates: Record<string, boolean>;
+  userScores: Record<string, number>;
 }
 
-export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates }: ReportViewProps) {
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  
+  const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
   
   // Sections for Strategic Recommendations
   const sections = [
@@ -135,7 +138,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 1 / 3</span>
+            <span>Page 1 / 4</span>
         </div>
       </div>
 
@@ -231,7 +234,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 2 / 3</span>
+            <span>Page 2 / 4</span>
         </div>
       </div>
 
@@ -333,7 +336,123 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 3 / 3</span>
+            <span>Page 3 / 4</span>
+        </div>
+      </div>
+
+      {/* Page 4: Success Plan */}
+      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:break-before-page">
+        <div className="border-b border-slate-200 pb-4 mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                <Trophy className="w-8 h-8 text-[#EB9105]" />
+                Success Plan
+            </h2>
+            <p className="text-slate-500 mt-2">Recommended outcomes aligned to your usage data and maturity assessment</p>
+        </div>
+
+        <div className="space-y-8">
+            {successOutcomes.map((outcome, i) => (
+                <div key={i} className="border rounded-xl overflow-hidden">
+                    <div className={`p-6 ${outcome.priority === 'high' ? 'bg-[#1E0F69]' : 'bg-slate-800'} text-white`}>
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-3">
+                                <Flag className={`w-5 h-5 ${outcome.priority === 'high' ? 'text-[#EB9105]' : 'text-slate-400'}`} />
+                                <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                                    {outcome.priority === 'high' ? 'Primary Outcome' : 'Secondary Outcome'}
+                                </span>
+                            </div>
+                            <Badge className={`${outcome.priority === 'high' ? 'bg-[#EB9105] text-white' : 'bg-slate-600 text-white'} text-xs`}>
+                                {outcome.category}
+                            </Badge>
+                        </div>
+                        <h3 className="text-2xl font-bold mb-2">{outcome.title}</h3>
+                        <p className="text-slate-300 text-sm leading-relaxed">{outcome.description}</p>
+                        <div className="flex items-center gap-2 mt-4 text-sm text-slate-400">
+                            <Clock className="w-4 h-4" />
+                            <span>Target Timeline: <strong className="text-white">{outcome.timeframe}</strong></span>
+                        </div>
+                    </div>
+                    
+                    <div className="p-6 bg-slate-50">
+                        <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <Target className="w-5 h-5 text-[#1E0F69]" />
+                            Target Metrics
+                        </h4>
+                        <div className="space-y-3">
+                            {outcome.targetMetrics.map((metric, j) => (
+                                <div key={j} className="grid grid-cols-4 gap-4 p-3 bg-white rounded-lg border border-slate-200">
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Metric</div>
+                                        <div className="font-medium text-slate-900 text-sm">{metric.metric}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Current</div>
+                                        <div className="text-sm text-red-600 font-medium">{metric.current}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Target</div>
+                                        <div className="text-sm text-emerald-600 font-medium">{metric.target}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Industry Benchmark</div>
+                                        <div className="text-xs text-slate-600">{metric.benchmark}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="p-6 bg-white border-t border-slate-200">
+                        <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <BarChart3 className="w-5 h-5 text-emerald-600" />
+                            ROI Benchmarks
+                        </h4>
+                        <div className="grid grid-cols-3 gap-4">
+                            {outcome.roiBenchmarks.map((roi, k) => (
+                                <div key={k} className="p-4 bg-emerald-50 rounded-lg border border-emerald-100">
+                                    <div className="text-xs font-semibold text-emerald-700 uppercase mb-1">{roi.label}</div>
+                                    <div className="text-2xl font-bold text-emerald-600 mb-2">{roi.value}</div>
+                                    <p className="text-xs text-emerald-700/80">{roi.industry}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+
+        <div className="bg-[#1E0F69]/5 border border-[#1E0F69]/20 rounded-lg p-6 mt-8">
+            <h3 className="font-bold text-[#1E0F69] mb-3 flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5" />
+                Your Path to Success
+            </h3>
+            <p className="text-sm text-slate-700 mb-4">
+                These outcomes are derived from your usage patterns, self-assessment responses, and industry benchmarks. 
+                Your GRAITEC Customer Success Manager will work with you to create a detailed action plan with milestones and accountability measures.
+            </p>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="flex items-start gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#EB9105] text-white flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                    <span className="text-slate-700">Review outcomes with your CSM to validate priorities</span>
+                </div>
+                <div className="flex items-start gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#EB9105] text-white flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                    <span className="text-slate-700">Establish baseline measurements for each metric</span>
+                </div>
+                <div className="flex items-start gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#EB9105] text-white flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                    <span className="text-slate-700">Define quarterly checkpoints for progress tracking</span>
+                </div>
+                <div className="flex items-start gap-2">
+                    <span className="w-6 h-6 rounded-full bg-[#EB9105] text-white flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                    <span className="text-slate-700">Calculate actual ROI at 6 and 12 month intervals</span>
+                </div>
+            </div>
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+            <span>GRAITEC Usage Optimizer</span>
+            <span>Page 4 / 4</span>
         </div>
       </div>
     </div>

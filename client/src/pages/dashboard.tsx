@@ -226,6 +226,7 @@ export default function Dashboard() {
                     servicesCost={servicesCost}
                     flexSavings={optimizedBudget}
                     selectedCandidates={selectedCandidates}
+                    userScores={userScores}
                 />
             )}
           </motion.div>
