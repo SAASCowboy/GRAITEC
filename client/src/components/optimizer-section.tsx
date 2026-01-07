@@ -29,21 +29,16 @@ interface OptimizerSectionProps {
   data: AnalysisResult;
   selectedServices: Set<string>;
   onSelectionChange: (services: Set<string>) => void;
+  userScores: Record<string, number>;
+  onUserScoresChange: (scores: Record<string, number>) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, userScores, onUserScoresChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [userScores, setUserScores] = useState<Record<string, number>>({
-    "Model Management": 1,
-    "Collaboration & Coordination": 1,
-    "CAD/BIM Standards": 1,
-    "Support and Training": 1,
-    "Project Delivery": 1
-  });
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
-    setUserScores(prev => ({ ...prev, [category]: value[0] }));
+    onUserScoresChange({ ...userScores, [category]: value[0] });
   };
 
   const getWeightedScore = (category: string, dataScore: number): number => {

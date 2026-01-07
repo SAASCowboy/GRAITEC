@@ -23,6 +23,13 @@ export default function Dashboard() {
   const [servicesCost, setServicesCost] = useState(0);
   const [viewMode, setViewMode] = useState<'dashboard' | 'report'>('dashboard');
   const [hideFlex, setHideFlex] = useState(false);
+  const [userScores, setUserScores] = useState<Record<string, number>>({
+    "Model Management": 1,
+    "Collaboration & Coordination": 1,
+    "CAD/BIM Standards": 1,
+    "Support and Training": 1,
+    "Project Delivery": 1
+  });
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -80,7 +87,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!data) return;
     
-    const recommendations = getOptimizerRecommendations(data);
+    const recommendations = getOptimizerRecommendations(data, userScores);
     let total = 0;
     
     recommendations.forEach(section => {
@@ -92,7 +99,7 @@ export default function Dashboard() {
     });
     
     setServicesCost(total);
-  }, [data, selectedServices]);
+  }, [data, selectedServices, userScores]);
 
   // Calculate filtered total assets
   const filteredTotalAssets = useMemo(() => {
@@ -207,6 +214,8 @@ export default function Dashboard() {
                         data={data} 
                         selectedServices={selectedServices}
                         onSelectionChange={setSelectedServices}
+                        userScores={userScores}
+                        onUserScoresChange={setUserScores}
                     />
                     </div>
                 </>
