@@ -290,11 +290,34 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
         </div>
 
         <div className="bg-blue-50 border border-blue-100 rounded-lg p-6">
-            <h3 className="font-bold text-blue-900 mb-2">Next Steps</h3>
+            <h3 className="font-bold text-blue-900 mb-4">Recommended Next Steps</h3>
+            
+            {successOutcomes.length > 0 && (
+                <div className="mb-4 p-4 bg-white rounded-lg border border-blue-200">
+                    <div className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-2">Priority Focus Areas</div>
+                    <div className="space-y-2">
+                        {successOutcomes.map((outcome, i) => (
+                            <div key={i} className="flex items-start gap-2">
+                                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${outcome.priority === 'high' ? 'bg-[#EB9105]' : 'bg-slate-500'}`}>
+                                    {i + 1}
+                                </span>
+                                <div>
+                                    <span className="font-semibold text-slate-800">{outcome.title}</span>
+                                    <span className="text-slate-500 text-sm"> ({outcome.category})</span>
+                                    <div className="text-xs text-slate-600 mt-0.5">
+                                        Target: {outcome.timeframe} | Key ROI: {outcome.roiBenchmarks[0]?.value}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
             <ul className="space-y-2 text-blue-800 text-sm">
                 <li className="flex items-start gap-2">
                     <span className="font-bold">1.</span>
-                    Review these recommendations with your GRAITEC Customer Success Manager.
+                    Review this report and Success Plan outcomes with your GRAITEC Customer Success Manager.
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="font-bold">2.</span>
@@ -302,11 +325,15 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="font-bold">3.</span>
-                    Schedule the selected training and onboarding sessions to address identified skill gaps.
+                    Establish baseline measurements for the target metrics identified in your Success Plan.
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="font-bold">4.</span>
-                    Implement the recommended data management tools to secure your intellectual property.
+                    Schedule the selected training and services to address your priority focus areas.
+                </li>
+                <li className="flex items-start gap-2">
+                    <span className="font-bold">5.</span>
+                    Set quarterly checkpoints to track progress against ROI benchmarks.
                 </li>
             </ul>
         </div>
