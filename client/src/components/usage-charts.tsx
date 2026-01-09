@@ -234,7 +234,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   };
 
   return (
-    <Card className="col-span-1 lg:col-span-3">
+    <Card className="w-full">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <div className="flex flex-col p-6 pb-7 gap-4">
           <div className="flex flex-row items-center gap-2">

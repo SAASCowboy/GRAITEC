@@ -138,7 +138,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const selectedCount = Object.values(selectedCandidates).filter(Boolean).length;
 
   return (
-    <Card className="col-span-1 lg:col-span-3">
+    <Card className="w-full">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-7">
         <div className="flex items-center gap-2">
