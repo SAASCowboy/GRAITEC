@@ -32,7 +32,7 @@ export default function Dashboard() {
     "Project Delivery": 1
   });
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
-  const [outcomeStatement, setOutcomeStatement] = useState<string>("");
+  const [outcomeStatement, setOutcomeStatement] = useState<string>("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards.");
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -47,7 +47,7 @@ export default function Dashboard() {
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
       setTouchedSliders(new Set()); // Reset touched sliders
-      setOutcomeStatement(""); // Reset outcome statement
+      setOutcomeStatement("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards."); // Reset outcome statement
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,

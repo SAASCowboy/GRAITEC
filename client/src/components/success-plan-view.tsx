@@ -257,7 +257,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           <textarea
             value={outcomeStatement}
             onChange={(e) => onOutcomeStatementChange(e.target.value)}
-            placeholder="Proposed: Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards."
+            placeholder="Enter your outcome statement here..."
             className="w-full min-h-[120px] p-4 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none resize-y text-black placeholder:text-black/60 text-sm leading-relaxed select-text"
             data-testid="input-outcome-statement"
           />
