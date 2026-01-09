@@ -177,7 +177,7 @@ export default function Dashboard() {
             className="py-12"
           >
             <div className="text-center mb-10 space-y-2">
-              <h2 className="text-3xl font-bold tracking-tight text-white">Optimize your Autodesk investment</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-white">Optimize your Autodesk Investment</h2>
               <p className="text-slate-300 text-lg max-w-2xl mx-auto">
                 Upload your usage report to identify unused subscriptions, verify users, and find candidates for Flex token savings.
               </p>
