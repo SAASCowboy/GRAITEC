@@ -34,15 +34,16 @@ interface OptimizerSectionProps {
   onSeatCountsChange: (counts: Record<string, number>) => void;
   userScores: Record<string, number>;
   onUserScoresChange: (scores: Record<string, number>) => void;
+  touchedSliders: Set<string>;
+  onTouchedSlidersChange: (touched: Set<string>) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
-    setTouchedSliders(prev => new Set(prev).add(category));
+    onTouchedSlidersChange(new Set(touchedSliders).add(category));
     onUserScoresChange({ ...userScores, [category]: value[0] });
   };
 

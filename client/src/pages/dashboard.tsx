@@ -30,6 +30,7 @@ export default function Dashboard() {
     "Support and Training": 1,
     "Project Delivery": 1
   });
+  const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -43,6 +44,7 @@ export default function Dashboard() {
       setServicesCost(0); // Reset service cost
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
+      setTouchedSliders(new Set()); // Reset touched sliders
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -232,6 +234,8 @@ export default function Dashboard() {
                         onSeatCountsChange={setSeatCounts}
                         userScores={userScores}
                         onUserScoresChange={setUserScores}
+                        touchedSliders={touchedSliders}
+                        onTouchedSlidersChange={setTouchedSliders}
                     />
                     </div>
                 </>
