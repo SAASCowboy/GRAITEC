@@ -20,6 +20,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, boolean>>({});
   const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
+  const [seatCounts, setSeatCounts] = useState<Record<string, number>>({});
   const [servicesCost, setServicesCost] = useState(0);
   const [viewMode, setViewMode] = useState<'dashboard' | 'report'>('dashboard');
   const [hideFlex, setHideFlex] = useState(false);
@@ -39,6 +40,7 @@ export default function Dashboard() {
       setData(result);
       setSelectedCandidates({}); // Reset selection on new file upload
       setSelectedServices(new Set()); // Reset services
+      setSeatCounts({}); // Reset seat counts
       setServicesCost(0); // Reset service cost
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
@@ -93,13 +95,18 @@ export default function Dashboard() {
     recommendations.forEach(section => {
         section.recommendations.forEach(rec => {
             if (selectedServices.has(rec.text)) {
-                total += rec.price;
+                if (rec.type === 'autodesk') {
+                    const seats = seatCounts[rec.text] || 1;
+                    total += rec.price * seats;
+                } else {
+                    total += rec.price;
+                }
             }
         });
     });
     
     setServicesCost(total);
-  }, [data, selectedServices, userScores]);
+  }, [data, selectedServices, seatCounts, userScores]);
 
   // Calculate filtered total assets
   const filteredTotalAssets = useMemo(() => {
@@ -214,6 +221,8 @@ export default function Dashboard() {
                         data={data} 
                         selectedServices={selectedServices}
                         onSelectionChange={setSelectedServices}
+                        seatCounts={seatCounts}
+                        onSeatCountsChange={setSeatCounts}
                         userScores={userScores}
                         onUserScoresChange={setUserScores}
                     />

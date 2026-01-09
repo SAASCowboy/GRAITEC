@@ -29,11 +29,13 @@ interface OptimizerSectionProps {
   data: AnalysisResult;
   selectedServices: Set<string>;
   onSelectionChange: (services: Set<string>) => void;
+  seatCounts: Record<string, number>;
+  onSeatCountsChange: (counts: Record<string, number>) => void;
   userScores: Record<string, number>;
   onUserScoresChange: (scores: Record<string, number>) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, userScores, onUserScoresChange }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
   const recommendations = getOptimizerRecommendations(data, userScores);
 
@@ -74,6 +76,10 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, us
       newSelected.add(serviceText);
     }
     onSelectionChange(newSelected);
+  };
+
+  const handleSeatCountChange = (productName: string, value: number) => {
+    onSeatCountsChange({ ...seatCounts, [productName]: Math.max(1, value) });
   };
 
   return (
@@ -212,9 +218,25 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, us
                            {(rec.shortDescription || rec.description) && (
                              <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
                            )}
-                           <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
-                             ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
-                           </span>
+                           <div className="flex items-center gap-2">
+                             <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
+                               ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
+                             </span>
+                             {rec.type === 'autodesk' && (
+                               <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                 <span className="text-[10px] text-slate-500">×</span>
+                                 <input
+                                   type="number"
+                                   min="1"
+                                   value={seatCounts[rec.text] || 1}
+                                   onChange={(e) => handleSeatCountChange(rec.text, parseInt(e.target.value) || 1)}
+                                   className="w-12 h-5 text-[10px] text-center border border-slate-300 rounded px-1 focus:outline-none focus:border-[#0696D7]"
+                                   data-testid={`seats-input-${rec.text.replace(/\s+/g, '-').toLowerCase()}`}
+                                 />
+                                 <span className="text-[10px] text-slate-500">seats</span>
+                               </div>
+                             )}
+                           </div>
                         </div>
                       </div>
                     ))
