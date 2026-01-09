@@ -139,7 +139,7 @@ export default function Dashboard() {
             <div className="bg-primary/10 p-2 rounded-lg">
                 <img src="/graitec-logo.png" alt="Graitec Logo" className="h-8 object-contain" />
             </div>
-            <h1 className="font-bold text-xl tracking-tight text-white border-l border-white/20 pl-3 ml-1">Usage Optimizer</h1>
+            <h1 className="font-bold text-xl tracking-tight text-white border-l border-white/20 pl-3 ml-1">Usage Optimizer <span className="text-sm font-normal text-white/60">ver 1.0</span></h1>
           </div>
           
           {data && (
