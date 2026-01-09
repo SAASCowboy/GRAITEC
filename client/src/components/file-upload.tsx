@@ -91,10 +91,17 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
               <Lock className="w-4 h-4 text-muted-foreground" />
             )}
             <Input
-              type="password"
+              type="text"
               placeholder="Enter password to unlock"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={'*'.repeat(password.length)}
+              onChange={(e) => {
+                const newLen = e.target.value.length;
+                if (newLen > password.length) {
+                  setPassword(password + e.target.value.slice(-1));
+                } else {
+                  setPassword(password.slice(0, newLen));
+                }
+              }}
               className={cn(
                 "max-w-[200px] text-center text-sm",
                 isUnlocked && "border-green-500 focus-visible:ring-green-500"
