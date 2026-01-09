@@ -38,7 +38,7 @@ export interface AnalysisResult {
     flexCandidates: FlexCandidate[];
     chartData: Array<{ name: string; value: number }>;
     usageByDate: Record<string, number>; // Date (YYYY-MM-DD) -> Total usage days
-    timeline: Array<{ date: string; value: number }>; // Sorted array for charting
+    timeline: Array<{ date: string; value: number; cad2d?: number; bim3d?: number; cloud?: number }>; // Sorted array for charting with category breakdown
   };
 }
 
@@ -223,6 +223,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
           const productVersions: Record<string, Record<string, number>> = {};
           const usageByDate: Record<string, number> = {};
+          const usageByDateCategory: Record<string, { cad2d: number; bim3d: number; cloud: number }> = {};
+          
+          // Category classification keywords
+          const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
+          const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+          const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
 
           usageData.forEach((row: any) => {
             const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
@@ -259,6 +265,22 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Aggregate usage by date for timeline chart
             if (dateStr) {
               usageByDate[dateStr] = (usageByDate[dateStr] || 0) + days;
+              
+              // Classify product into category and track by date
+              const productLower = String(product).toLowerCase();
+              if (!usageByDateCategory[dateStr]) {
+                usageByDateCategory[dateStr] = { cad2d: 0, bim3d: 0, cloud: 0 };
+              }
+              
+              if (productsCloud.some(kw => productLower.includes(kw))) {
+                usageByDateCategory[dateStr].cloud += days;
+              } else if (products2D.some(kw => productLower.includes(kw))) {
+                usageByDateCategory[dateStr].cad2d += days;
+              } else if (products3D.some(kw => productLower.includes(kw))) {
+                usageByDateCategory[dateStr].bim3d += days;
+              } else if (productLower.includes('autocad')) {
+                usageByDateCategory[dateStr].cad2d += days;
+              }
             }
 
             // Product Versions
@@ -296,21 +318,31 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           result.usage.usageByDate = usageByDate;
           
-          // Create sorted timeline for charting
+          // Create sorted timeline for charting with category breakdown
           const sortedDates = Object.keys(usageByDate).sort();
           
           // If more than 90 data points, aggregate to monthly buckets
           if (sortedDates.length > 90) {
-            const monthlyUsage: Record<string, number> = {};
+            const monthlyUsage: Record<string, { value: number; cad2d: number; bim3d: number; cloud: number }> = {};
             sortedDates.forEach(date => {
               const month = date.substring(0, 7); // YYYY-MM
-              monthlyUsage[month] = (monthlyUsage[month] || 0) + usageByDate[date];
+              if (!monthlyUsage[month]) {
+                monthlyUsage[month] = { value: 0, cad2d: 0, bim3d: 0, cloud: 0 };
+              }
+              monthlyUsage[month].value += usageByDate[date];
+              const catData = usageByDateCategory[date] || { cad2d: 0, bim3d: 0, cloud: 0 };
+              monthlyUsage[month].cad2d += catData.cad2d;
+              monthlyUsage[month].bim3d += catData.bim3d;
+              monthlyUsage[month].cloud += catData.cloud;
             });
             result.usage.timeline = Object.entries(monthlyUsage)
               .sort((a, b) => a[0].localeCompare(b[0]))
-              .map(([date, value]) => ({ date, value }));
+              .map(([date, data]) => ({ date, ...data }));
           } else {
-            result.usage.timeline = sortedDates.map(date => ({ date, value: usageByDate[date] }));
+            result.usage.timeline = sortedDates.map(date => {
+              const catData = usageByDateCategory[date] || { cad2d: 0, bim3d: 0, cloud: 0 };
+              return { date, value: usageByDate[date], ...catData };
+            });
           }
           
           // Prepare Chart Data
