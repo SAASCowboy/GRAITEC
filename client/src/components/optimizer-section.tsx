@@ -53,7 +53,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
   };
 
   const getSliderColor = (value: number, isTouched: boolean): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
-    if (!isTouched) return "grey";
+    if (!isTouched || value === 1) return "grey";
     if (value <= 2) return "red";
     if (value <= 3) return "yellow";
     if (value <= 4) return "lightgreen";
