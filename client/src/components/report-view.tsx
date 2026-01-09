@@ -127,31 +127,33 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 Strategic Maturity Assessment
             </h2>
             <div className="grid grid-cols-1 gap-6">
-                {scores.map((s, i) => (
-                    <div key={i} className="flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
-                        <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${
-                            s.score >= 4 ? 'bg-emerald-100 text-emerald-700' :
-                            s.score === 3 ? 'bg-amber-100 text-amber-700' :
-                            'bg-red-100 text-red-700'
-                        }`}>
-                            <span className="text-2xl font-bold">{s.score}</span>
-                            <span className="text-[10px] font-bold uppercase">/ 5</span>
-                        </div>
-                        <div className="flex-1">
-                            <div className="flex justify-between items-center mb-1">
-                                <h3 className="font-bold text-lg text-slate-800">{s.title}</h3>
-                                <Badge variant="outline" className={`${
-                                     s.score >= 4 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                     s.score === 3 ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                                     'bg-red-50 text-red-700 border-red-200'
-                                }`}>
-                                    {s.label}
-                                </Badge>
+                {scores.map((s, i) => {
+                    const getScoreColors = (score: number) => {
+                        if (score >= 4) return { bg: 'bg-emerald-600', text: 'text-white', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', badgeBorder: 'border-emerald-300' };
+                        if (score >= 3) return { bg: 'bg-lime-400', text: 'text-slate-900', badgeBg: 'bg-lime-100', badgeText: 'text-lime-700', badgeBorder: 'border-lime-300' };
+                        if (score >= 2) return { bg: 'bg-amber-400', text: 'text-slate-900', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', badgeBorder: 'border-amber-300' };
+                        return { bg: 'bg-red-500', text: 'text-white', badgeBg: 'bg-red-100', badgeText: 'text-red-700', badgeBorder: 'border-red-300' };
+                    };
+                    const colors = getScoreColors(s.score);
+                    
+                    return (
+                        <div key={i} className="flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
+                            <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${colors.bg} ${colors.text}`}>
+                                <span className="text-2xl font-bold">{s.score}</span>
+                                <span className="text-[10px] font-bold uppercase">/ 5</span>
                             </div>
-                            <p className="text-slate-600 text-sm leading-relaxed">{s.rationale}</p>
+                            <div className="flex-1">
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="font-bold text-lg text-slate-800">{s.title}</h3>
+                                    <Badge variant="outline" className={`${colors.badgeBg} ${colors.badgeText} ${colors.badgeBorder}`}>
+                                        {s.label}
+                                    </Badge>
+                                </div>
+                                <p className="text-slate-600 text-sm leading-relaxed">{s.rationale}</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
 
