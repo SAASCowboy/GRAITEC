@@ -219,7 +219,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Docs Quick Start",
           description: "Foundational implementation service to establish your Common Data Environment (CDE). Includes folder structure setup, permission configuration, and basic training to move from file-based workflows to secure cloud storage.",
           shortDescription: "Establish secure cloud document management",
-          condition: true,
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud']) || _hasUsage(['revit', 'civil']),
           type: "service",
           price: 3500,
           scoreRange: [1, 2] as [number, number]
@@ -296,7 +296,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Navisworks Essentials Training",
           description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation. Essential for teams beginning their coordination journey.",
           shortDescription: "Foundation for model coordination",
-          condition: !_hasUsage(['navisworks']),
+          condition: _hasUsage(['revit', 'civil']) && !_hasUsage(['navisworks']),
           type: "training",
           price: 1200,
           scoreRange: [1, 2] as [number, number]
@@ -305,7 +305,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "BIM Coordination Services",
           description: "GRAITEC provides dedicated BIM coordinators for your projects. Weekly clash detection, coordination meeting management, and issue tracking using Navisworks and ACC Build.",
           shortDescription: "Outsourced coordination expertise",
-          condition: true,
+          condition: _hasUsage(['navisworks']) || _hasUsage(['revit', 'civil']),
           type: "service",
           price: 5000,
           scoreRange: [1, 3] as [number, number]
@@ -382,7 +382,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "BIMUp 'Up & Ready' Implementation",
           description: "Comprehensive BIM implementation based on GRAITEC's BIMUp methodology. Configure templates, families, standards, and provide role-based training for production-ready environments.",
           shortDescription: "Complete BIM standards setup",
-          condition: true,
+          condition: _hasUsage(['revit', 'civil']),
           type: "service",
           price: 8500,
           scoreRange: [1, 2] as [number, number]
@@ -495,7 +495,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Comprehensive Skills Assessment",
           description: "Evaluate your team's current software proficiency levels with structured assessments. Identify knowledge gaps and create personalized learning paths for each user.",
           shortDescription: "Identify training needs across team",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "service",
           price: 2500,
           scoreRange: [1, 2] as [number, number]
@@ -504,7 +504,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Essentials Training Bundle",
           description: "Foundational training package covering core Autodesk applications (AutoCAD, Revit, or Inventor). Half-day sessions with certified instructors and hands-on exercises.",
           shortDescription: "Core software fundamentals training",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil']),
           type: "training",
           price: 3500,
           scoreRange: [1, 2] as [number, number]
@@ -522,7 +522,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Role-Based Advanced Training",
           description: "Specialized training tracks for different roles: BIM Coordinators, Project Managers, Designers. Content tailored to actual job responsibilities and workflows.",
           shortDescription: "Training aligned to job roles",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "training",
           price: 4000,
           scoreRange: [2, 4] as [number, number]
@@ -531,7 +531,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "GRAITEC ASA Premium Support",
           description: "Priority access to GRAITEC's expert application engineers. Includes case management, remote assistance, proactive health checks, and guaranteed response times.",
           shortDescription: "Priority technical support",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks', 'vault', 'advance']),
           type: "service",
           price: 149 * Math.max(data.subscriptions.totalAssets || 1, 10),
           scoreRange: [1, 5] as [number, number]
@@ -540,7 +540,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Certification Prep",
           description: "Preparation courses for Autodesk Certified Professional (ACP) exams. Includes practice tests, study materials, and instructor-led review sessions.",
           shortDescription: "Prepare for professional certification",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil']),
           type: "training",
           price: 1800,
           scoreRange: [3, 5] as [number, number]
@@ -549,7 +549,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Continuous Learning Program",
           description: "Annual training subscription with quarterly sessions, new feature updates, and access to GRAITEC's learning management system with on-demand content.",
           shortDescription: "Ongoing education subscription",
-          condition: true,
+          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "service",
           price: 6000,
           scoreRange: [4, 5] as [number, number]
@@ -563,7 +563,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Digital Delivery Assessment",
           description: "Review your current project delivery workflows to identify digitization opportunities. Includes recommendations for tools, processes, and training investments.",
           shortDescription: "Evaluate delivery modernization",
-          condition: true,
+          condition: _hasUsage(['revit', 'civil', 'autocad', 'navisworks']),
           type: "service",
           price: 2500,
           scoreRange: [1, 2] as [number, number]
@@ -572,7 +572,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Bluebeam Essentials Training",
           description: "Training on digital markup, document comparison, and collaborative review workflows. Move from paper-based processes to efficient digital documentation.",
           shortDescription: "Digital markup fundamentals",
-          condition: !_hasUsage(['bluebeam']),
+          condition: _hasUsage(['revit', 'civil', 'autocad']) && !_hasUsage(['bluebeam']),
           type: "training",
           price: 1200,
           scoreRange: [1, 2] as [number, number]
