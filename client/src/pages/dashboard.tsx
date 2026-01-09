@@ -4,7 +4,6 @@ import { StatsCards } from "@/components/stats-cards";
 import { UsageCharts } from "@/components/usage-charts";
 import { FlexCandidates } from "@/components/flex-candidates";
 import { SubscriptionList } from "@/components/subscription-list";
-import { ProductVersionAnalysis } from "@/components/product-version-analysis";
 import { OptimizerSection } from "@/components/optimizer-section";
 import { ReportView } from "@/components/report-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
