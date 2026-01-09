@@ -4,7 +4,7 @@ import * as SliderPrimitive from "@radix-ui/react-slider"
 import { cn } from "@/lib/utils"
 
 interface SliderProps extends React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> {
-  colorVariant?: "red" | "yellow" | "lightgreen" | "green" | "default";
+  colorVariant?: "red" | "yellow" | "lightgreen" | "green" | "grey" | "default";
 }
 
 const colorVariants = {
@@ -12,6 +12,11 @@ const colorVariants = {
     track: "bg-primary/20",
     range: "bg-primary",
     thumb: "border-primary/50"
+  },
+  grey: {
+    track: "bg-slate-200",
+    range: "bg-slate-400",
+    thumb: "border-slate-400"
   },
   red: {
     track: "bg-red-100",

@@ -38,9 +38,11 @@ interface OptimizerSectionProps {
 
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
+    setTouchedSliders(prev => new Set(prev).add(category));
     onUserScoresChange({ ...userScores, [category]: value[0] });
   };
 
@@ -50,7 +52,8 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
     return Math.round(weightedScore * 10) / 10;
   };
 
-  const getSliderColor = (value: number): "red" | "yellow" | "lightgreen" | "green" => {
+  const getSliderColor = (value: number, isTouched: boolean): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
+    if (!isTouched) return "grey";
     if (value <= 2) return "red";
     if (value <= 3) return "yellow";
     if (value <= 4) return "lightgreen";
@@ -129,7 +132,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                 max={5}
                 step={1}
                 onValueChange={(v) => handleUserScoreChange(key, v)}
-                colorVariant={getSliderColor(userScores[key])}
+                colorVariant={getSliderColor(userScores[key], touchedSliders.has(key))}
                 className="w-full"
               />
               <div className="flex justify-between text-[10px] text-slate-400">
