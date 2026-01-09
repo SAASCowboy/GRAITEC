@@ -32,6 +32,7 @@ interface SuccessPlanViewProps {
   userScores: Record<string, number>;
   outcomeStatement: string;
   onOutcomeStatementChange: (statement: string) => void;
+  focusAreas: Set<string>;
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
@@ -158,7 +159,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas }: SuccessPlanViewProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -285,6 +286,23 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           </div>
         </div>
 
+        {/* Focus Areas Indicator */}
+        {focusAreas.size > 0 && (
+          <div className="bg-[#EB9105]/10 rounded-xl p-4 border border-[#EB9105]/30">
+            <h4 className="text-sm font-bold text-[#EB9105] mb-2 flex items-center gap-2">
+              <Target className="w-4 h-4" />
+              Focus Areas ({focusAreas.size} selected)
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {Array.from(focusAreas).map((area, i) => (
+                <span key={i} className="px-3 py-1 bg-[#EB9105] text-white rounded-full text-xs font-medium">
+                  {area}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div>
           <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
             <Layers className="w-5 h-5 text-[#EB9105]" />
@@ -293,14 +311,18 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             {categoryScores.map((cat, i) => {
               const Icon = cat.icon;
+              const isFocusArea = focusAreas.has(cat.category);
               const scoreColor = cat.score <= 1 ? 'text-slate-400' : cat.score <= 2 ? 'text-red-600' : cat.score <= 3 ? 'text-yellow-600' : cat.score <= 4 ? 'text-emerald-500' : 'text-emerald-700';
               const badgeColor = cat.score <= 1 ? 'bg-slate-400 text-white' : cat.score <= 2 ? 'bg-red-500 text-white' : cat.score <= 3 ? 'bg-yellow-500 text-white' : cat.score <= 4 ? 'bg-emerald-400 text-white' : 'bg-emerald-600 text-white';
               const progressColor = cat.score <= 1 ? 'bg-slate-400' : cat.score <= 2 ? 'bg-red-500' : cat.score <= 3 ? 'bg-yellow-500' : cat.score <= 4 ? 'bg-emerald-400' : 'bg-emerald-600';
               return (
-                <div key={i} className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm">
+                <div key={i} className={`bg-white rounded-lg p-4 border shadow-sm ${isFocusArea ? 'ring-2 ring-[#EB9105] border-[#EB9105]' : 'border-slate-200'}`}>
                   <div className="flex items-center gap-2 mb-3">
                     <Icon className="w-5 h-5 text-[#1E0F69]" />
-                    <span className="text-xs font-medium text-slate-600 truncate">{cat.category}</span>
+                    <span className="text-xs font-medium text-slate-600 truncate flex-1">{cat.category}</span>
+                    {isFocusArea && (
+                      <span className="px-1.5 py-0.5 bg-[#EB9105] text-white rounded text-[10px] font-bold">FOCUS</span>
+                    )}
                   </div>
                   <div className="flex items-end gap-2 mb-2">
                     <span className={`text-2xl font-bold ${scoreColor}`}>{cat.score}</span>

@@ -32,6 +32,7 @@ export default function Dashboard() {
     "Project Delivery": 1
   });
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
+  const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
   const [outcomeStatement, setOutcomeStatement] = useState<string>("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards.");
   const { toast } = useToast();
 
@@ -47,6 +48,7 @@ export default function Dashboard() {
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
       setTouchedSliders(new Set()); // Reset touched sliders
+      setFocusAreas(new Set()); // Reset focus areas
       setOutcomeStatement("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards."); // Reset outcome statement
       toast({
         title: "Analysis Complete",
@@ -251,6 +253,8 @@ export default function Dashboard() {
                         onUserScoresChange={setUserScores}
                         touchedSliders={touchedSliders}
                         onTouchedSlidersChange={setTouchedSliders}
+                        focusAreas={focusAreas}
+                        onFocusAreasChange={setFocusAreas}
                     />
                     </div>
                 </>
@@ -262,6 +266,7 @@ export default function Dashboard() {
                     userScores={userScores}
                     outcomeStatement={outcomeStatement}
                     onOutcomeStatementChange={setOutcomeStatement}
+                    focusAreas={focusAreas}
                 />
             )}
             {viewMode === 'report' && (
@@ -273,6 +278,7 @@ export default function Dashboard() {
                     selectedCandidates={selectedCandidates}
                     userScores={userScores}
                     outcomeStatement={outcomeStatement}
+                    focusAreas={focusAreas}
                 />
             )}
           </motion.div>

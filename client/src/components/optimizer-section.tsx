@@ -36,9 +36,11 @@ interface OptimizerSectionProps {
   onUserScoresChange: (scores: Record<string, number>) => void;
   touchedSliders: Set<string>;
   onTouchedSlidersChange: (touched: Set<string>) => void;
+  focusAreas: Set<string>;
+  onFocusAreasChange: (areas: Set<string>) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange }: OptimizerSectionProps) {
   const [isOpen, setIsOpen] = useState(true);
   const recommendations = getOptimizerRecommendations(data, userScores);
 
@@ -85,6 +87,16 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
 
   const handleSeatCountChange = (productName: string, value: number) => {
     onSeatCountsChange({ ...seatCounts, [productName]: Math.max(1, value) });
+  };
+
+  const toggleFocusArea = (category: string) => {
+    const newFocusAreas = new Set(focusAreas);
+    if (newFocusAreas.has(category)) {
+      newFocusAreas.delete(category);
+    } else {
+      newFocusAreas.add(category);
+    }
+    onFocusAreasChange(newFocusAreas);
   };
 
   return (
@@ -156,16 +168,34 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
           const badgeColor = finalScore <= 2 ? "bg-red-500 text-white" : finalScore <= 3 ? "bg-yellow-500 text-white" : finalScore <= 4 ? "bg-emerald-400 text-white" : "bg-emerald-600 text-white";
 
           return (
-            <Card key={index} className="bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm">
+            <Card key={index} className={`bg-white border-slate-200 hover:border-primary/50 transition-colors flex flex-col shadow-sm ${focusAreas.has(section.title) ? 'ring-2 ring-[#EB9105] border-[#EB9105]' : ''}`}>
               <CardHeader className="pb-3 space-y-3">
-                {/* Header with icon and title */}
+                {/* Header with icon, title, and focus checkbox */}
                 <div className="flex items-start gap-2">
                   <div className="p-1.5 bg-[#1E0F69]/10 rounded-lg shrink-0">
                     <Icon className="h-4 w-4 text-[#1E0F69]" />
                   </div>
-                  <CardTitle className="text-sm text-[#1E0F69] leading-snug font-semibold line-clamp-2 min-h-[2.5rem]">
+                  <CardTitle className="text-sm text-[#1E0F69] leading-snug font-semibold line-clamp-2 min-h-[2.5rem] flex-1">
                     {section.title}
                   </CardTitle>
+                  <TooltipProvider delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <Checkbox
+                            id={`focus-${index}`}
+                            checked={focusAreas.has(section.title)}
+                            onCheckedChange={() => toggleFocusArea(section.title)}
+                            className={`h-5 w-5 border-2 ${focusAreas.has(section.title) ? 'border-[#EB9105] bg-[#EB9105] data-[state=checked]:bg-[#EB9105] data-[state=checked]:border-[#EB9105]' : 'border-slate-300'}`}
+                            data-testid={`checkbox-focus-${section.title.toLowerCase().replace(/\s+/g, '-')}`}
+                          />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="bg-slate-900 text-white text-xs px-3 py-2">
+                        {focusAreas.has(section.title) ? 'Remove from Focus Areas' : 'Add as Focus Area for Success Plan'}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
 
                 {/* Score display */}
