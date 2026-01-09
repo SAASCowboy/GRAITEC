@@ -273,7 +273,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Vault Professional",
           description: "Enterprise-grade data management for CAD/engineering files. Revision control, lifecycle management, Bill of Materials (BOM), and secure access across distributed teams.",
           shortDescription: "Enterprise PDM for engineering data",
-          condition: !_hasUsage(['vault professional', 'vault basic', 'vault workgroup', 'autodesk vault']),
+          condition: !_hasUsage(['vault']),
           type: "autodesk",
           price: 595,
           scoreRange: [1, 3] as [number, number]
@@ -282,7 +282,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Docs",
           description: "Cloud-based document management for AEC projects. Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud.",
           shortDescription: "Cloud document management platform",
-          condition: !_hasUsage(['autodesk docs', 'acc docs', 'bim 360 docs', 'construction cloud']),
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
           type: "autodesk",
           price: 455,
           scoreRange: [1, 3] as [number, number]
@@ -350,7 +350,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Navisworks Manage",
           description: "Industry-leading clash detection and model coordination software. Aggregate models from multiple disciplines, run automated clash tests, and create 4D simulations.",
           shortDescription: "Advanced clash detection & 4D simulation",
-          condition: !_hasUsage(['navisworks manage', 'navisworks simulate', 'autodesk navisworks']),
+          condition: !_hasUsage(['navisworks']),
           type: "autodesk",
           price: 3555,
           scoreRange: [1, 3] as [number, number]
@@ -359,7 +359,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk BIM Collaborate Pro",
           description: "Real-time cloud worksharing for Revit and Civil 3D. Co-author models simultaneously across offices with automatic synchronization and design review tools.",
           shortDescription: "Real-time cloud design collaboration",
-          condition: !_hasUsage(['bim collaborate pro', 'design collaboration', 'cloud worksharing', 'c4r']),
+          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
           price: 1500,
           scoreRange: [2, 4] as [number, number]
@@ -368,7 +368,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk ACC Build",
           description: "Construction project management platform connecting office to field. RFI tracking, submittals, quality checklists, safety management, and mobile access for field teams.",
           shortDescription: "Connected field operations platform",
-          condition: !_hasUsage(['autodesk build', 'acc build', 'bim 360 build', 'bim 360 field']),
+          condition: !_hasUsage(['build', 'bim 360 field']),
           type: "autodesk",
           price: 835,
           scoreRange: [2, 5] as [number, number]
@@ -445,7 +445,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Revit",
           description: "Industry-standard BIM authoring software for architectural, structural, and MEP design. Parametric modeling, documentation, and collaboration in a single platform.",
           shortDescription: "BIM authoring for AEC projects",
-          condition: !_hasUsage(['autodesk revit', 'revit lt', 'revit 20']),
+          condition: !_hasUsage(['revit']),
           type: "autodesk",
           price: 3005,
           scoreRange: [1, 3] as [number, number]
@@ -454,7 +454,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk AutoCAD",
           description: "Professional 2D/3D CAD software with industry-specific toolsets. Draft, annotate, and design with precision using intelligent tools and automation features.",
           shortDescription: "Professional 2D/3D CAD software",
-          condition: !_hasUsage(['autodesk autocad', 'autocad lt', 'autocad 20', 'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad mechanical', 'autocad plant']),
+          condition: !_hasUsage(['autocad']),
           type: "autodesk",
           price: 2095,
           scoreRange: [1, 3] as [number, number]
@@ -463,7 +463,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Inventor Professional",
           description: "3D mechanical design and engineering software. Parametric modeling, simulation, visualization, and documentation for product development.",
           shortDescription: "3D mechanical CAD & simulation",
-          condition: !_hasUsage(['autodesk inventor', 'inventor professional', 'inventor 20']),
+          condition: !_hasUsage(['inventor']),
           type: "autodesk",
           price: 2375,
           scoreRange: [1, 3] as [number, number]
@@ -472,7 +472,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "AEC Collection",
           description: "Comprehensive BIM toolkit including Revit, AutoCAD, Civil 3D, Navisworks, InfraWorks, 3ds Max, and 10+ additional products. Best value for multi-discipline AEC firms.",
           shortDescription: "Complete AEC software bundle",
-          condition: !(_hasUsage(['aec collection']) || (_hasUsage(['revit']) && _hasUsage(['autocad']) && (_hasUsage(['civil 3d']) || _hasUsage(['navisworks'])))),
+          condition: !(_hasUsage(['aec collection', 'architecture, engineering']) || (_hasUsage(['revit']) && _hasUsage(['autocad']) && (_hasUsage(['civil']) || _hasUsage(['navisworks'])))),
           type: "autodesk",
           price: 3675,
           scoreRange: [1, 5] as [number, number]
@@ -481,7 +481,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Product Design & Manufacturing Collection",
           description: "Complete toolkit for mechanical engineers including Inventor, AutoCAD, Fusion, HSM, Factory Design, and more. Covers design through manufacturing.",
           shortDescription: "Complete manufacturing software bundle",
-          condition: !(_hasUsage(['product design', 'manufacturing collection']) || (_hasUsage(['inventor']) && _hasUsage(['autocad']))),
+          condition: !(_hasUsage(['product design', 'manufacturing collection', 'pdm collection']) || (_hasUsage(['inventor']) && _hasUsage(['autocad']))),
           type: "autodesk",
           price: 3100,
           scoreRange: [2, 5] as [number, number]
@@ -626,7 +626,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Build",
           description: "Complete construction project management connecting office to field. RFIs, submittals, quality, safety, cost management, and real-time mobile access.",
           shortDescription: "End-to-end construction management",
-          condition: !_hasUsage(['autodesk build', 'acc build', 'bim 360 build']),
+          condition: !_hasUsage(['build']),
           type: "autodesk",
           price: 835,
           scoreRange: [1, 4] as [number, number]
@@ -635,7 +635,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Takeoff",
           description: "Quantification tool for 2D and 3D construction takeoffs. Extract quantities from PDFs and models for accurate estimating and bid preparation.",
           shortDescription: "2D/3D quantity takeoff for estimating",
-          condition: !_hasUsage(['autodesk takeoff', 'acc takeoff', 'quantification']),
+          condition: !_hasUsage(['takeoff']),
           type: "autodesk",
           price: 835,
           scoreRange: [1, 3] as [number, number]
@@ -644,7 +644,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk Civil 3D",
           description: "Civil engineering design and documentation software. Survey, site design, grading, pipe networks, corridors, and construction documentation.",
           shortDescription: "Civil engineering BIM software",
-          condition: !_hasUsage(['civil 3d', 'autocad civil', 'autodesk civil']),
+          condition: !_hasUsage(['civil 3d', 'civil3d']),
           type: "autodesk",
           price: 2920,
           scoreRange: [1, 3] as [number, number]
@@ -653,7 +653,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Autodesk InfraWorks",
           description: "Infrastructure design and visualization software. Conceptual design, analysis, and visualization for roads, bridges, and drainage systems.",
           shortDescription: "Infrastructure conceptual design",
-          condition: !_hasUsage(['infraworks', 'autodesk infraworks', 'infrastructure modeler']),
+          condition: !_hasUsage(['infraworks']),
           type: "autodesk",
           price: 3095,
           scoreRange: [2, 4] as [number, number]
