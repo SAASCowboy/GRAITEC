@@ -88,7 +88,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 {/* GRAITEC Logo */}
                 <img src="/graitec-logo.png" alt="Graitec Logo" className="h-24 w-auto object-contain self-start" />
                 <div>
-                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-2">Strategic Usage Report</h1>
+                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-2">Strategic Assessment</h1>
                     <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
                 </div>
             </div>
