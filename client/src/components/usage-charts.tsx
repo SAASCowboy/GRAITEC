@@ -602,14 +602,14 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </div>
                             
                             {/* Legend */}
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-3">
                                 {categoryData.map((item, i) => {
                                     const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
                                     return (
-                                        <div key={i} className="flex items-center gap-2 text-sm">
-                                            <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
+                                        <div key={i} className="flex items-center gap-3 text-lg">
+                                            <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
                                             <span className="text-slate-700 font-medium">{item.name}</span>
-                                            <span className="text-slate-400 text-xs">({pct}%)</span>
+                                            <span className="text-slate-400 text-base">({pct}%)</span>
                                         </div>
                                     );
                                 })}
