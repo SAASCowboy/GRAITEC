@@ -30,10 +30,29 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
     "Project Delivery"
   ];
 
-  const scores = sections.map(title => ({
-    title,
-    ...calculateSectionScore(title, data)
-  }));
+  const getWeightedScore = (section: string) => {
+    const { score: dataScore, rationale } = calculateSectionScore(section, data);
+    const userScore = userScores[section] ?? 1;
+    const weightedScore = Math.round((dataScore + (userScore * 2)) / 3);
+    return { score: weightedScore, rationale };
+  };
+
+  const getScoreLabel = (score: number) => {
+    if (score >= 4) return "Optimized";
+    if (score >= 3) return "Developing";
+    if (score >= 2) return "Opportunity";
+    return "Needs Attention";
+  };
+
+  const scores = sections.map(title => {
+    const { score, rationale } = getWeightedScore(title);
+    return {
+      title,
+      score,
+      rationale,
+      label: getScoreLabel(score)
+    };
+  });
 
   // Get full recommendation details for selected services
   const allRecommendations = getOptimizerRecommendations(data).flatMap(s => s.recommendations);
