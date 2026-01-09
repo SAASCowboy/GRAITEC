@@ -177,7 +177,7 @@ export default function Dashboard() {
             <div className="text-center mb-10 space-y-2">
               <h2 className="text-3xl font-bold tracking-tight text-white">Optimize Your Autodesk Investment</h2>
               <p className="text-slate-300 text-lg max-w-2xl mx-auto">
-                Turn Cost Optimization into a Competitive Advantage—Reinvest Savings to Elevate Technology and Operations.
+                Convert Cost Savings into Operational Excellence and Technology Innovation.
               </p>
             </div>
             <FileUpload onFileUpload={handleFileUpload} isLoading={loading} />
