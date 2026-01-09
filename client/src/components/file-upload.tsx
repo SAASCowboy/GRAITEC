@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
-import { Upload, FileSpreadsheet, CheckCircle2, Info } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Upload, FileSpreadsheet, CheckCircle2, Info, Lock, Unlock } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Input } from '@/components/ui/input';
 
 const PROCESS_STEPS = [
   { step: 1, label: "Load Usage Data" },
@@ -18,11 +19,14 @@ interface FileUploadProps {
 }
 
 export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
+  const [password, setPassword] = useState('');
+  const isUnlocked = password.toLowerCase() === 'optimize';
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
+    if (acceptedFiles.length > 0 && isUnlocked) {
       onFileUpload(acceptedFiles[0]);
     }
-  }, [onFileUpload]);
+  }, [onFileUpload, isUnlocked]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -31,7 +35,8 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
       'application/vnd.ms-excel': ['.xls'],
       'text/csv': ['.csv']
     },
-    maxFiles: 1
+    maxFiles: 1,
+    disabled: !isUnlocked
   });
 
   return (
@@ -77,6 +82,25 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                 <span>Supports .xlsx, .xls, .csv</span>
               </div>
             </div>
+          </div>
+          
+          <div className="mt-4 flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+            {isUnlocked ? (
+              <Unlock className="w-4 h-4 text-green-600" />
+            ) : (
+              <Lock className="w-4 h-4 text-muted-foreground" />
+            )}
+            <Input
+              type="password"
+              placeholder="Enter password to unlock"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={cn(
+                "max-w-[200px] text-center text-sm",
+                isUnlocked && "border-green-500 focus-visible:ring-green-500"
+              )}
+              data-testid="input-password"
+            />
           </div>
         </div>
 
