@@ -106,9 +106,9 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
         <div className="flex items-center gap-2 mb-2">
           <UserCheck className="h-5 w-5 text-[#1E0F69]" />
           <h3 className="text-lg font-semibold text-[#1E0F69]">Self-Assessment</h3>
-          <span className="text-xs text-slate-500 ml-2">(Weighted 2x in final score)</span>
+          <span className="text-sm text-slate-500 ml-2">(Weighted 2x in final score)</span>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mb-4 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500 mb-4 border-b border-slate-100 pb-3">
           <span><strong className="text-slate-700">1-2</strong> = Needs Attention</span>
           <span><strong className="text-slate-700">2-3</strong> = Opportunity</span>
           <span><strong className="text-slate-700">3-4</strong> = Developing</span>
@@ -120,11 +120,11 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CatIcon className="h-4 w-4 text-slate-500" />
-                  <span className="text-xs font-medium text-slate-700 truncate" title={key}>
-                    {key.length > 18 ? key.substring(0, 18) + '...' : key}
+                  <span className="text-sm font-medium text-slate-700 truncate" title={key}>
+                    {key.length > 22 ? key.substring(0, 22) + '...' : key}
                   </span>
                 </div>
-                <span className="text-sm font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
+                <span className="text-base font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
               </div>
               <Slider
                 value={[userScores[key]]}
@@ -135,7 +135,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                 colorVariant={getSliderColor(userScores[key], touchedSliders.has(key))}
                 className="w-full"
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-xs text-slate-400">
                 <span>1</span>
                 <span>5</span>
               </div>
