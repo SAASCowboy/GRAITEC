@@ -444,7 +444,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           condition: true,
           type: "service",
           price: 149 * Math.max(data.subscriptions.totalAssets || 1, 10),
-          scoreRange: [2, 5] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "Autodesk Certification Prep",
