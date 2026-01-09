@@ -15,7 +15,13 @@ import {
   ArrowRight,
   Calendar,
   Lightbulb,
-  Award
+  Award,
+  Flag,
+  ClipboardList,
+  Settings,
+  FileCheck,
+  Rocket,
+  Shield
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
@@ -41,6 +47,108 @@ const PHASE_TIMELINE = [
   { phase: "Implementation", weeks: "5-12", focus: "Rollout & Training" },
   { phase: "Optimization", weeks: "13-24", focus: "Advanced Adoption" },
   { phase: "Excellence", weeks: "25+", focus: "Continuous Improvement" }
+];
+
+const EXECUTION_PHASES = [
+  {
+    phase: "Phase 1: Foundation",
+    weeks: "Weeks 1-4",
+    icon: Flag,
+    color: "bg-[#EB9105]",
+    milestones: [
+      { name: "Kickoff Complete", week: 1 },
+      { name: "Assessment Approved", week: 2 },
+      { name: "Standards Defined", week: 4 }
+    ],
+    deliverables: [
+      "Current state assessment report",
+      "Technology audit & gap analysis",
+      "BIM/CAD standards documentation",
+      "Training needs assessment",
+      "Success metrics baseline"
+    ],
+    activities: [
+      { task: "Stakeholder kickoff meeting", owner: "GRAITEC + Client", status: "milestone" },
+      { task: "Software inventory & license audit", owner: "GRAITEC", status: "task" },
+      { task: "Workflow documentation & process mapping", owner: "GRAITEC", status: "task" },
+      { task: "Define project standards & templates", owner: "GRAITEC + Client", status: "task" },
+      { task: "Establish baseline KPIs", owner: "GRAITEC", status: "milestone" }
+    ]
+  },
+  {
+    phase: "Phase 2: Implementation",
+    weeks: "Weeks 5-12",
+    icon: Settings,
+    color: "bg-[#1E0F69]",
+    milestones: [
+      { name: "Pilot Team Trained", week: 6 },
+      { name: "Standards Deployed", week: 8 },
+      { name: "First Project Complete", week: 12 }
+    ],
+    deliverables: [
+      "Configured software environments",
+      "Custom templates & content libraries",
+      "Training materials & documentation",
+      "Pilot project completed",
+      "User adoption tracking dashboard"
+    ],
+    activities: [
+      { task: "Software configuration & customization", owner: "GRAITEC", status: "task" },
+      { task: "Template & library development", owner: "GRAITEC", status: "task" },
+      { task: "Core team training sessions", owner: "GRAITEC", status: "milestone" },
+      { task: "Pilot project execution", owner: "Client + GRAITEC", status: "task" },
+      { task: "Quality gate review & feedback", owner: "GRAITEC + Client", status: "milestone" }
+    ]
+  },
+  {
+    phase: "Phase 3: Optimization",
+    weeks: "Weeks 13-24",
+    icon: Rocket,
+    color: "bg-emerald-600",
+    milestones: [
+      { name: "Full Team Onboarded", week: 16 },
+      { name: "Advanced Workflows Live", week: 20 },
+      { name: "Efficiency Targets Met", week: 24 }
+    ],
+    deliverables: [
+      "Organization-wide rollout complete",
+      "Advanced automation workflows",
+      "Performance monitoring reports",
+      "Process improvement recommendations",
+      "ROI measurement report"
+    ],
+    activities: [
+      { task: "Company-wide rollout & training", owner: "GRAITEC + Client", status: "task" },
+      { task: "Advanced workflow implementation", owner: "GRAITEC", status: "task" },
+      { task: "Automation script development", owner: "GRAITEC", status: "task" },
+      { task: "Performance review & optimization", owner: "GRAITEC", status: "milestone" },
+      { task: "Process refinement based on feedback", owner: "GRAITEC + Client", status: "task" }
+    ]
+  },
+  {
+    phase: "Phase 4: Excellence",
+    weeks: "Week 25+",
+    icon: Shield,
+    color: "bg-purple-600",
+    milestones: [
+      { name: "Continuous Improvement", week: 26 },
+      { name: "Annual Review", week: 52 }
+    ],
+    deliverables: [
+      "Quarterly performance reviews",
+      "Continuous improvement roadmap",
+      "New technology evaluations",
+      "Ongoing support & maintenance",
+      "Annual success assessment"
+    ],
+    activities: [
+      { task: "Quarterly business reviews", owner: "GRAITEC + Client", status: "milestone" },
+      { task: "Continuous support & troubleshooting", owner: "GRAITEC", status: "task" },
+      { task: "Technology updates & upgrades", owner: "GRAITEC", status: "task" },
+      { task: "New capability assessments", owner: "GRAITEC", status: "task" },
+      { task: "Annual strategic planning session", owner: "GRAITEC + Client", status: "milestone" }
+    ]
+  }
 ];
 
 const SUCCESS_OUTCOMES = [
@@ -224,6 +332,94 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                   <div className="text-xs text-[#1E0F69] font-medium">{phase.focus}</div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-[#EB9105]" />
+            Execution Plan
+          </h4>
+          <p className="text-sm text-slate-600 mb-6">
+            Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation.
+          </p>
+          
+          <div className="space-y-6">
+            {EXECUTION_PHASES.map((phase, phaseIdx) => {
+              const PhaseIcon = phase.icon;
+              return (
+                <div key={phaseIdx} className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                  <div className={`${phase.color} text-white px-6 py-4 flex items-center justify-between`}>
+                    <div className="flex items-center gap-3">
+                      <PhaseIcon className="w-6 h-6" />
+                      <div>
+                        <h5 className="font-bold text-lg">{phase.phase}</h5>
+                        <span className="text-sm opacity-90">{phase.weeks}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      {phase.milestones.map((m, i) => (
+                        <span key={i} className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium">
+                          {m.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                      <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <FileCheck className="w-4 h-4 text-[#1E0F69]" />
+                        Deliverables
+                      </h6>
+                      <ul className="space-y-2">
+                        {phase.deliverables.map((d, i) => (
+                          <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                            {d}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <ClipboardList className="w-4 h-4 text-[#1E0F69]" />
+                        Activities & Ownership
+                      </h6>
+                      <div className="space-y-2">
+                        {phase.activities.map((a, i) => (
+                          <div key={i} className={`flex items-center justify-between p-2 rounded-lg ${
+                            a.status === 'milestone' ? 'bg-[#EB9105]/10 border border-[#EB9105]/20' : 'bg-white border border-slate-200'
+                          }`}>
+                            <div className="flex items-center gap-2">
+                              {a.status === 'milestone' ? (
+                                <Flag className="w-4 h-4 text-[#EB9105]" />
+                              ) : (
+                                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
+                              )}
+                              <span className="text-sm text-slate-700">{a.task}</span>
+                            </div>
+                            <Badge variant={a.owner.includes('Client') ? 'secondary' : 'outline'} className="text-xs">
+                              {a.owner}
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <div className="mt-6 p-4 bg-[#1E0F69]/5 rounded-lg border border-[#1E0F69]/20">
+            <div className="flex items-start gap-3">
+              <Shield className="w-5 h-5 text-[#1E0F69] flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-slate-700">
+                <span className="font-semibold text-[#1E0F69]">Quality Gates:</span> Each phase includes formal review checkpoints before progression. GRAITEC and client stakeholders jointly approve phase completion based on deliverable acceptance and milestone achievement.
+              </div>
             </div>
           </div>
         </div>
