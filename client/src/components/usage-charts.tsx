@@ -573,38 +573,46 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                 
                 {versionData.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                        <div className="h-[300px] w-full relative">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                <Pie
-                                    data={versionData}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={60}
-                                    outerRadius={100}
-                                    paddingAngle={2}
-                                    dataKey="value"
-                                    label={({ name, percent }) => percent > 0.05 ? `${name} ${(percent * 100).toFixed(0)}%` : ''}
-                                    labelLine={false}
-                                >
-                                    {versionData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={COLORS[(index + 5) % COLORS.length]} strokeWidth={2} stroke="#fff" />
-                                    ))}
-                                </Pie>
-                                <Tooltip content={<CustomPieTooltip />} />
-                                <Legend 
-                                    layout="vertical" 
-                                    verticalAlign="middle" 
-                                    align="right"
-                                    wrapperStyle={{ paddingLeft: "20px" }} 
-                                />
-                                </PieChart>
-                            </ResponsiveContainer>
+                        <div className="flex items-center gap-4">
+                            {/* Pie chart with centered text */}
+                            <div className="h-[250px] w-[250px] relative flex-shrink-0">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                    <Pie
+                                        data={versionData}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={60}
+                                        outerRadius={100}
+                                        paddingAngle={2}
+                                        dataKey="value"
+                                    >
+                                        {versionData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS[(index + 5) % COLORS.length]} strokeWidth={2} stroke="#fff" />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip content={<CustomPieTooltip />} />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                                
+                                {/* Center Stat - now properly centered */}
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div className="text-center">
+                                        <div className="text-2xl font-bold text-slate-800">{versionData.length}</div>
+                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Versions</div>
+                                    </div>
+                                </div>
+                            </div>
                             
-                            {/* Center Stat */}
-                            <div className="absolute top-1/2 left-[35%] transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-                                <div className="text-2xl font-bold text-slate-800">{versionData.length}</div>
-                                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Versions</div>
+                            {/* Legend - separate from pie */}
+                            <div className="flex flex-col gap-2">
+                                {versionData.map((entry, index) => (
+                                    <div key={entry.name} className="flex items-center gap-2 text-sm">
+                                        <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[(index + 5) % COLORS.length] }}></div>
+                                        <span className="text-slate-700">{entry.name}</span>
+                                        <span className="text-slate-400 text-xs">({((entry.value / totalUsageDays) * 100).toFixed(0)}%)</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 
