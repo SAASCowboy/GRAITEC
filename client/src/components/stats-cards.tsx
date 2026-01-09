@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Package, Calendar, Wallet, TrendingUp } from "lucide-react";
+import { Users, Package, Calendar, Wallet, TrendingUp, Scale } from "lucide-react";
 
 interface StatsCardsProps {
   stats: {
@@ -18,7 +18,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
   // Secondary Purple: #1E0F69 (Close to violet-950 or indigo-950)
   
   return (
-    <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-6 sticky top-16 z-40 bg-[#1a0b2e]/95 backdrop-blur-md py-4 -mx-4 px-4 border-b border-white/10 shadow-2xl transition-all">
+    <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-7 sticky top-16 z-40 bg-[#1a0b2e]/95 backdrop-blur-md py-4 -mx-4 px-4 border-b border-white/10 shadow-2xl transition-all">
       <Card className="hover:shadow-lg transition-all border-l-4 border-l-slate-400 bg-white/95 backdrop-blur">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-3">
           <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">Total Assets</CardTitle>
@@ -81,6 +81,18 @@ export function StatsCards({ stats }: StatsCardsProps) {
         <CardContent className="p-3 pt-0">
           <div className="text-2xl font-black text-slate-800" data-testid="stat-service-cost">
             ${(stats.serviceCost || 0).toLocaleString()}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="hover:shadow-lg transition-all border-l-4 border-l-[#EB9105] bg-white/95 backdrop-blur">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-3">
+          <CardTitle className="text-xs font-bold uppercase tracking-wider text-[#EB9105] truncate">Net Financial Impact</CardTitle>
+          <Scale className="h-4 w-4 text-[#EB9105]" />
+        </CardHeader>
+        <CardContent className="p-3 pt-0">
+          <div className={`text-2xl font-black ${(stats.optimizedBudget - (stats.serviceCost || 0)) >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid="stat-net-impact">
+            ${(stats.optimizedBudget - (stats.serviceCost || 0)).toLocaleString()}
           </div>
         </CardContent>
       </Card>
