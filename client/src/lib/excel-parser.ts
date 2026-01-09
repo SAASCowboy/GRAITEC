@@ -47,7 +47,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
     reader.onload = (e) => {
       try {
         const data = e.target?.result;
-        const workbook = read(data, { type: 'binary' });
+        const workbook = read(data, { type: 'array' });
 
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [], list: [] },
@@ -421,6 +421,6 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
     };
 
     reader.onerror = (error) => reject(error);
-    reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);
   });
 };
