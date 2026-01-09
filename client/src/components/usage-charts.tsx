@@ -443,64 +443,6 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
               <CardDescription>Top products by days of usage & version analysis</CardDescription>
             </div>
           </div>
-          
-          {categoryData.length > 0 && (
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-3">
-                    <Lightbulb className="h-4 w-4 text-[#1E0F69]" />
-                    <h4 className="text-[#1E0F69] font-semibold text-sm">Product Category Breakdown</h4>
-                </div>
-                <div className="flex items-center gap-6">
-                    <div className="h-[120px] w-[120px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={categoryData}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={30}
-                                    outerRadius={50}
-                                    paddingAngle={2}
-                                    dataKey="value"
-                                >
-                                    {categoryData.map((entry, index) => (
-                                        <Cell key={`cell-cat-${index}`} fill={entry.color} />
-                                    ))}
-                                </Pie>
-                                <Tooltip content={({ active, payload }) => {
-                                    if (active && payload && payload.length) {
-                                        const d = payload[0].payload;
-                                        const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
-                                        return (
-                                            <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
-                                                <p className="font-bold">{d.name}</p>
-                                                <p>{d.value.toLocaleString()} days ({pct}%)</p>
-                                            </div>
-                                        );
-                                    }
-                                    return null;
-                                }} />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    </div>
-                    <div className="flex flex-wrap gap-4">
-                        {categoryData.map((item, i) => {
-                            const pct = ((item.value / totalCategoryDays) * 100).toFixed(1);
-                            return (
-                                <div key={i} className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                    <div>
-                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
-                                        <span className="text-slate-500 text-sm ml-2">{pct}%</span>
-                                        <span className="text-slate-400 text-xs ml-1">({item.value.toLocaleString()} days)</span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </div>
-          )}
         </div>
         
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
@@ -616,31 +558,61 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </div>
                         </div>
 
-                        <div className="space-y-6">
-                            <div>
-                                <h4 className="font-bold text-slate-900 text-sm mb-2">Why this matters</h4>
-                                <p className="text-slate-500 text-sm leading-relaxed">
-                                    Standardizing on the latest supported versions (e.g., 2024/2025) ensures better file compatibility, 
-                                    security, and performance across your teams.
-                                </p>
-                            </div>
-
-                            <div className="space-y-3">
-                                <h5 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Versions by Usage</h5>
-                                {versionData.slice(0, 3).map((item, i) => (
-                                    <div key={item.name} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[(i + 5) % COLORS.length] }}></div>
-                                            <span className="font-medium text-slate-700">{item.name}</span>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <span className="text-sm text-slate-500">{item.value.toLocaleString()} days</span>
-                                            <span className="text-xs font-bold bg-white px-2 py-1 rounded border border-slate-200 min-w-[3rem] text-center">
-                                                {((item.value / totalUsageDays) * 100).toFixed(1)}%
-                                            </span>
-                                        </div>
+                        {/* Product Category Breakdown */}
+                        <div className="flex items-center gap-4">
+                            <div className="h-[250px] w-[250px] relative flex-shrink-0">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie
+                                            data={categoryData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={60}
+                                            outerRadius={100}
+                                            paddingAngle={2}
+                                            dataKey="value"
+                                        >
+                                            {categoryData.map((entry, index) => (
+                                                <Cell key={`cell-cat-${index}`} fill={entry.color} strokeWidth={2} stroke="#fff" />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip content={({ active, payload }) => {
+                                            if (active && payload && payload.length) {
+                                                const d = payload[0].payload;
+                                                const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
+                                                return (
+                                                    <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
+                                                        <p className="font-bold">{d.name}</p>
+                                                        <p>{d.value.toLocaleString()} days ({pct}%)</p>
+                                                    </div>
+                                                );
+                                            }
+                                            return null;
+                                        }} />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                                
+                                {/* Center Stat */}
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div className="text-center">
+                                        <div className="text-lg font-bold text-slate-800">Category</div>
+                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
                                     </div>
-                                ))}
+                                </div>
+                            </div>
+                            
+                            {/* Legend */}
+                            <div className="flex flex-col gap-2">
+                                {categoryData.map((item, i) => {
+                                    const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
+                                    return (
+                                        <div key={i} className="flex items-center gap-2 text-sm">
+                                            <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
+                                            <span className="text-slate-700 font-medium">{item.name}</span>
+                                            <span className="text-slate-400 text-xs">({pct}%)</span>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
