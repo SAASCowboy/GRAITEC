@@ -98,7 +98,7 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                       <TooltipTrigger asChild>
                         <Info className="w-4 h-4 text-muted-foreground hover:text-primary cursor-help" />
                       </TooltipTrigger>
-                      <TooltipContent side="right" className="max-w-sm p-4 text-xs leading-relaxed bg-slate-900 text-white border-slate-700">
+                      <TooltipContent side="right" className="max-w-md p-5 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
                         <p className="font-semibold mb-2">How to download usage data:</p>
                         <ul className="space-y-1.5 list-disc pl-4">
                           <li>Sign in to <span className="font-medium">manage.autodesk.com</span> using an Account Admin / Contract Manager login.</li>
