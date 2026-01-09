@@ -68,7 +68,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   const selectedCandidatesList = validCandidates.filter(c => selectedCandidates[c.email]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen print:max-w-none print:p-0 print:pb-0">
+    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen print:max-w-none print:p-0 print:pb-0 print:space-y-0">
       
       {/* Print Control - Hidden when printing */}
       <div className="fixed bottom-8 right-8 z-50 print:hidden">
@@ -98,7 +98,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="mb-10 border-b-2 border-slate-100 pb-10">
+        <div className="report-section mb-10 border-b-2 border-slate-100 pb-10">
             <h3 className="text-2xl font-bold text-slate-900 mb-6">Financial Summary</h3>
             <div className="grid grid-cols-3 gap-6">
                 <div className="p-6 bg-slate-50 rounded-lg border border-slate-200">
@@ -121,7 +121,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="mb-10">
+        <div className="report-section mb-10">
             <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <Target className="w-6 h-6 text-emerald-600" />
                 Strategic Maturity Assessment
@@ -137,7 +137,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     const colors = getScoreColors(s.score);
                     
                     return (
-                        <div key={i} className="flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
+                        <div key={i} className="report-item flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
                             <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${colors.bg} ${colors.text}`}>
                                 <span className="text-2xl font-bold">{s.score}</span>
                                 <span className="text-[10px] font-bold uppercase">/ 5</span>
@@ -173,7 +173,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <p className="text-slate-500 mt-2">Optimization opportunities through consumption-based licensing</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 mb-10">
+        <div className="report-section grid grid-cols-2 gap-8 mb-10">
             <Card className="bg-emerald-50 border-emerald-100">
                 <CardHeader>
                     <CardTitle className="text-emerald-800">Potential Savings</CardTitle>
@@ -198,7 +198,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </Card>
         </div>
 
-        <div className="mb-6">
+        <div className="report-section mb-6">
             <h3 className="font-bold text-lg text-slate-800 mb-4">Detailed Breakdown</h3>
             <div className="border rounded-md overflow-hidden">
                 <table className="w-full text-sm text-left">
@@ -269,10 +269,10 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <p className="text-slate-500 mt-2">Recommended services to enhance workflow maturity and productivity</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 mb-10">
+        <div className="report-section grid grid-cols-1 gap-6 mb-10">
             {selectedServices.size > 0 ? (
                 <div className="space-y-6">
-                    <div className="flex justify-between items-center bg-slate-900 text-white p-6 rounded-lg shadow-lg">
+                    <div className="report-item flex justify-between items-center bg-slate-900 text-white p-6 rounded-lg shadow-lg">
                         <div>
                             <h3 className="text-xl font-bold">Total Investment</h3>
                             <p className="text-slate-300">Combined cost of selected services</p>
@@ -285,7 +285,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg text-slate-800 border-b pb-2">Selected Enhancements</h3>
                         {selectedServiceDetails.map((service, i) => (
-                            <div key={i} className="p-4 border rounded-lg bg-slate-50 border-slate-200">
+                            <div key={i} className="report-item p-4 border rounded-lg bg-slate-50 border-slate-200">
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-3">
                                         <CheckCircle2 className="w-5 h-5 text-blue-600" />
@@ -310,7 +310,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             )}
         </div>
 
-        <div className="bg-blue-50 border border-blue-100 rounded-lg p-6">
+        <div className="report-section bg-blue-50 border border-blue-100 rounded-lg p-6">
             <h3 className="font-bold text-blue-900 mb-4">Recommended Next Steps</h3>
             
             {successOutcomes.length > 0 && (
@@ -400,7 +400,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="space-y-8">
             {successOutcomes.map((outcome, i) => (
-                <div key={i} className="border rounded-xl overflow-hidden">
+                <div key={i} className="report-item border rounded-xl overflow-hidden">
                     <div className={`p-6 ${outcome.priority === 'high' ? 'bg-[#1E0F69]' : 'bg-slate-800'} text-white`}>
                         <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3">
