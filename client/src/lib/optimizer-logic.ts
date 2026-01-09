@@ -235,13 +235,13 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "GRAITEC FileSync for ACC",
-          description: "Synchronizes files between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, and local servers. Automated backups, real-time updates, and scheduled syncing eliminate version conflicts.",
-          shortDescription: "Bridge local files to cloud platforms",
-          condition: _hasUsage(['docs', 'bim 360', 'construction cloud']),
+          text: "GRAITEC FileSync",
+          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. Automated backups, real-time bidirectional updates, and scheduled syncing eliminate version conflicts and ensure teams always work on current data.",
+          shortDescription: "Multi-platform file synchronization",
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil']),
           type: "product",
           price: 1800,
-          scoreRange: [2, 3] as [number, number]
+          scoreRange: [1, 4] as [number, number]
         },
         {
           text: "Vault Optimization Workshop",
@@ -254,12 +254,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Vault",
-          description: "20+ productivity tools including advanced watermarking, status-based restrictions, batch export, and enhanced search. Automates repetitive admin tasks and improves data governance.",
+          description: "20+ productivity tools including file/folder property sync, automated job processing (IDW→PDF/DWG), custom watermarking, status change controls, and configuration reports. Automates repetitive admin tasks and improves data governance across engineering teams.",
           shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
           type: "product",
           price: 2400,
-          scoreRange: [3, 5] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "ACC Advanced Administration",
@@ -416,39 +416,75 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 3] as [number, number]
         },
         {
+          text: "IDEATE Software Bundle by GRAITEC",
+          description: "Complete Revit productivity suite with 5 powerful plugins: BIMLink (Excel↔Revit bidirectional data sync, material takeoffs), Explorer (advanced model browser with Warnings Manager), Sticky (embed Excel/Word/PDF in sheets), StyleManager (cleanup duplicate styles/materials), and IdeateApps (10 mini-tools including ViewCreator, SmartDelete, Renumber). Saves hundreds of hours on data management.",
+          shortDescription: "Complete Revit data & productivity suite",
+          condition: _hasUsage(['revit']),
+          type: "product",
+          price: 2495,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Revit",
+          description: "80+ productivity tools for Revit including advanced object selection, intelligent numbering, analytical model checking, Family Manager, dynamic Excel linking, and structural reinforcement tools with auto-generated bar bending details. Enhances data reliability and automates documentation.",
+          shortDescription: "80+ Revit productivity tools",
+          condition: _hasUsage(['revit']),
+          type: "product",
+          price: 1800,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
           text: "GRAITEC Advance Design",
-          description: "Powerful FEM structural analysis software with Eurocode and North American standards. Design concrete, timber, steel, and composite structures with automated load generation and code checking.",
-          shortDescription: "Structural analysis with code compliance",
-          condition: _hasUsage(['revit', 'advance steel']),
+          description: "Industry-leading FEM structural analysis software supporting steel, concrete, timber, masonry, and composites. Features multi-core solver, Eurocode/AISC/ACI/CSA compliance, bi-directional Revit sync via BIM Connect, automated load generation (wind, snow, seismic), solar panel structure generators, and comprehensive post-processing with reinforcement drawings.",
+          shortDescription: "FEM structural analysis & design",
+          condition: _hasUsage(['revit', 'advance steel', 'civil']),
           type: "product",
           price: 4200,
-          scoreRange: [2, 4] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "GRAITEC PowerPack for Advance Steel",
-          description: "Extends Advance Steel with parametric connections, cold-rolled detailing, and automated drawing generation. Accelerates modeling and fabrication workflows.",
-          shortDescription: "Enhanced steel detailing tools",
+          description: "60+ productivity features including complex beam types (castellated, cellular, corrugated), cage ladders, platform cover creator, tower builder for telecom structures, advanced stair/railing module, and IGES/STEP export for CNC fabrication. 87% of users report increased ROI.",
+          shortDescription: "Enhanced steel detailing & fabrication",
           condition: _hasUsage(['advance steel']),
           type: "product",
-          price: 1200,
-          scoreRange: [3, 5] as [number, number]
+          price: 1500,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Strucsoft MWF Pro Metal by GRAITEC",
+          description: "Industry-leading Revit plugin for light gauge steel framing automation. Template-driven one-click framing for walls, floors, roofs with auto MEP clash detection. Pre-loaded libraries from ClarkDietrich, CEMCO, iSPAN, MarinoWARE. Direct CNC export to Howick, Pinnacle, FRAMECAD. 22% field productivity increase.",
+          shortDescription: "Automated LGS framing for Revit",
+          condition: _hasUsage(['revit']),
+          type: "product",
+          price: 3900,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Strucsoft MWF Pro Wood by GRAITEC",
+          description: "Comprehensive Revit plugin for timber framing automation. Engineer floor cassettes with Forte/WoodWorks integration, rafters with bird's-mouth cuts, custom trusses, and multi-layer assemblies. Supports stick, panelized, and modular construction with green building compliance.",
+          shortDescription: "Automated wood framing for Revit",
+          condition: _hasUsage(['revit']),
+          type: "product",
+          price: 3500,
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "GRAITEC PowerPack for Inventor",
-          description: "Productivity toolkit for Inventor with geometry simplification, batch export, and BOM management. Streamlines design-to-manufacturing workflows.",
+          description: "Productivity toolkit with iCopy Drawings for batch title block replacement, geometry simplification, advanced BOM management, and streamlined design-to-manufacturing workflows. Reduces repetitive tasks and accelerates documentation.",
           shortDescription: "Inventor productivity add-ons",
           condition: _hasUsage(['inventor']),
           type: "product",
           price: 1200,
-          scoreRange: [3, 5] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
-          text: "IDEATE Software Bundle by GRAITEC",
-          description: "Premium Revit plugins (BIMLink, Explorer, Sticky, StyleManager) for advanced data auditing. Deep control over model data quality and standards enforcement.",
-          shortDescription: "Model auditing and data tools",
-          condition: _hasUsage(['revit']),
+          text: "GRAITEC PowerPack for AutoCAD",
+          description: "Enhanced batch plotting with preselection and file naming control, improved connectivity with Inventor/SolidWorks/CATIA, and automated file reloading. Streamlines drawing production and cross-platform collaboration.",
+          shortDescription: "AutoCAD productivity & batch tools",
+          condition: _hasUsage(['autocad']),
           type: "product",
-          price: 2200,
+          price: 1200,
           scoreRange: [1, 5] as [number, number]
         },
         {
@@ -595,15 +631,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 3500,
           scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Strucsoft MWF Pro Metal",
-          description: "Industry-standard Revit add-on for automated light gauge steel framing. Create wall, floor, and roof framing, generate shop drawings, and produce CNC data.",
-          shortDescription: "Automated metal framing for Revit",
-          condition: _hasUsage(['revit']),
-          type: "product",
-          price: 3900,
-          scoreRange: [3, 5] as [number, number]
         },
         {
           text: "ACC Build Field Deployment",
