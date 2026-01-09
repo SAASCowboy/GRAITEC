@@ -11,7 +11,7 @@ import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator"
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { Activity, FileText, LayoutDashboard } from "lucide-react";
+import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [selectedServices, setSelectedServices] = useState<Set<string>>(new Set());
   const [seatCounts, setSeatCounts] = useState<Record<string, number>>({});
   const [servicesCost, setServicesCost] = useState(0);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'report'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'successplan' | 'report'>('dashboard');
   const [hideFlex, setHideFlex] = useState(false);
   const [userScores, setUserScores] = useState<Record<string, number>>({
     "Model Management": 1,
@@ -150,15 +150,27 @@ export default function Dashboard() {
                     size="sm"
                     onClick={() => setViewMode('dashboard')}
                     className="gap-2"
+                    data-testid="button-dashboard"
                 >
                     <LayoutDashboard className="w-4 h-4" />
                     Dashboard
+                </Button>
+                <Button 
+                    variant={viewMode === 'successplan' ? 'default' : 'ghost'} 
+                    size="sm"
+                    onClick={() => setViewMode('successplan')}
+                    className="gap-2"
+                    data-testid="button-successplan"
+                >
+                    <Target className="w-4 h-4" />
+                    Success Plan
                 </Button>
                 <Button 
                     variant={viewMode === 'report' ? 'default' : 'ghost'} 
                     size="sm"
                     onClick={() => setViewMode('report')}
                     className="gap-2"
+                    data-testid="button-report"
                 >
                     <FileText className="w-4 h-4" />
                     Report
@@ -190,7 +202,7 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             className="space-y-8"
           >
-            {viewMode === 'dashboard' ? (
+            {viewMode === 'dashboard' && (
                 <>
                     <div className="flex justify-between items-center">
                     <h2 className="text-2xl font-bold tracking-tight text-white">Dashboard Overview</h2>
@@ -239,7 +251,30 @@ export default function Dashboard() {
                     />
                     </div>
                 </>
-            ) : (
+            )}
+            {viewMode === 'successplan' && (
+                <>
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-2xl font-bold tracking-tight text-white">Success Plan</h2>
+                        <button 
+                            onClick={() => setData(null)}
+                            className="text-sm text-slate-300 hover:text-white transition-colors underline"
+                        >
+                            Upload new file
+                        </button>
+                    </div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+                        <div className="text-center py-12">
+                            <Target className="w-16 h-16 text-[#EB9105] mx-auto mb-4" />
+                            <h3 className="text-xl font-bold text-slate-900 mb-2">Success Plan</h3>
+                            <p className="text-slate-500 max-w-md mx-auto">
+                                Your customized success plan will appear here based on your usage analysis and selected optimizations.
+                            </p>
+                        </div>
+                    </div>
+                </>
+            )}
+            {viewMode === 'report' && (
                 <ReportView 
                     data={data} 
                     selectedServices={selectedServices} 
