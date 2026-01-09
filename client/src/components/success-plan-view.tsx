@@ -24,6 +24,8 @@ interface SuccessPlanViewProps {
   data: AnalysisResult;
   selectedServices: Set<string>;
   userScores: Record<string, number>;
+  outcomeStatement: string;
+  onOutcomeStatementChange: (statement: string) => void;
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
@@ -48,7 +50,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange }: SuccessPlanViewProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -133,6 +135,40 @@ export function SuccessPlanView({ data, selectedServices, userScores }: SuccessP
           <div className="text-right">
             <div className="text-sm text-slate-500 mb-1">Overall Maturity</div>
             <div className="text-3xl font-bold text-[#1E0F69]">{overallMaturity.toFixed(1)}<span className="text-lg text-slate-400">/5</span></div>
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-r from-[#EB9105]/5 to-[#EB9105]/10 rounded-xl p-6 border border-[#EB9105]/20">
+          <h4 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <Target className="w-5 h-5 text-[#EB9105]" />
+            Outcome Statement
+          </h4>
+          <p className="text-sm text-slate-600 mb-4">
+            Define your success using SMART criteria: <span className="font-semibold text-[#1E0F69]">S</span>trategic, <span className="font-semibold text-[#1E0F69]">M</span>easurable, <span className="font-semibold text-[#1E0F69]">A</span>ttainable, <span className="font-semibold text-[#1E0F69]">R</span>ealistic, <span className="font-semibold text-[#1E0F69]">T</span>imebound
+          </p>
+          <textarea
+            value={outcomeStatement}
+            onChange={(e) => onOutcomeStatementChange(e.target.value)}
+            placeholder="Example: Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards."
+            className="w-full min-h-[120px] p-4 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none resize-y text-slate-800 placeholder:text-slate-400 text-sm leading-relaxed"
+            data-testid="input-outcome-statement"
+          />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
+              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Strategic - Aligned with business goals
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
+              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Measurable - Quantifiable metrics
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
+              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Attainable - Achievable with resources
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
+              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Realistic - Practical expectations
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
+              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Timebound - Clear deadline
+            </span>
           </div>
         </div>
 
