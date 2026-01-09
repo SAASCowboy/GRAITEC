@@ -472,7 +472,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "AEC Collection",
           description: "Comprehensive BIM toolkit including Revit, AutoCAD, Civil 3D, Navisworks, InfraWorks, 3ds Max, and 10+ additional products. Best value for multi-discipline AEC firms.",
           shortDescription: "Complete AEC software bundle",
-          condition: !_hasUsage(['aec collection', 'architecture engineering']),
+          condition: !(_hasUsage(['aec collection']) || (_hasUsage(['revit']) && _hasUsage(['autocad']) && (_hasUsage(['civil 3d']) || _hasUsage(['navisworks'])))),
           type: "autodesk",
           price: 3675,
           scoreRange: [1, 5] as [number, number]
@@ -481,7 +481,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Product Design & Manufacturing Collection",
           description: "Complete toolkit for mechanical engineers including Inventor, AutoCAD, Fusion, HSM, Factory Design, and more. Covers design through manufacturing.",
           shortDescription: "Complete manufacturing software bundle",
-          condition: !_hasUsage(['product design', 'manufacturing collection', 'pdm collection']),
+          condition: !(_hasUsage(['product design', 'manufacturing collection']) || (_hasUsage(['inventor']) && _hasUsage(['autocad']))),
           type: "autodesk",
           price: 3100,
           scoreRange: [2, 5] as [number, number]
