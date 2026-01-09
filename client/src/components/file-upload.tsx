@@ -101,7 +101,7 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                       <TooltipContent side="right" className="max-w-md p-5 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
                         <p className="font-semibold mb-2">How to download usage data:</p>
                         <ul className="space-y-1.5 list-disc pl-4">
-                          <li className="text-white">Sign in to <span className="font-medium">manage.autodesk.com</span> using an Account Admin / Contract Manager login.</li>
+                          <li className="text-white">Sign in to <a href="https://manage.autodesk.com" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-400 hover:text-blue-300 underline">manage.autodesk.com</a> using an Account Admin / Contract Manager login.</li>
                           <li className="text-slate-300">In the left menu, select <span className="font-medium">Reporting → Usage</span>.</li>
                           <li className="text-white">Choose the <span className="font-medium">By User</span> report view.</li>
                           <li className="text-slate-300">Set the Date Range to <span className="font-medium">Last 12 Months</span>.</li>
