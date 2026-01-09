@@ -602,7 +602,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </ResponsiveContainer>
                             
                             {/* Center Stat */}
-                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                            <div className="absolute top-1/2 left-[35%] transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
                                 <div className="text-2xl font-bold text-slate-800">{versionData.length}</div>
                                 <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Versions</div>
                             </div>
