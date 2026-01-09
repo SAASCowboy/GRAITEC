@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
-import { Upload, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
+import { Upload, FileSpreadsheet, CheckCircle2, Info } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const PROCESS_STEPS = [
   { step: 1, label: "Load Usage Data" },
@@ -90,8 +91,28 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                 <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1E0F69] text-white flex items-center justify-center text-sm font-bold">
                   {item.step}
                 </div>
-                <div className="pt-0.5">
+                <div className="pt-0.5 flex items-center gap-1.5">
                   <span className="text-sm font-medium text-foreground">{item.label}</span>
+                  {item.step === 1 && (
+                    <Tooltip delayDuration={0}>
+                      <TooltipTrigger asChild>
+                        <Info className="w-4 h-4 text-muted-foreground hover:text-primary cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent side="right" className="max-w-sm p-4 text-xs leading-relaxed bg-slate-900 text-white border-slate-700">
+                        <p className="font-semibold mb-2">How to download usage data:</p>
+                        <ul className="space-y-1.5 list-disc pl-4">
+                          <li>Sign in to <span className="font-medium">manage.autodesk.com</span> using an Account Admin / Contract Manager login.</li>
+                          <li>In the left menu, select <span className="font-medium">Reporting → Usage</span>.</li>
+                          <li>Choose the <span className="font-medium">By User</span> report view.</li>
+                          <li>Set the Date Range to <span className="font-medium">Last 12 Months</span>.</li>
+                          <li>Select <span className="font-medium">All Contracts</span> (or the primary contract if prompted).</li>
+                          <li>Ensure <span className="font-medium">All Users</span> and <span className="font-medium">All Products</span> are selected.</li>
+                          <li>Click <span className="font-medium">Download</span> (top-right) and choose <span className="font-medium">CSV</span>.</li>
+                          <li>Save the file — this is your complete 12-month usage dataset.</li>
+                        </ul>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
                 </div>
               </div>
             ))}
