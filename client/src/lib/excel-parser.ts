@@ -37,6 +37,8 @@ export interface AnalysisResult {
     totalUsageDays: number;
     flexCandidates: FlexCandidate[];
     chartData: Array<{ name: string; value: number }>;
+    usageByDate: Record<string, number>; // Date (YYYY-MM-DD) -> Total usage days
+    timeline: Array<{ date: string; value: number }>; // Sorted array for charting
   };
 }
 
@@ -58,7 +60,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             productVersions: {},
             totalUsageDays: 0,
             flexCandidates: [],
-            chartData: []
+            chartData: [],
+            usageByDate: {},
+            timeline: []
           },
         };
 
@@ -218,6 +222,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const usageByProduct: Record<string, number> = {};
           const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
           const productVersions: Record<string, Record<string, number>> = {};
+          const usageByDate: Record<string, number> = {};
 
           usageData.forEach((row: any) => {
             const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
@@ -250,6 +255,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Total Usage by Product
             usageByProduct[product] = (usageByProduct[product] || 0) + days;
+
+            // Aggregate usage by date for timeline chart
+            if (dateStr) {
+              usageByDate[dateStr] = (usageByDate[dateStr] || 0) + days;
+            }
 
             // Product Versions
             if (!productVersions[product]) productVersions[product] = {};
@@ -284,6 +294,24 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.usage.totalDaysByUserProduct = usageByUserProduct;
           result.usage.productVersions = productVersions;
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
+          result.usage.usageByDate = usageByDate;
+          
+          // Create sorted timeline for charting
+          const sortedDates = Object.keys(usageByDate).sort();
+          
+          // If more than 90 data points, aggregate to monthly buckets
+          if (sortedDates.length > 90) {
+            const monthlyUsage: Record<string, number> = {};
+            sortedDates.forEach(date => {
+              const month = date.substring(0, 7); // YYYY-MM
+              monthlyUsage[month] = (monthlyUsage[month] || 0) + usageByDate[date];
+            });
+            result.usage.timeline = Object.entries(monthlyUsage)
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([date, value]) => ({ date, value }));
+          } else {
+            result.usage.timeline = sortedDates.map(date => ({ date, value: usageByDate[date] }));
+          }
           
           // Prepare Chart Data
           // Return all products sorted by usage for the component to filter

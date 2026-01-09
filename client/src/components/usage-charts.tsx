@@ -1,4 +1,4 @@
-import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend, Tooltip } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend, Tooltip, LineChart, Line, Area, AreaChart } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, Lightbulb, Info } from "lucide-react";
@@ -447,6 +447,69 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
         
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <CardContent className="p-6 pt-0 space-y-8 divide-y divide-slate-100">
+            {/* Usage Timeline Chart */}
+            {fullData.usage.timeline && fullData.usage.timeline.length > 0 && (
+              <div className="pb-8">
+                <div className="mb-4">
+                  <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Usage Over Time</h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {fullData.usage.timeline.length > 30 ? 'Monthly' : 'Daily'} usage days across the data period
+                  </p>
+                </div>
+                <div className="h-[200px] w-full" data-testid="usage-timeline-chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={fullData.usage.timeline} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#1E0F69" stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor="#1E0F69" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <XAxis 
+                        dataKey="date" 
+                        tick={{ fontSize: 10 }} 
+                        tickFormatter={(date) => {
+                          if (date.length === 7) {
+                            const [year, month] = date.split('-');
+                            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                            return `${months[parseInt(month) - 1]} ${year.slice(2)}`;
+                          }
+                          const d = new Date(date);
+                          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        }}
+                        interval="preserveStartEnd"
+                      />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <RechartsTooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--card))', 
+                          borderColor: 'hsl(var(--border))',
+                          borderRadius: 'var(--radius)',
+                          color: 'hsl(var(--foreground))'
+                        }}
+                        formatter={(value: number) => [`${value} days`, 'Usage']}
+                        labelFormatter={(label) => {
+                          if (label.length === 7) {
+                            const [year, month] = label.split('-');
+                            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                            return `${months[parseInt(month) - 1]} ${year}`;
+                          }
+                          return new Date(label).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                        }}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="value" 
+                        stroke="#1E0F69" 
+                        strokeWidth={2}
+                        fill="url(#usageGradient)" 
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+            
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Bar Chart - Top 10 */}
               <div className="h-[400px] w-full">
