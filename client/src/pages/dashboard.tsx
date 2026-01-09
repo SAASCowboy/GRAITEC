@@ -6,6 +6,7 @@ import { FlexCandidates } from "@/components/flex-candidates";
 import { SubscriptionList } from "@/components/subscription-list";
 import { OptimizerSection } from "@/components/optimizer-section";
 import { ReportView } from "@/components/report-view";
+import { SuccessPlanView } from "@/components/success-plan-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
@@ -253,26 +254,11 @@ export default function Dashboard() {
                 </>
             )}
             {viewMode === 'successplan' && (
-                <>
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-2xl font-bold tracking-tight text-white">Success Plan</h2>
-                        <button 
-                            onClick={() => setData(null)}
-                            className="text-sm text-slate-300 hover:text-white transition-colors underline"
-                        >
-                            Upload new file
-                        </button>
-                    </div>
-                    <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
-                        <div className="text-center py-12">
-                            <Target className="w-16 h-16 text-[#EB9105] mx-auto mb-4" />
-                            <h3 className="text-xl font-bold text-slate-900 mb-2">Success Plan</h3>
-                            <p className="text-slate-500 max-w-md mx-auto">
-                                Your customized success plan will appear here based on your usage analysis and selected optimizations.
-                            </p>
-                        </div>
-                    </div>
-                </>
+                <SuccessPlanView 
+                    data={data}
+                    selectedServices={selectedServices}
+                    userScores={userScores}
+                />
             )}
             {viewMode === 'report' && (
                 <ReportView 
