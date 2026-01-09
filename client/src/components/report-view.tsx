@@ -82,7 +82,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 1: Strategic Recommendations */}
-      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm print:shadow-none print:p-0 print:h-auto print:min-h-0 print:break-after-page">
+      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm print:shadow-none print:p-8 print:h-auto print:min-h-0">
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
             <div className="flex flex-col gap-6">
                 {/* GRAITEC Logo */}
@@ -164,7 +164,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 2: FLEX Analysis */}
-      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8">
+      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:shadow-none print:p-8 print:h-auto print:min-h-0 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Zap className="w-8 h-8 text-amber-500" />
@@ -260,7 +260,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 3: Optimizer Options */}
-      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8">
+      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:shadow-none print:p-8 print:h-auto print:min-h-0 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <TrendingUp className="w-8 h-8 text-blue-500" />
@@ -389,7 +389,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 4: Success Plan */}
-      <div className="p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:break-before-page">
+      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:shadow-none print:p-8 print:h-auto print:min-h-0 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Trophy className="w-8 h-8 text-[#EB9105]" />
