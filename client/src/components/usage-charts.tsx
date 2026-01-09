@@ -28,7 +28,6 @@ const COLORS = [
 
 export function UsageCharts({ data: fullData }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isInsightsOpen, setIsInsightsOpen] = useState(false);
   
   const data = fullData.usage.chartData;
 
@@ -355,6 +354,60 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   const totalUsageDays = versionData.reduce((sum, item) => sum + item.value, 0);
 
+  // Calculate 2D / 3D / Cloud category breakdown
+  const categoryData = useMemo(() => {
+    // 2D Products - AutoCAD variants and 2D drafting tools
+    const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
+    
+    // 3D Products - BIM, Manufacturing, and 3D modeling tools  
+    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    
+    // Cloud Products - ACC, BIM 360, and cloud collaboration tools
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+
+    let days2D = 0;
+    let days3D = 0;
+    let daysCloud = 0;
+    let daysOther = 0;
+    
+    // Special handling for "AutoCAD" without qualifiers - it's primarily 2D but also 3D
+    data.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      // Check Cloud first (highest priority)
+      if (productsCloud.some(kw => name.includes(kw))) {
+        daysCloud += days;
+      }
+      // Check if it's a specific 2D product
+      else if (products2D.some(kw => name.includes(kw))) {
+        days2D += days;
+      }
+      // Check if it's a 3D product
+      else if (products3D.some(kw => name.includes(kw))) {
+        days3D += days;
+      }
+      // Plain AutoCAD (without specific toolset) counts as 2D
+      else if (name.includes('autocad')) {
+        days2D += days;
+      }
+      // Everything else
+      else {
+        daysOther += days;
+      }
+    });
+
+    const result = [];
+    if (days2D > 0) result.push({ name: '2D CAD', value: days2D, color: '#3b82f6' }); // Blue
+    if (days3D > 0) result.push({ name: '3D BIM/MFG', value: days3D, color: '#10b981' }); // Emerald
+    if (daysCloud > 0) result.push({ name: 'Cloud', value: daysCloud, color: '#8b5cf6' }); // Violet
+    if (daysOther > 0) result.push({ name: 'Other', value: daysOther, color: '#94a3b8' }); // Slate
+    
+    return result;
+  }, [data]);
+
+  const totalCategoryDays = categoryData.reduce((sum, item) => sum + item.value, 0);
+
   // Custom tooltip for the pie chart
   const CustomPieTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -391,33 +444,61 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
             </div>
           </div>
           
-          {insights.length > 0 && (
-            <div className="bg-red-50 border border-red-200 rounded-lg overflow-hidden">
-                <div 
-                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-red-100 transition-colors"
-                    onClick={() => setIsInsightsOpen(!isInsightsOpen)}
-                >
-                    <div className="flex items-center gap-2">
-                        <Lightbulb className="h-4 w-4 text-red-600" />
-                        <h4 className="text-red-700 font-semibold text-sm">Key Insights ({insights.length})</h4>
-                    </div>
-                    <ChevronDown className={`h-4 w-4 text-red-600 transition-transform duration-200 ${isInsightsOpen ? "-rotate-180" : ""}`} />
+          {categoryData.length > 0 && (
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                    <Lightbulb className="h-4 w-4 text-[#1E0F69]" />
+                    <h4 className="text-[#1E0F69] font-semibold text-sm">Product Category Breakdown</h4>
                 </div>
-                
-                {isInsightsOpen && (
-                    <div className="px-4 pb-4 animate-in slide-in-from-top-2 fade-in duration-200">
-                        <div className="space-y-3 pt-3 border-t border-red-200">
-                        {insights.map((item, i) => (
-                            <div key={i} className="flex gap-3 text-sm">
-                              <span className="inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-white rounded whitespace-nowrap h-5">
-                                {item.category}
-                              </span>
-                              <span className="text-slate-700 leading-relaxed">{item.insight}</span>
-                            </div>
-                        ))}
-                        </div>
+                <div className="flex items-center gap-6">
+                    <div className="h-[120px] w-[120px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie
+                                    data={categoryData}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={30}
+                                    outerRadius={50}
+                                    paddingAngle={2}
+                                    dataKey="value"
+                                >
+                                    {categoryData.map((entry, index) => (
+                                        <Cell key={`cell-cat-${index}`} fill={entry.color} />
+                                    ))}
+                                </Pie>
+                                <Tooltip content={({ active, payload }) => {
+                                    if (active && payload && payload.length) {
+                                        const d = payload[0].payload;
+                                        const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
+                                        return (
+                                            <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
+                                                <p className="font-bold">{d.name}</p>
+                                                <p>{d.value.toLocaleString()} days ({pct}%)</p>
+                                            </div>
+                                        );
+                                    }
+                                    return null;
+                                }} />
+                            </PieChart>
+                        </ResponsiveContainer>
                     </div>
-                )}
+                    <div className="flex flex-wrap gap-4">
+                        {categoryData.map((item, i) => {
+                            const pct = ((item.value / totalCategoryDays) * 100).toFixed(1);
+                            return (
+                                <div key={i} className="flex items-center gap-2">
+                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                    <div>
+                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                        <span className="text-slate-500 text-sm ml-2">{pct}%</span>
+                                        <span className="text-slate-400 text-xs ml-1">({item.value.toLocaleString()} days)</span>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
           )}
         </div>
