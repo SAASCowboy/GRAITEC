@@ -450,25 +450,27 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
             {/* Usage Timeline Chart */}
             {fullData.usage.timeline && fullData.usage.timeline.length > 0 && (
               <div className="pb-8">
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Usage Over Time</h4>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {fullData.usage.timeline.length > 30 ? 'Monthly' : 'Daily'} usage days by category
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-0.5 bg-[#3b82f6]"></div>
-                      <span className="text-slate-600">2D CAD</span>
+                <div className="mb-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Category Breakdown</h3>
+                      <p className="text-slate-500 text-sm">
+                        {fullData.usage.timeline.length > 30 ? 'Monthly' : 'Daily'} distribution of software usage by category
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-0.5 bg-[#10b981]"></div>
-                      <span className="text-slate-600">3D BIM/MFG</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-0.5 bg-[#8b5cf6]"></div>
-                      <span className="text-slate-600">Cloud</span>
+                    <div className="flex items-center gap-4 text-xs">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-0.5 bg-[#3b82f6]"></div>
+                        <span className="text-slate-600">2D CAD</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-0.5 bg-[#10b981]"></div>
+                        <span className="text-slate-600">3D BIM/MFG</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-0.5 bg-[#8b5cf6]"></div>
+                        <span className="text-slate-600">Cloud</span>
+                      </div>
                     </div>
                   </div>
                 </div>
