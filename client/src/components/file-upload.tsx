@@ -103,7 +103,7 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                 }
               }}
               className={cn(
-                "max-w-[200px] text-center text-sm",
+                "max-w-[200px] text-center text-sm text-white",
                 isUnlocked && "border-green-500 focus-visible:ring-green-500"
               )}
               data-testid="input-password"
