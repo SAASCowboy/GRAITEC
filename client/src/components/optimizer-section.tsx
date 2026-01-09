@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { 
   Briefcase, 
   Database, 
@@ -212,7 +213,16 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                           ) : (
                             <AlertCircle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
                           )}
-                          <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
+                          <TooltipProvider delayDuration={200}>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors cursor-help underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
+                              </TooltipTrigger>
+                              <TooltipContent side="top" className="max-w-xs p-3 text-xs leading-relaxed bg-slate-900 text-white border-slate-700">
+                                <p>{rec.description}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         </div>
                         <div className="pl-6 ml-0.5">
                            {(rec.shortDescription || rec.description) && (
