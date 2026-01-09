@@ -122,7 +122,16 @@ export default function Dashboard() {
   }, [data, hideFlex]);
 
   return (
-    <div className="min-h-screen bg-[#1a0b2e]">
+    <div className="min-h-screen relative">
+      {/* Background image */}
+      <div 
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/bg-analytics.jpg')" }}
+      />
+      {/* Purple overlay with transparency */}
+      <div className="fixed inset-0 bg-[#1a0b2e]/85" />
+      {/* Content layer */}
+      <div className="relative z-10">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -241,6 +250,7 @@ export default function Dashboard() {
           </motion.div>
         )}
       </main>
+      </div>
     </div>
   );
 }
