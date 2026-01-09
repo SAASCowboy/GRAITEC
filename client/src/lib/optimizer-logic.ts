@@ -417,7 +417,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "IDEATE Software Bundle by GRAITEC",
-          description: "Complete Revit productivity suite with 5 powerful plugins. • BIMLink: Excel↔Revit bidirectional data sync and material takeoffs • Explorer: Advanced model browser with integrated Warnings Manager • Sticky: Embed live Excel, Word, and PDF content in sheets • StyleManager: Find and cleanup duplicate styles and materials • IdeateApps: 10 mini-tools including ViewCreator, SmartDelete, Renumber • Saves hundreds of hours on data management tasks",
+          description: "Complete Revit productivity suite with 6 powerful modules. • BIMLink: Excel↔Revit bidirectional data sync, material takeoffs, bulk parameter editing • Explorer: Advanced model browser with integrated Warnings Manager and QA/QC tools • Sticky: Embed live Excel, Word, and PDF content directly in Revit sheets • StyleManager: Find, audit, and cleanup duplicate styles and materials • IdeateApps: 10 mini-tools including ViewCreator, SmartDelete, Renumber, SpellCheck • Automation: Run batch tasks in background - model health checks, PDF/DWG exports, family updates, scheduled overnight processing • Saves hundreds of hours on data management and repetitive tasks",
           shortDescription: "Complete Revit data & productivity suite",
           condition: _hasUsage(['revit']),
           type: "product",
