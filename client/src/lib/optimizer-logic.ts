@@ -434,13 +434,13 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [3, 5] as [number, number]
         },
         {
-          text: "IDEATE Software Bundle",
+          text: "IDEATE Software Bundle by GRAITEC",
           description: "Premium Revit plugins (BIMLink, Explorer, Sticky, StyleManager) for advanced data auditing. Deep control over model data quality and standards enforcement.",
           shortDescription: "Model auditing and data tools",
           condition: _hasUsage(['revit']),
           type: "product",
           price: 2200,
-          scoreRange: [4, 5] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "Autodesk Revit",
