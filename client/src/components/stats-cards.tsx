@@ -75,7 +75,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
 
       <Card className="hover:shadow-lg transition-all border-l-4 border-l-blue-500 bg-white/95 backdrop-blur">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-3">
-          <CardTitle className="text-xs font-bold uppercase tracking-wider text-blue-600 truncate">Investment</CardTitle>
+          <CardTitle className="text-xs font-bold uppercase tracking-wider text-blue-600 truncate">Optimized Investment</CardTitle>
           <TrendingUp className="h-4 w-4 text-blue-500" />
         </CardHeader>
         <CardContent className="p-3 pt-0">
