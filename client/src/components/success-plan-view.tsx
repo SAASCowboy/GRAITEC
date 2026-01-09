@@ -254,12 +254,18 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           <p className="text-sm text-slate-600 mb-4">
             Define your success using SMART criteria: <span className="font-semibold text-[#1E0F69]">S</span>trategic, <span className="font-semibold text-[#1E0F69]">M</span>easurable, <span className="font-semibold text-[#1E0F69]">A</span>ttainable, <span className="font-semibold text-[#1E0F69]">R</span>ealistic, <span className="font-semibold text-[#1E0F69]">T</span>imebound
           </p>
-          <textarea
-            value={outcomeStatement}
-            onChange={(e) => onOutcomeStatementChange(e.target.value)}
-            placeholder="Enter your outcome statement here..."
-            className="w-full min-h-[120px] p-4 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none resize-y text-black placeholder:text-black/60 text-sm leading-relaxed select-text"
+          <div
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) => onOutcomeStatementChange(e.currentTarget.innerText)}
+            className="w-full min-h-[240px] p-6 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none text-black text-base leading-relaxed select-text"
             data-testid="input-outcome-statement"
+            dangerouslySetInnerHTML={{
+              __html: outcomeStatement
+                .replace(/(\d+%)/g, '<strong class="text-[#1E0F69]">$1</strong>')
+                .replace(/(12 months)/gi, '<strong class="text-[#1E0F69]">$1</strong>')
+                .replace(/(design coordination time|RFI volume|standardized BIM workflows|cloud collaboration|quality standards)/gi, '<strong class="text-[#EB9105]">$1</strong>')
+            }}
           />
         </div>
 
