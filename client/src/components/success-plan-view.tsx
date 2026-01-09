@@ -153,23 +153,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             className="w-full min-h-[120px] p-4 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none resize-y text-slate-800 placeholder:text-slate-400 text-sm leading-relaxed"
             data-testid="input-outcome-statement"
           />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
-              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Strategic - Aligned with business goals
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
-              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Measurable - Quantifiable metrics
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
-              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Attainable - Achievable with resources
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
-              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Realistic - Practical expectations
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded text-xs text-slate-600 border border-slate-200">
-              <CheckCircle2 className="w-3 h-3 text-[#EB9105]" /> Timebound - Clear deadline
-            </span>
-          </div>
         </div>
 
         <div>
