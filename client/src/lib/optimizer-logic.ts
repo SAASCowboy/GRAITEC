@@ -208,7 +208,8 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
     const effectiveScore = getEffectiveScore(section);
     return recs
       .filter(r => r.condition && effectiveScore >= r.scoreRange[0] && effectiveScore <= r.scoreRange[1])
-      .map(({ scoreRange, ...rest }) => rest);
+      .map(({ scoreRange, ...rest }) => rest)
+      .slice(0, 5);
   };
 
   return [
