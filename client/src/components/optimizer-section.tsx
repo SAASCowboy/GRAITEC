@@ -222,14 +222,14 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                 <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors cursor-help underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
                               </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-lg p-4 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
-                                <p className="font-semibold text-white mb-2">{rec.text}</p>
+                                <p className="font-semibold text-[#EB9105] mb-2">{rec.text}</p>
                                 {rec.description.includes('•') ? (
                                   <>
                                     <p className="text-xs text-slate-300 mb-2">{rec.description.split('•')[0].trim()}</p>
                                     <ul className="space-y-1.5">
                                       {rec.description.split('•').slice(1).map((item, idx) => (
                                         <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
-                                          <span className="text-violet-400 mt-0.5">▸</span>
+                                          <span className="text-[#EB9105] mt-0.5">▸</span>
                                           <span>{item.trim()}</span>
                                         </li>
                                       ))}
@@ -239,7 +239,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                   <ul className="space-y-1.5">
                                     {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => (
                                       <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
-                                        <span className="text-violet-400 mt-0.5">▸</span>
+                                        <span className="text-[#EB9105] mt-0.5">▸</span>
                                         <span>{sentence.trim().replace(/\.$/, '')}</span>
                                       </li>
                                     ))}
@@ -251,7 +251,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                         </div>
                         <div className="pl-6 ml-0.5">
                            {(rec.shortDescription || rec.description) && (
-                             <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#1E0F69]'}`}>{rec.shortDescription || rec.description}</p>
+                             <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
                            )}
                            <div className="flex items-center gap-2">
                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
