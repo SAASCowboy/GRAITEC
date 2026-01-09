@@ -101,14 +101,14 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
                       <TooltipContent side="right" className="max-w-md p-5 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
                         <p className="font-semibold mb-2">How to download usage data:</p>
                         <ul className="space-y-1.5 list-disc pl-4">
-                          <li>Sign in to <span className="font-medium">manage.autodesk.com</span> using an Account Admin / Contract Manager login.</li>
-                          <li>In the left menu, select <span className="font-medium">Reporting → Usage</span>.</li>
-                          <li>Choose the <span className="font-medium">By User</span> report view.</li>
-                          <li>Set the Date Range to <span className="font-medium">Last 12 Months</span>.</li>
-                          <li>Select <span className="font-medium">All Contracts</span> (or the primary contract if prompted).</li>
-                          <li>Ensure <span className="font-medium">All Users</span> and <span className="font-medium">All Products</span> are selected.</li>
-                          <li>Click <span className="font-medium">Download</span> (top-right) and choose <span className="font-medium">CSV</span>.</li>
-                          <li>Save the file — this is your complete 12-month usage dataset.</li>
+                          <li className="text-white">Sign in to <span className="font-medium">manage.autodesk.com</span> using an Account Admin / Contract Manager login.</li>
+                          <li className="text-slate-300">In the left menu, select <span className="font-medium">Reporting → Usage</span>.</li>
+                          <li className="text-white">Choose the <span className="font-medium">By User</span> report view.</li>
+                          <li className="text-slate-300">Set the Date Range to <span className="font-medium">Last 12 Months</span>.</li>
+                          <li className="text-white">Select <span className="font-medium">All Contracts</span> (or the primary contract if prompted).</li>
+                          <li className="text-slate-300">Ensure <span className="font-medium">All Users</span> and <span className="font-medium">All Products</span> are selected.</li>
+                          <li className="text-white">Click <span className="font-medium">Download</span> (top-right) and choose <span className="font-medium">CSV</span>.</li>
+                          <li className="text-slate-300">Save the file — this is your complete 12-month usage dataset.</li>
                         </ul>
                       </TooltipContent>
                     </Tooltip>
