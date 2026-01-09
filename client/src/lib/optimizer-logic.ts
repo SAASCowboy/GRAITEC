@@ -82,6 +82,11 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           const days = _getDays(['navisworks manage']);
           rationale = `Clash detection is being performed using Navisworks (${days} days), indicating a defined quality control process. However, this workflow appears disconnected from the real-time design environment, likely leading to longer iteration cycles between clash identification and resolution.`;
       }
+      else if (_hasUsage(['bluebeam'])) {
+          score = 3;
+          const days = _getDays(['bluebeam']);
+          rationale = `Digital markup and collaboration workflows are established using Bluebeam (${days} usage days). This enables document review and markup coordination across teams. Consider integrating with cloud-based BIM coordination tools for real-time clash detection and issue tracking.`;
+      }
       else if (_hasUsage(['navisworks'])) {
           score = 2;
           const days = _getDays(['navisworks']);
@@ -153,11 +158,6 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           score = 5;
           const days = _getDays(['build', 'plangrid', 'takeoff']);
           rationale = `An integrated construction lifecycle is active (${days} usage days), connecting design data directly to the field. This seamless handover process minimizes data loss and ensures that the field team is building from the most current information, closing the loop between office and jobsite.`;
-      }
-      else if (_hasUsage(['bluebeam'])) {
-          score = 3;
-          const days = _getDays(['bluebeam']);
-          rationale = `Digital markup and review workflows are established (${days} usage days), moving away from paper. However, there is a gap between these static markups and connected field data. Integrating these reviews into a cloud-based issue tracking system would streamline the punch list and handover process.`;
       }
       else if (_hasUsage(['docs'])) {
           score = 2;
@@ -337,6 +337,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 3500,
           scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Bluebeam Essentials Training",
+          description: "Training on digital markup, document comparison, and collaborative review workflows. Move from paper-based processes to efficient digital documentation and team coordination.",
+          shortDescription: "Digital markup & collaboration fundamentals",
+          condition: _hasUsage(['revit', 'civil', 'autocad']) && !_hasUsage(['bluebeam']),
+          type: "training",
+          price: 1200,
+          scoreRange: [1, 2] as [number, number]
         },
         {
           text: "ACC Build Implementation",
@@ -567,15 +576,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           condition: _hasUsage(['revit', 'civil', 'autocad', 'navisworks']),
           type: "service",
           price: 2500,
-          scoreRange: [1, 2] as [number, number]
-        },
-        {
-          text: "Bluebeam Essentials Training",
-          description: "Training on digital markup, document comparison, and collaborative review workflows. Move from paper-based processes to efficient digital documentation.",
-          shortDescription: "Digital markup fundamentals",
-          condition: _hasUsage(['revit', 'civil', 'autocad']) && !_hasUsage(['bluebeam']),
-          type: "training",
-          price: 1200,
           scoreRange: [1, 2] as [number, number]
         },
         {
