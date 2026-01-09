@@ -33,14 +33,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   const getWeightedScore = (section: string) => {
     const { score: dataScore, rationale } = calculateSectionScore(section, data);
     const userScore = userScores[section] ?? 1;
-    const weightedScore = Math.round((dataScore + (userScore * 2)) / 3);
+    const weightedScore = Math.round(((dataScore + (userScore * 2)) / 3) * 10) / 10;
     return { score: weightedScore, rationale };
   };
 
   const getScoreLabel = (score: number) => {
-    if (score >= 4) return "Optimized";
-    if (score >= 3) return "Developing";
-    if (score >= 2) return "Opportunity";
+    if (score > 4) return "Optimized";
+    if (score > 3) return "Developing";
+    if (score > 2) return "Opportunity";
     return "Needs Attention";
   };
 
@@ -129,9 +129,9 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <div className="grid grid-cols-1 gap-6">
                 {scores.map((s, i) => {
                     const getScoreColors = (score: number) => {
-                        if (score >= 4) return { bg: 'bg-emerald-600', text: 'text-white', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', badgeBorder: 'border-emerald-300' };
-                        if (score >= 3) return { bg: 'bg-lime-400', text: 'text-slate-900', badgeBg: 'bg-lime-100', badgeText: 'text-lime-700', badgeBorder: 'border-lime-300' };
-                        if (score >= 2) return { bg: 'bg-amber-400', text: 'text-slate-900', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', badgeBorder: 'border-amber-300' };
+                        if (score > 4) return { bg: 'bg-emerald-600', text: 'text-white', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', badgeBorder: 'border-emerald-300' };
+                        if (score > 3) return { bg: 'bg-lime-400', text: 'text-slate-900', badgeBg: 'bg-lime-100', badgeText: 'text-lime-700', badgeBorder: 'border-lime-300' };
+                        if (score > 2) return { bg: 'bg-amber-400', text: 'text-slate-900', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', badgeBorder: 'border-amber-300' };
                         return { bg: 'bg-red-500', text: 'text-white', badgeBg: 'bg-red-100', badgeText: 'text-red-700', badgeBorder: 'border-red-300' };
                     };
                     const colors = getScoreColors(s.score);
