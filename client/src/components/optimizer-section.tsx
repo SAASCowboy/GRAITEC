@@ -221,7 +221,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                               <TooltipTrigger asChild>
                                 <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors cursor-help underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
                               </TooltipTrigger>
-                              <TooltipContent side="top" className="max-w-xs p-3 text-xs leading-relaxed bg-slate-900 text-white border-slate-700">
+                              <TooltipContent side="top" className="max-w-md p-4 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
                                 <p>{rec.description}</p>
                               </TooltipContent>
                             </Tooltip>
