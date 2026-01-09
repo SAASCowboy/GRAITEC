@@ -195,19 +195,25 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, us
                                     className="border-slate-300 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
                                 />
                            </div>
-                          {rec.type === 'service' ? (
+                          {rec.type === 'autodesk' ? (
+                            <div className="mt-0.5 shrink-0 w-4 h-4 bg-gradient-to-br from-[#0696D7] to-[#5BC3F5] rounded-sm flex items-center justify-center">
+                              <span className="text-white text-[8px] font-bold">A</span>
+                            </div>
+                          ) : rec.type === 'service' ? (
                             <CheckCircle2 className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                          ) : rec.type === 'training' ? (
+                            <GraduationCap className="h-4 w-4 text-purple-500 mt-0.5 shrink-0" />
                           ) : (
                             <AlertCircle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
                           )}
-                          <span className="text-slate-700 text-xs leading-tight group-hover:text-emerald-600 transition-colors">{rec.text}</span>
+                          <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
                         </div>
                         <div className="pl-6 ml-0.5">
                            {(rec.shortDescription || rec.description) && (
-                             <p className="text-[10px] text-[#EB9105] mb-1 leading-tight">{rec.shortDescription || rec.description}</p>
+                             <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
                            )}
-                           <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                             ${rec.price.toLocaleString()}
+                           <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
+                             ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
                            </span>
                         </div>
                       </div>
