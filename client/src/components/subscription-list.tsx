@@ -31,7 +31,7 @@ export function SubscriptionList({ subscriptions, hideFlex = false }: Subscripti
   const totalQuantity = filteredSubscriptions.reduce((acc, sub) => acc + (sub.quantity || 0), 0);
 
   return (
-    <Card className="col-span-1 lg:col-span-3">
+    <Card className="w-full">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 pb-7">
           <div className="flex items-center gap-2">

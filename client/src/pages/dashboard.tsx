@@ -213,7 +213,7 @@ export default function Dashboard() {
                     }} 
                     />
 
-                    <div className="grid gap-4 md:grid-cols-1">
+                    <div className="grid gap-4 grid-cols-1">
                     <SubscriptionList 
                         subscriptions={data.subscriptions.list} 
                         hideFlex={hideFlex}
