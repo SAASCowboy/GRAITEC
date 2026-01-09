@@ -417,7 +417,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "IDEATE Software Bundle by GRAITEC",
-          description: "Complete Revit productivity suite with 5 powerful plugins: BIMLink (Excel↔Revit bidirectional data sync, material takeoffs), Explorer (advanced model browser with Warnings Manager), Sticky (embed Excel/Word/PDF in sheets), StyleManager (cleanup duplicate styles/materials), and IdeateApps (10 mini-tools including ViewCreator, SmartDelete, Renumber). Saves hundreds of hours on data management.",
+          description: "Complete Revit productivity suite with 5 powerful plugins. • BIMLink: Excel↔Revit bidirectional data sync and material takeoffs • Explorer: Advanced model browser with integrated Warnings Manager • Sticky: Embed live Excel, Word, and PDF content in sheets • StyleManager: Find and cleanup duplicate styles and materials • IdeateApps: 10 mini-tools including ViewCreator, SmartDelete, Renumber • Saves hundreds of hours on data management tasks",
           shortDescription: "Complete Revit data & productivity suite",
           condition: _hasUsage(['revit']),
           type: "product",
@@ -426,7 +426,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Revit",
-          description: "80+ productivity tools for Revit including advanced object selection, intelligent numbering, analytical model checking, Family Manager, dynamic Excel linking, and structural reinforcement tools with auto-generated bar bending details. Enhances data reliability and automates documentation.",
+          description: "80+ productivity tools for Revit engineers and architects. • Advanced object selection with flexible filtering • Intelligent auto-numbering to prevent duplicates • Analytical model checking with visual disconnection detection • Family Manager for centralized library access • Dynamic Excel linking for BOM and data transfer • Structural reinforcement tools with auto bar bending details • Clone drawing tool for instant sheet replication",
           shortDescription: "80+ Revit productivity tools",
           condition: _hasUsage(['revit']),
           type: "product",
@@ -435,7 +435,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC Advance Design",
-          description: "Industry-leading FEM structural analysis software supporting steel, concrete, timber, masonry, and composites. Features multi-core solver, Eurocode/AISC/ACI/CSA compliance, bi-directional Revit sync via BIM Connect, automated load generation (wind, snow, seismic), solar panel structure generators, and comprehensive post-processing with reinforcement drawings.",
+          description: "Industry-leading FEM structural analysis software. • Materials: Steel, concrete, timber, masonry, composites • Standards: Eurocode, AISC, ACI, CSA compliance • Multi-core solver for static, dynamic, seismic analysis • Bi-directional Revit sync via BIM Connect • Automated load generation: wind, snow, seismic, traffic • Solar panel structure generators for PV projects • Comprehensive post-processing with reinforcement drawings",
           shortDescription: "FEM structural analysis & design",
           condition: _hasUsage(['revit', 'advance steel', 'civil']),
           type: "product",
@@ -444,7 +444,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Advance Steel",
-          description: "60+ productivity features including complex beam types (castellated, cellular, corrugated), cage ladders, platform cover creator, tower builder for telecom structures, advanced stair/railing module, and IGES/STEP export for CNC fabrication. 87% of users report increased ROI.",
+          description: "60+ productivity features for steel detailing. • Complex beam types: castellated, cellular, corrugated • Cage ladders with multiple exit options • Platform cover creator for grating and plates • Tower builder for telecom and transmission structures • Advanced stair and railing module • IGES/STEP export for CNC fabrication • 87% of users report increased ROI",
           shortDescription: "Enhanced steel detailing & fabrication",
           condition: _hasUsage(['advance steel']),
           type: "product",
@@ -453,7 +453,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Strucsoft MWF Pro Metal by GRAITEC",
-          description: "Industry-leading Revit plugin for light gauge steel framing automation. Template-driven one-click framing for walls, floors, roofs with auto MEP clash detection. Pre-loaded libraries from ClarkDietrich, CEMCO, iSPAN, MarinoWARE. Direct CNC export to Howick, Pinnacle, FRAMECAD. 22% field productivity increase.",
+          description: "Industry-leading Revit plugin for light gauge steel framing. • Template-driven one-click framing for walls, floors, roofs • Automatic MEP clash detection and resolution • Pre-loaded libraries: ClarkDietrich, CEMCO, iSPAN, MarinoWARE • Auto-frame around openings and penetrations • Direct CNC export: Howick, Pinnacle, FRAMECAD • Shop drawings with BOM and 3D previews • 22% field productivity increase reported",
           shortDescription: "Automated LGS framing for Revit",
           condition: _hasUsage(['revit']),
           type: "product",
@@ -462,7 +462,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Strucsoft MWF Pro Wood by GRAITEC",
-          description: "Comprehensive Revit plugin for timber framing automation. Engineer floor cassettes with Forte/WoodWorks integration, rafters with bird's-mouth cuts, custom trusses, and multi-layer assemblies. Supports stick, panelized, and modular construction with green building compliance.",
+          description: "Comprehensive Revit plugin for timber framing automation. • Engineer floor cassettes with Forte/WoodWorks integration • Rafters with bird's-mouth cuts and tail options • Custom truss profiles and templates • Multi-layer assemblies: sheathing, furring, gypsum • Supports stick, panelized, and modular construction • Green building and energy code compliance • Auto-generated shop drawings and cut lists",
           shortDescription: "Automated wood framing for Revit",
           condition: _hasUsage(['revit']),
           type: "product",
@@ -471,7 +471,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Inventor",
-          description: "Productivity toolkit with iCopy Drawings for batch title block replacement, geometry simplification, advanced BOM management, and streamlined design-to-manufacturing workflows. Reduces repetitive tasks and accelerates documentation.",
+          description: "Productivity toolkit for Inventor users. • iCopy Drawings for batch title block replacement • Geometry simplification for downstream use • Advanced BOM management and export • Streamlined design-to-manufacturing workflows • Batch processing for repetitive tasks • Accelerated documentation generation",
           shortDescription: "Inventor productivity add-ons",
           condition: _hasUsage(['inventor']),
           type: "product",
@@ -480,7 +480,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for AutoCAD",
-          description: "Enhanced batch plotting with preselection and file naming control, improved connectivity with Inventor/SolidWorks/CATIA, and automated file reloading. Streamlines drawing production and cross-platform collaboration.",
+          description: "Productivity tools for AutoCAD workflows. • Enhanced batch plotting with preselection • Advanced file naming and output control • Improved connectivity with Inventor, SolidWorks, CATIA • Automated file reloading on external changes • Streamlined drawing production • Cross-platform collaboration tools",
           shortDescription: "AutoCAD productivity & batch tools",
           condition: _hasUsage(['autocad']),
           type: "product",

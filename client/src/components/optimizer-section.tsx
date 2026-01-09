@@ -221,13 +221,30 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                               <TooltipTrigger asChild>
                                 <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors cursor-help underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
                               </TooltipTrigger>
-                              <TooltipContent side="top" className="max-w-md p-4 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
-                                <p className="font-semibold mb-2">{rec.text}</p>
-                                <ul className="list-disc list-inside space-y-1 text-slate-200">
-                                  {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => (
-                                    <li key={idx} className="text-xs">{sentence.trim().replace(/\.$/, '')}</li>
-                                  ))}
-                                </ul>
+                              <TooltipContent side="top" className="max-w-lg p-4 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
+                                <p className="font-semibold text-[#EB9105] mb-2">{rec.text}</p>
+                                {rec.description.includes('•') ? (
+                                  <>
+                                    <p className="text-xs text-slate-300 mb-2">{rec.description.split('•')[0].trim()}</p>
+                                    <ul className="space-y-1.5">
+                                      {rec.description.split('•').slice(1).map((item, idx) => (
+                                        <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
+                                          <span className="text-[#EB9105] mt-0.5">▸</span>
+                                          <span>{item.trim()}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </>
+                                ) : (
+                                  <ul className="space-y-1.5">
+                                    {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => (
+                                      <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
+                                        <span className="text-[#EB9105] mt-0.5">▸</span>
+                                        <span>{sentence.trim().replace(/\.$/, '')}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
