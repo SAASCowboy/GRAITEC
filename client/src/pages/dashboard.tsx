@@ -135,11 +135,11 @@ export default function Dashboard() {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div className="bg-primary/10 p-2 rounded-lg">
-                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-8 object-contain" />
+                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-12 object-contain" />
             </div>
-            <h1 className="font-bold text-xl tracking-tight text-white border-l border-white/20 pl-3 ml-1">Usage Optimizer <span className="text-sm font-normal text-white/60">ver 1.0</span></h1>
+            <h1 className="font-bold text-2xl tracking-tight text-white border-l border-white/20 pl-4 ml-1">Usage Optimizer <span className="text-base font-normal text-white/60">ver 1.0</span></h1>
           </div>
           
           {data && (
@@ -165,7 +165,6 @@ export default function Dashboard() {
             </div>
           )}
 
-          <div className="text-sm text-muted-foreground hidden md:block">v1.0</div>
         </div>
       </header>
 
