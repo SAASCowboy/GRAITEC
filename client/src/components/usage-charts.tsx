@@ -49,7 +49,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     // Categorize industry presence
     const hasArchitecture = hasProduct(['revit', '3ds max', 'formit', 'twinmotion']);
     const hasConstruction = hasProduct(['build', 'plangrid', 'bim 360', 'navisworks', 'takeoff', 'docs']);
-    const hasManufacturing = hasProduct(['inventor', 'fusion', 'vault', 'alias', 'moldflow', 'netfabb']);
+    const hasManufacturing = hasProduct(['inventor', 'fusion', 'vault', 'alias', 'moldflow', 'netfabb', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'nastran', 'cfd', 'vred', 'hsm', 'cam']);
     const hasCivilEngineering = hasProduct(['civil 3d', 'infraworks', 'recap', 'grading']);
     
     // Usage metrics
@@ -108,28 +108,169 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
     // === MANUFACTURING INSIGHTS ===
     if (hasManufacturing) {
+      // Additional manufacturing usage metrics
+      const moldflowDays = getUsageDays(['moldflow']);
+      const powerMillDays = getUsageDays(['powermill']);
+      const powerShapeDays = getUsageDays(['powershape']);
+      const featureCAMDays = getUsageDays(['featurecam']);
+      const netfabbDays = getUsageDays(['netfabb']);
+      const aliasDays = getUsageDays(['alias']);
+      const vredDays = getUsageDays(['vred']);
+      const nastranDays = getUsageDays(['nastran']);
+      const cfdDays = getUsageDays(['cfd']);
+      const camDays = powerMillDays + featureCAMDays + getUsageDays(['cam', 'hsm']);
+      
+      // Inventor workflow insights
       if (inventorDays > 50 && !vaultDays) {
         findings.push({
           category: "Manufacturing",
-          insight: "High Inventor usage without Vault detected. Implementing Vault Professional ensures version control, design reuse, and data security for your IP assets."
+          insight: "High Inventor usage without Vault detected. Implementing Vault Professional ensures version control, design reuse, BOM management, and protects IP assets with automated revision tracking."
         });
       }
+      if (inventorDays > 100 && !hasProduct(['nastran', 'cfd', 'simulation'])) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Significant Inventor design activity without simulation detected. Inventor Nastran or CFD integration enables early-stage stress/thermal analysis, reducing costly physical prototypes by up to 40%."
+        });
+      }
+      if (inventorDays > 30 && hasProduct(['sheet metal', 'sheetmetal']) || (inventorDays > 80)) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Sheet metal fabrication detected. Inventor 2025's enhanced Flange, Face, and Cut features with direct manipulation can accelerate enclosure and bracket design by 30%."
+        });
+      }
+      
+      // Fusion workflow insights
       if (fusionDays > 20) {
         findings.push({
           category: "Manufacturing",
-          insight: "Fusion usage detected. Leverage integrated CAD/CAM capabilities and Generative Design to optimize material usage and reduce production time."
+          insight: "Fusion usage detected. Leverage integrated CAD/CAM and Generative Design to optimize part geometry for material savings and additive/subtractive manufacturing."
+        });
+      }
+      if (fusionDays > 50 && !hasProduct(['manage'])) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "High Fusion usage without Fusion Manage. Fusion Manage provides enterprise PLM, supplier collaboration, and change management for complex product development."
         });
       }
       if (inventorDays > 30 && !hasProduct(['fusion'])) {
         findings.push({
           category: "Manufacturing",
-          insight: "Consider Fusion for CAM programming on Inventor-designed parts. The complementary workflow accelerates design-to-manufacture handoff."
+          insight: "Inventor without Fusion detected. Fusion complements Inventor with cloud-based CAM programming, generative design, and electronics integration for mechatronic products."
         });
       }
-      if (vaultDays > 10) {
+      
+      // Vault and PDM insights
+      if (vaultDays > 10 && !hasProduct(['manage', 'professional'])) {
         findings.push({
           category: "Manufacturing",
-          insight: "Vault is in use. GRAITEC PowerPack for Vault adds advanced features like watermarking, status-based restrictions, and batch PDF export."
+          insight: "Vault Basic in use. Upgrading to Vault Professional adds change order workflows, lifecycle automation, and ERP integration via Vault Data APIs for seamless manufacturing handoff."
+        });
+      }
+      if (vaultDays > 50) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Strong Vault adoption detected. GRAITEC PowerPack for Vault adds watermarking, status-based file restrictions, batch PDF export, and advanced search capabilities."
+        });
+      }
+      
+      // Moldflow and plastics insights
+      if (moldflowDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Moldflow simulation active. Ensure results are shared with tool designers early—Moldflow's fill/pack/warp analysis can reduce mold modification cycles by 50% when integrated upstream."
+        });
+      }
+      if (inventorDays > 30 && hasProduct(['plastic', 'injection', 'mold']) && !moldflowDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Plastic part design detected without Moldflow. Moldflow Adviser validates gate locations and predicts weld lines before cutting steel, avoiding costly tool rework."
+        });
+      }
+      if (moldflowDays > 20 && hasProduct(['conformal', '3d print', 'additive'])) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Conformal cooling opportunity: Moldflow can validate additive-manufactured cooling channels for cycle time reductions of 20-40% on complex injection tools."
+        });
+      }
+      
+      // CAM and machining insights
+      if (camDays > 20) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "CAM programming active. PowerMill's Dynamic Motion Technology and automated toolpath optimization can reduce machining time by 25% while extending tool life."
+        });
+      }
+      if (powerMillDays > 10 && !hasProduct(['powerinspect'])) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "PowerMill without PowerInspect detected. Integrating inspection verification ensures machined parts meet tolerances before removal from fixtures, reducing scrap rates."
+        });
+      }
+      if (powerShapeDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "PowerShape surface modeling active. Leverage electrode design automation and mold parting line tools to accelerate tooling preparation for complex geometry."
+        });
+      }
+      if ((inventorDays > 50 || fusionDays > 30) && !camDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "High CAD activity without CAM detected. Fusion's integrated CAM or PowerMill for Inventor enables seamless design-to-manufacture workflows with associative updates."
+        });
+      }
+      
+      // Simulation insights
+      if (nastranDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Nastran FEA active. Combine with Inventor stress analysis for quick in-CAD checks, reserving Nastran for complex nonlinear, fatigue, and composite analysis scenarios."
+        });
+      }
+      if (cfdDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "CFD simulation active. Early-stage thermal and flow analysis on enclosures, heat sinks, and ducting prevents costly redesigns in downstream manufacturing."
+        });
+      }
+      if ((inventorDays > 50 || fusionDays > 30) && !nastranDays && !cfdDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Significant mechanical design without simulation. Inventor Nastran's linear static and modal analysis validates designs before prototyping, reducing development costs."
+        });
+      }
+      
+      // Additive manufacturing insights
+      if (netfabbDays > 5) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Netfabb additive manufacturing active. Utilize build simulation to predict thermal distortion and optimize support structures before printing, reducing failed builds."
+        });
+      }
+      if (hasProduct(['generative', '3d print', 'additive']) && !netfabbDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Additive manufacturing detected without Netfabb. Netfabb provides mesh repair, build optimization, and lattice generation for production-ready 3D printed parts."
+        });
+      }
+      
+      // Industrial design insights
+      if (aliasDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Alias surface design active. Ensure data exchange with downstream engineering tools (Inventor/Fusion) is streamlined via STEP or direct translation for Class-A surface handoff."
+        });
+      }
+      if (vredDays > 10) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "VRED visualization detected. Leverage real-time ray tracing for design reviews and VR experiences to accelerate executive and customer approval cycles."
+        });
+      }
+      if (aliasDays > 5 && !vredDays) {
+        findings.push({
+          category: "Manufacturing",
+          insight: "Alias without VRED detected. VRED provides photorealistic rendering and virtual prototyping for design validation before physical prototyping."
         });
       }
     }
@@ -186,7 +327,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       });
     }
 
-    return findings.slice(0, 6);
+    return findings.slice(0, 8);
   }, [data]);
 
   // Extract version data and summarize by year
