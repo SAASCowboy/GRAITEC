@@ -805,6 +805,29 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             {generatedPlan ? "AI-generated roadmap based on your scorecard, focus areas, and selected solutions." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
           </p>
           
+          {priorityActions.length > 0 && (
+            <div className="mb-6">
+              <h5 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                <Lightbulb className="w-4 h-4 text-[#EB9105]" />
+                Priority Actions Based on Your Scorecard
+              </h5>
+              <div className="space-y-2">
+                {priorityActions.slice(0, 4).map((action, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <Badge variant={action.priority === "high" ? "destructive" : action.priority === "medium" ? "secondary" : "outline"} className="text-xs">
+                      {action.priority.toUpperCase()}
+                    </Badge>
+                    <div className="flex-1">
+                      <span className="text-sm font-medium text-slate-900">{action.action}</span>
+                      <span className="text-xs text-slate-500 ml-2">({action.category})</span>
+                    </div>
+                    <span className="text-xs text-[#1E0F69] font-medium">{action.timeline}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
           {generatedPlan ? (
             <div className="bg-gradient-to-r from-[#1E0F69]/5 to-[#EB9105]/5 rounded-xl p-6 border border-slate-200">
               <div className="prose prose-sm max-w-none text-slate-700 leading-relaxed whitespace-pre-wrap">
@@ -891,29 +914,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             </div>
           </div>
         </div>
-
-        {priorityActions.length > 0 && (
-          <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-[#EB9105]" />
-              Priority Actions
-            </h4>
-            <div className="space-y-3">
-              {priorityActions.slice(0, 6).map((action, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <Badge variant={action.priority === "high" ? "destructive" : action.priority === "medium" ? "secondary" : "outline"}>
-                    {action.priority.toUpperCase()}
-                  </Badge>
-                  <div className="flex-1">
-                    <div className="font-medium text-slate-900">{action.action}</div>
-                    <div className="text-xs text-slate-500">{action.category}</div>
-                  </div>
-                  <div className="text-sm text-[#1E0F69] font-medium">{action.timeline}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {selectedProducts.length > 0 && (
           <div>
