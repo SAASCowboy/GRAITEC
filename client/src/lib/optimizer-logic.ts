@@ -566,7 +566,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC ASA Premium Support",
-          description: "Priority access to GRAITEC's expert application engineers. Includes case management, remote assistance, proactive health checks, and guaranteed response times.",
+          description: "Priority access to GRAITEC's expert application engineers. Includes case management, remote assistance, proactive health checks, guaranteed response times, and real-time training up to 15 minutes with an industry expert.",
           shortDescription: "Priority technical support",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks', 'vault', 'advance']),
           type: "service",
