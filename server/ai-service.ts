@@ -102,3 +102,80 @@ Requirements:
 
   return outcome;
 }
+
+export interface PlanRequest {
+  categoryScores: { category: string; score: number; maturityLevel: string }[];
+  focusAreas: string[];
+  focusSubAreas: string[];
+  selectedProducts: string[];
+  selectedServices: string[];
+  outcomeStatement: string;
+  industry?: string;
+}
+
+export async function generateImplementationPlan(request: PlanRequest): Promise<string> {
+  const client = getOpenAIClient();
+  
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement } = request;
+
+  const avgScore = categoryScores.length > 0
+    ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
+    : 2.5;
+
+  const maturityContext = avgScore <= 2 ? "early-stage" : avgScore <= 3.5 ? "developing" : "maturing";
+  const timeframe = avgScore <= 2 ? "12 months" : avgScore <= 3.5 ? "9 months" : "6 months";
+  
+  const allProducts = [...selectedProducts, ...selectedServices];
+  const focusAreasStr = focusAreas.join(", ") || "digital transformation";
+  const initiativesStr = focusSubAreas.join(", ") || "process improvement";
+
+  const systemPrompt = `You are an expert AEC/MFG digital transformation consultant creating implementation plans. Write in clear, professional prose. No asterisks, no markdown formatting, no bullet symbols. Use plain text only.`;
+
+  const userPrompt = `Create a concise 4-phase implementation plan (150-200 words total) for this engagement:
+
+Context:
+- Current Maturity: ${maturityContext} (${avgScore.toFixed(1)}/5)
+- Category Scores: ${categoryScores.map(c => `${c.category}: ${c.score}/5`).join(', ')}
+- Focus Areas: ${focusAreasStr}
+- Key Initiatives: ${initiativesStr}
+- Products/Services: ${allProducts.join(', ') || 'To be determined'}
+- Target Outcome: ${outcomeStatement || 'Improve operational efficiency'}
+- Timeframe: ${timeframe}
+
+Write 4 phases with this structure (no bullets, no asterisks, plain text):
+
+Phase 1 Foundation (Weeks 1-4): [2-3 sentences on assessment, planning, baseline activities]
+
+Phase 2 Implementation (Weeks 5-12): [2-3 sentences on deployment, training, pilot projects]
+
+Phase 3 Optimization (Weeks 13-20): [2-3 sentences on refinement, advanced features, scaling]
+
+Phase 4 Excellence (Weeks 21+): [2-3 sentences on continuous improvement, measurement, expansion]
+
+Keep each phase concise. Reference specific products and initiatives where relevant.`;
+
+  const response = await client.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
+    ],
+    max_tokens: 500,
+    temperature: 0.5
+  });
+
+  let plan = response.choices[0]?.message?.content || "";
+  
+  // Clean up any markdown/formatting
+  plan = plan
+    .replace(/\*+/g, '')
+    .replace(/^#+\s*/gm, '')
+    .replace(/^[-•]\s*/gm, '')
+    .trim();
+  
+  if (!plan || plan.length < 50) {
+    return `Phase 1 Foundation (Weeks 1-4): Conduct comprehensive assessment of current workflows and establish baseline metrics for ${focusAreasStr}. Define success criteria and create detailed project roadmap.\n\nPhase 2 Implementation (Weeks 5-12): Deploy ${allProducts[0] || 'selected solutions'} with structured training program. Execute pilot projects to validate approach and gather feedback.\n\nPhase 3 Optimization (Weeks 13-20): Refine processes based on pilot learnings and expand adoption across teams. Implement advanced features and automation capabilities.\n\nPhase 4 Excellence (Weeks 21+): Establish continuous improvement cycles with quarterly reviews. Measure ROI against baseline and plan for next-phase capabilities.`;
+  }
+
+  return plan;
+}

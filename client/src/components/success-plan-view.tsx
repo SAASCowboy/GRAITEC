@@ -314,6 +314,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   }, [categoryScores]);
 
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+  const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
+  const [generatedPlan, setGeneratedPlan] = useState<string>("");
 
   const handleGenerateAIOutcome = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -362,6 +364,55 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       setIsGeneratingAI(false);
     }
   }, [focusAreas, focusSubAreas, categoryScores, selectedServices, onOutcomeStatementChange, toast]);
+
+  const handleGeneratePlan = useCallback(async () => {
+    if (focusAreas.size === 0) return;
+    
+    setIsGeneratingPlan(true);
+    try {
+      const response = await fetch('/api/generate-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categoryScores: categoryScores.map(c => ({ 
+            category: c.category, 
+            score: c.score, 
+            maturityLevel: c.maturityLevel 
+          })),
+          focusAreas: Array.from(focusAreas),
+          focusSubAreas: Array.from(focusSubAreas),
+          selectedProducts: Array.from(selectedServices).filter(s => 
+            !s.toLowerCase().includes('support') && !s.toLowerCase().includes('training')
+          ),
+          selectedServices: Array.from(selectedServices).filter(s => 
+            s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
+          ),
+          outcomeStatement
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.userMessage || errorData.error || 'Failed to generate plan');
+      }
+      
+      const data = await response.json();
+      setGeneratedPlan(data.plan);
+      toast({
+        title: "Plan Generated",
+        description: "AI has created an implementation plan based on your selections.",
+      });
+    } catch (error: any) {
+      console.error('AI plan generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: error.message || "Unable to generate implementation plan. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingPlan(false);
+    }
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
@@ -559,26 +610,48 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Outcome Statement
             </h4>
             {focusAreas.size > 0 && (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={handleGenerateAIOutcome}
-                disabled={isGeneratingAI}
-                className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
-                data-testid="button-ai-outcome-generator"
-              >
-                {isGeneratingAI ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="w-4 h-4" />
-                    Generate Outcome
-                  </>
-                )}
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={handleGenerateAIOutcome}
+                  disabled={isGeneratingAI}
+                  className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
+                  data-testid="button-ai-outcome-generator"
+                >
+                  {isGeneratingAI ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4" />
+                      Generate Outcome
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGeneratePlan}
+                  disabled={isGeneratingPlan}
+                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                  data-testid="button-generate-plan"
+                >
+                  {isGeneratingPlan ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <ClipboardList className="w-4 h-4" />
+                      Generate Plan
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </div>
           <p className="text-sm text-slate-600 mb-4">
@@ -597,6 +670,18 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                 .replace(/(design coordination time|RFI volume|standardized BIM workflows|cloud collaboration|quality standards)/gi, '<strong class="text-[#EB9105]">$1</strong>')
             }}
           />
+          
+          {generatedPlan && (
+            <div className="mt-6 pt-6 border-t border-[#EB9105]/20">
+              <h5 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                <ClipboardList className="w-4 h-4 text-[#EB9105]" />
+                AI-Generated Implementation Plan
+              </h5>
+              <div className="bg-white rounded-lg p-4 border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                {generatedPlan}
+              </div>
+            </div>
+          )}
         </div>
 
         <div>
