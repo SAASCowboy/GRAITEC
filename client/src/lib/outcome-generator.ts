@@ -11,128 +11,185 @@ export interface OutcomeContext {
   categoryScores?: { category: string; score: number; maturityLevel: string }[];
 }
 
-type MaturityBand = 'foundation' | 'developing' | 'established' | 'advanced';
-
-function getMaturityBand(score: number): MaturityBand {
-  if (score <= 2) return 'foundation';
-  if (score <= 3) return 'developing';
-  if (score <= 4) return 'established';
-  return 'advanced';
+// Calculate precise improvement target based on exact score (not bands)
+function calculateImprovementTarget(score: number): number {
+  // Linear interpolation: score 1 = 50%, score 5 = 10%
+  const maxImprovement = 50;
+  const minImprovement = 10;
+  const normalizedScore = Math.max(1, Math.min(5, score));
+  return Math.round(maxImprovement - ((normalizedScore - 1) / 4) * (maxImprovement - minImprovement));
 }
 
-// Research-based AEC/MFG metrics by maturity level
-const METRICS_BY_MATURITY: Record<MaturityBand, {
-  rfiReduction: string;
-  reworkReduction: string;
-  timelineCompression: string;
-  clashResolution: string;
-  complianceRate: string;
-  proficiencyGain: string;
-  changeOrderReduction: string;
-  firstPassYield: string;
-}> = {
-  foundation: {
-    rfiReduction: '40-50%',
-    reworkReduction: '25-30%',
-    timelineCompression: '15-20%',
-    clashResolution: '90%',
-    complianceRate: '85%',
-    proficiencyGain: '40%',
-    changeOrderReduction: '35%',
-    firstPassYield: '92%'
+function calculateTimeframe(score: number): string {
+  if (score <= 2) return '12 months';
+  if (score <= 3) return '9 months';
+  if (score <= 4) return '6 months';
+  return '6 months';
+}
+
+// Intelligent product-to-outcome mapping with specific metrics
+const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; action: string }> = {
+  'Autodesk Construction Cloud': { 
+    metric: 'project coordination efficiency', 
+    improvement: '35%', 
+    action: 'unified cloud platform adoption' 
   },
-  developing: {
-    rfiReduction: '30-40%',
-    reworkReduction: '20-25%',
-    timelineCompression: '12-15%',
-    clashResolution: '93%',
-    complianceRate: '90%',
-    proficiencyGain: '30%',
-    changeOrderReduction: '28%',
-    firstPassYield: '95%'
+  'BIM Collaborate Pro': { 
+    metric: 'design review cycles', 
+    improvement: '40%', 
+    action: 'real-time co-authoring workflows' 
   },
-  established: {
-    rfiReduction: '20-30%',
-    reworkReduction: '15-20%',
-    timelineCompression: '10-12%',
-    clashResolution: '96%',
-    complianceRate: '94%',
-    proficiencyGain: '20%',
-    changeOrderReduction: '20%',
-    firstPassYield: '97%'
+  'BIM Collaborate': { 
+    metric: 'cross-team coordination time', 
+    improvement: '30%', 
+    action: 'cloud-based model sharing' 
   },
-  advanced: {
-    rfiReduction: '10-15%',
-    reworkReduction: '10-15%',
-    timelineCompression: '8-10%',
-    clashResolution: '98%',
-    complianceRate: '97%',
-    proficiencyGain: '15%',
-    changeOrderReduction: '15%',
-    firstPassYield: '99%'
+  'Navisworks': { 
+    metric: 'pre-construction clash resolution', 
+    improvement: '95%', 
+    action: 'automated clash detection' 
+  },
+  'IDEATE by GRAITEC': { 
+    metric: 'Revit task completion time', 
+    improvement: '45%', 
+    action: 'productivity automation tools' 
+  },
+  'GRAITEC ASA Premium Support': { 
+    metric: 'team certification rates', 
+    improvement: '80%', 
+    action: 'expert-led training programs' 
+  },
+  'Autodesk Flex': { 
+    metric: 'license utilization efficiency', 
+    improvement: '60%', 
+    action: 'flexible token management' 
+  },
+  'AutoCAD': { 
+    metric: 'documentation output', 
+    improvement: '25%', 
+    action: 'standardized CAD workflows' 
+  },
+  'Revit': { 
+    metric: 'model production velocity', 
+    improvement: '30%', 
+    action: 'BIM authoring optimization' 
+  },
+  'Civil 3D': { 
+    metric: 'infrastructure design cycles', 
+    improvement: '35%', 
+    action: 'civil engineering automation' 
+  },
+  'Inventor': { 
+    metric: 'mechanical design iterations', 
+    improvement: '40%', 
+    action: 'parametric modeling workflows' 
+  },
+  'Fusion': { 
+    metric: 'product development timeline', 
+    improvement: '30%', 
+    action: 'integrated CAD/CAM/CAE' 
+  },
+  'Vault': { 
+    metric: 'file search and retrieval time', 
+    improvement: '70%', 
+    action: 'centralized data management' 
+  },
+  'Docs': { 
+    metric: 'document accessibility', 
+    improvement: '50%', 
+    action: 'cloud document control' 
   }
 };
 
-// Measurable outcomes by focus area with industry-standard metrics
-const FOCUS_AREA_OUTCOMES: Record<string, {
-  primaryMetric: string;
-  secondaryMetric: string;
-  tertiaryMetric: string;
-}> = {
-  'Model Management': {
-    primaryMetric: 'design revision cycles',
-    secondaryMetric: 'model rework',
-    tertiaryMetric: 'data retrieval time'
-  },
-  'Collaboration & Coordination': {
-    primaryMetric: 'RFI volume',
-    secondaryMetric: 'coordination conflicts',
-    tertiaryMetric: 'decision-making time'
-  },
-  'CAD/BIM Standards': {
-    primaryMetric: 'first-pass quality rate',
-    secondaryMetric: 'standards compliance',
-    tertiaryMetric: 'documentation errors'
-  },
-  'Support and Training': {
-    primaryMetric: 'team proficiency scores',
-    secondaryMetric: 'software adoption rate',
-    tertiaryMetric: 'time-to-competency'
-  },
-  'Project Delivery': {
-    primaryMetric: 'project timeline',
-    secondaryMetric: 'change order costs',
-    tertiaryMetric: 'field rework'
-  }
-};
-
-const TIMEFRAMES: Record<MaturityBand, string> = {
-  foundation: '12 months',
-  developing: '9 months',
-  established: '6 months',
-  advanced: '6 months'
-};
-
-function getProductBenefit(service: string): string | null {
-  const benefits: Record<string, string> = {
-    'Autodesk Construction Cloud': 'cloud-based coordination',
-    'BIM Collaborate Pro': 'real-time design collaboration',
-    'Navisworks': 'clash detection automation',
-    'IDEATE by GRAITEC': 'Revit productivity automation',
-    'GRAITEC ASA Premium Support': 'expert-led training',
-    'Autodesk Flex': 'optimized license utilization',
-    'AutoCAD': 'design documentation efficiency',
-    'Revit': 'BIM authoring workflows',
-    'Civil 3D': 'infrastructure design automation',
-    'Inventor': 'mechanical design productivity'
-  };
+// Sub-area specific metrics for targeted initiatives
+const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
+  // Model Management
+  "Common Data Environment (CDE) Strategy & Implementation": { metric: "single source of truth adoption", target: "100%" },
+  "File Organization & Version Control": { metric: "version conflict incidents", target: "zero" },
+  "Information Requirements (EIR/AIR) Definition": { metric: "data exchange compliance", target: "95%" },
+  "BIM Execution Plan (BEP) Development": { metric: "project kickoff efficiency", target: "40%" },
+  "Data Security & Access Control": { metric: "unauthorized access incidents", target: "zero" },
+  "Lifecycle Information Handover": { metric: "FM data completeness", target: "98%" },
   
-  for (const [key, benefit] of Object.entries(benefits)) {
+  // Collaboration & Coordination
+  "Real-time Design Collaboration & Worksharing": { metric: "concurrent editing adoption", target: "85%" },
+  "Model Federation & Multi-discipline Coordination": { metric: "coordination meeting efficiency", target: "50%" },
+  "Clash Detection & Issue Resolution": { metric: "pre-construction clash resolution", target: "95%" },
+  "Cloud Platform Configuration & Permissions": { metric: "platform adoption rate", target: "90%" },
+  "Communication Protocols & Stakeholder Alignment": { metric: "stakeholder response time", target: "24 hours" },
+  "Change Management & Review Workflows": { metric: "change order processing time", target: "40%" },
+  
+  // CAD/BIM Standards
+  "Data & Information Management (ISO 19650 / CDE strategy)": { metric: "ISO 19650 compliance", target: "100%" },
+  "Model Structure & Authoring Practices": { metric: "model audit pass rate", target: "95%" },
+  "Classification & Naming Conventions": { metric: "naming compliance", target: "98%" },
+  "Interoperability & Open Standards": { metric: "IFC exchange success rate", target: "95%" },
+  "Collaboration & Model Coordination Workflows": { metric: "coordination efficiency", target: "40%" },
+  "Automation, Templates & Quality Control": { metric: "first-pass quality rate", target: "92%" },
+  
+  // Support and Training
+  "Skills Assessment & Gap Analysis": { metric: "competency baseline coverage", target: "100%" },
+  "Role-based Learning Paths & Certification": { metric: "certification completion", target: "85%" },
+  "Software Proficiency Development": { metric: "feature utilization rate", target: "70%" },
+  "Process & Workflow Training": { metric: "workflow adoption", target: "90%" },
+  "Continuous Learning & Knowledge Sharing": { metric: "knowledge base contributions", target: "monthly" },
+  "Change Management & Adoption Support": { metric: "technology adoption rate", target: "80%" },
+  
+  // Project Delivery
+  "Digital Delivery Strategy & Planning": { metric: "digital maturity score", target: "Level 3+" },
+  "Construction Sequencing & 4D/5D BIM": { metric: "schedule visualization adoption", target: "100%" },
+  "Field Technology Integration & Mobile Access": { metric: "field data capture rate", target: "95%" },
+  "Quality Control & As-built Documentation": { metric: "as-built accuracy", target: "98%" },
+  "Sustainability & Lifecycle Performance": { metric: "energy model accuracy", target: "90%" },
+  "Digital Twin & Facilities Handover": { metric: "operational data readiness", target: "100%" }
+};
+
+// Focus area primary metrics with measurable outcomes
+const FOCUS_AREA_METRICS: Record<string, { 
+  primary: string; 
+  secondary: string; 
+  reductionType: 'reduce' | 'increase' | 'achieve';
+}> = {
+  'Model Management': { 
+    primary: 'design rework cycles', 
+    secondary: 'data retrieval time',
+    reductionType: 'reduce'
+  },
+  'Collaboration & Coordination': { 
+    primary: 'RFI volume', 
+    secondary: 'coordination conflicts',
+    reductionType: 'reduce'
+  },
+  'CAD/BIM Standards': { 
+    primary: 'first-pass quality rate', 
+    secondary: 'standards compliance',
+    reductionType: 'achieve'
+  },
+  'Support and Training': { 
+    primary: 'team proficiency scores', 
+    secondary: 'time-to-competency',
+    reductionType: 'increase'
+  },
+  'Project Delivery': { 
+    primary: 'project delivery timeline', 
+    secondary: 'field rework',
+    reductionType: 'reduce'
+  }
+};
+
+function matchProductToService(service: string): { metric: string; improvement: string; action: string } | null {
+  for (const [key, outcome] of Object.entries(PRODUCT_OUTCOMES)) {
     if (service.toLowerCase().includes(key.toLowerCase())) {
-      return benefit;
+      return outcome;
     }
   }
   return null;
+}
+
+function getAverageScore(categoryScores: { category: string; score: number }[], focusAreas: string[]): number {
+  const relevantScores = categoryScores.filter(c => focusAreas.includes(c.category));
+  if (relevantScores.length === 0) return 2.5;
+  return relevantScores.reduce((sum, c) => sum + c.score, 0) / relevantScores.length;
 }
 
 export function generateDynamicOutcome(context: OutcomeContext): string {
@@ -144,58 +201,69 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
     return 'Select focus areas on the Dashboard to generate a customized outcome statement.';
   }
 
-  // Get primary focus area and its maturity
-  const primaryFocus = focusAreasList[0];
-  const primaryScore = categoryScores?.find(c => c.category === primaryFocus);
-  const maturityBand = primaryScore ? getMaturityBand(primaryScore.score) : 'developing';
-  const metrics = METRICS_BY_MATURITY[maturityBand];
-  const timeframe = TIMEFRAMES[maturityBand];
-  const outcomes = FOCUS_AREA_OUTCOMES[primaryFocus];
-
-  // Build outcome with specific metrics
-  let statement = `Within <strong>${timeframe}</strong>, reduce <strong>${outcomes?.primaryMetric || 'operational inefficiencies'}</strong> by <strong>${metrics.rfiReduction}</strong>`;
+  // Calculate precise metrics based on actual scores
+  const avgScore = categoryScores ? getAverageScore(categoryScores, focusAreasList) : 2.5;
+  const improvementTarget = calculateImprovementTarget(avgScore);
+  const timeframe = calculateTimeframe(avgScore);
   
-  // Add secondary metric based on focus area
+  // Get primary focus area metrics
+  const primaryFocus = focusAreasList[0];
+  const primaryMetrics = FOCUS_AREA_METRICS[primaryFocus];
+  
+  // Build intelligent outcome statement
+  let statement = '';
+  
+  // Primary metric with precise improvement target
+  if (primaryMetrics?.reductionType === 'reduce') {
+    statement = `Within <strong>${timeframe}</strong>, reduce <strong>${primaryMetrics.primary}</strong> by <strong>${improvementTarget}%</strong>`;
+  } else if (primaryMetrics?.reductionType === 'increase') {
+    statement = `Within <strong>${timeframe}</strong>, increase <strong>${primaryMetrics.primary}</strong> by <strong>${improvementTarget}%</strong>`;
+  } else {
+    statement = `Within <strong>${timeframe}</strong>, achieve <strong>${95 - Math.floor(avgScore * 2)}%</strong> ${primaryMetrics?.primary || 'operational improvement'}`;
+  }
+  
+  // Add secondary focus area with complementary metric
   if (focusAreasList.length > 1) {
     const secondaryFocus = focusAreasList[1];
-    const secondaryOutcomes = FOCUS_AREA_OUTCOMES[secondaryFocus];
-    if (secondaryOutcomes) {
-      statement += ` while cutting <strong>${secondaryOutcomes.primaryMetric}</strong> by <strong>${metrics.reworkReduction}</strong>`;
+    const secondaryMetrics = FOCUS_AREA_METRICS[secondaryFocus];
+    if (secondaryMetrics) {
+      const secondaryTarget = Math.round(improvementTarget * 0.8);
+      if (secondaryMetrics.reductionType === 'reduce') {
+        statement += ` while cutting <strong>${secondaryMetrics.primary}</strong> by <strong>${secondaryTarget}%</strong>`;
+      } else {
+        statement += ` while improving <strong>${secondaryMetrics.primary}</strong> by <strong>${secondaryTarget}%</strong>`;
+      }
     }
-  } else if (outcomes?.secondaryMetric) {
-    statement += ` and decrease <strong>${outcomes.secondaryMetric}</strong> by <strong>${metrics.reworkReduction}</strong>`;
   }
-
-  // Add product benefits if selected
-  const productBenefits: string[] = [];
-  selectedServices.forEach(service => {
-    const benefit = getProductBenefit(service);
-    if (benefit && productBenefits.length < 2) {
-      productBenefits.push(benefit);
-    }
-  });
   
-  if (productBenefits.length > 0) {
-    statement += ` through <strong>${productBenefits.join('</strong> and <strong>')}</strong>`;
+  // Add product-specific outcomes with measurable metrics
+  const productOutcomes = selectedServices
+    .map(service => matchProductToService(service))
+    .filter(Boolean)
+    .slice(0, 2);
+  
+  if (productOutcomes.length > 0) {
+    const productPhrases = productOutcomes.map(p => 
+      `<strong>${p!.improvement}</strong> ${p!.metric} via ${p!.action}`
+    );
+    statement += `, driving ${productPhrases.join(' and ')}`;
   }
-
-  // Add focus sub-areas as specific initiatives
+  
+  // Add sub-area specific initiatives with their metrics
   if (focusSubAreas && focusSubAreas.length > 0) {
-    const initiatives = focusSubAreas.slice(0, 2).map(area => `<strong>${area}</strong>`);
-    statement += `, prioritizing ${initiatives.join(' and ')}`;
+    const subAreaWithMetrics = focusSubAreas
+      .slice(0, 2)
+      .map(area => {
+        const metrics = SUB_AREA_METRICS[area];
+        if (metrics) {
+          return `<strong>${area}</strong> (${metrics.target} ${metrics.metric})`;
+        }
+        return `<strong>${area}</strong>`;
+      });
+    
+    statement += `, prioritizing ${subAreaWithMetrics.join(' and ')}`;
   }
-
-  // Add target compliance or quality metric
-  if (primaryFocus === 'CAD/BIM Standards') {
-    statement += `, achieving <strong>${metrics.firstPassYield}</strong> first-pass quality`;
-  } else if (primaryFocus === 'Collaboration & Coordination') {
-    statement += `, with <strong>${metrics.clashResolution}</strong> clash resolution rate`;
-  } else if (primaryFocus === 'Support and Training') {
-    statement += `, increasing team proficiency by <strong>${metrics.proficiencyGain}</strong>`;
-  } else if (primaryFocus === 'Project Delivery') {
-    statement += `, compressing timelines by <strong>${metrics.timelineCompression}</strong>`;
-  }
-
+  
   statement += '.';
   
   return statement;
@@ -208,55 +276,58 @@ export function generateOutcomeVariations(context: OutcomeContext, count: number
   if (focusAreasList.length === 0) return [];
   
   const variations: string[] = [];
-  const primaryFocus = focusAreasList[0];
-  const primaryScore = categoryScores?.find(c => c.category === primaryFocus);
-  const maturityBand = primaryScore ? getMaturityBand(primaryScore.score) : 'developing';
-  const metrics = METRICS_BY_MATURITY[maturityBand];
-  const timeframe = TIMEFRAMES[maturityBand];
-
-  // Get product benefits
-  const productBenefits: string[] = [];
-  selectedServices.forEach(service => {
-    const benefit = getProductBenefit(service);
-    if (benefit) productBenefits.push(benefit);
-  });
-  const productPhrase = productBenefits.length > 0 
-    ? ` through <strong>${productBenefits[0]}</strong>` 
+  const avgScore = categoryScores ? getAverageScore(categoryScores, focusAreasList) : 2.5;
+  const baseImprovement = calculateImprovementTarget(avgScore);
+  const timeframe = calculateTimeframe(avgScore);
+  
+  // Get product outcomes
+  const productOutcomes = selectedServices
+    .map(service => matchProductToService(service))
+    .filter(Boolean);
+  
+  const productPhrase = productOutcomes.length > 0 
+    ? `, achieving <strong>${productOutcomes[0]!.improvement}</strong> ${productOutcomes[0]!.metric}` 
     : '';
 
-  const subAreaPhrase = focusSubAreas && focusSubAreas.length > 0
-    ? `, focusing on <strong>${focusSubAreas[0]}</strong>`
+  // Get sub-area metrics
+  const subAreaMetric = focusSubAreas && focusSubAreas.length > 0 
+    ? SUB_AREA_METRICS[focusSubAreas[0]]
+    : null;
+  const subAreaPhrase = subAreaMetric 
+    ? `, targeting <strong>${subAreaMetric.target}</strong> ${subAreaMetric.metric}`
     : '';
 
-  const metricVariations = [
-    { metric: 'RFI volume', value: metrics.rfiReduction },
-    { metric: 'design rework', value: metrics.reworkReduction },
-    { metric: 'project timeline', value: metrics.timelineCompression },
-    { metric: 'change order costs', value: metrics.changeOrderReduction },
-    { metric: 'coordination conflicts', value: metrics.rfiReduction }
+  const metrics = [
+    { name: 'RFI volume', type: 'reduce' },
+    { name: 'design rework', type: 'reduce' },
+    { name: 'coordination conflicts', type: 'reduce' },
+    { name: 'project timeline', type: 'compress' },
+    { name: 'team proficiency', type: 'increase' }
   ];
 
   for (let i = 0; i < count; i++) {
-    const metricPair = metricVariations[i % metricVariations.length];
-    const secondMetric = metricVariations[(i + 1) % metricVariations.length];
+    const metricA = metrics[i % metrics.length];
+    const metricB = metrics[(i + 1) % metrics.length];
+    const improvement = baseImprovement + (i % 3) * 5;
+    const secondImprovement = Math.round(improvement * 0.75);
     
     let variation = '';
     
     switch (i % 5) {
       case 0:
-        variation = `Reduce <strong>${metricPair.metric}</strong> by <strong>${metricPair.value}</strong> and cut <strong>${secondMetric.metric}</strong> by <strong>${secondMetric.value}</strong> within ${timeframe}${productPhrase}${subAreaPhrase}.`;
+        variation = `${metricA.type === 'reduce' ? 'Reduce' : metricA.type === 'compress' ? 'Compress' : 'Increase'} <strong>${metricA.name}</strong> by <strong>${improvement}%</strong> and ${metricB.type === 'reduce' ? 'cut' : 'improve'} <strong>${metricB.name}</strong> by <strong>${secondImprovement}%</strong> within ${timeframe}${productPhrase}.`;
         break;
       case 1:
-        variation = `Within ${timeframe}, achieve <strong>${metricPair.value}</strong> reduction in <strong>${metricPair.metric}</strong>${productPhrase}, with <strong>${metrics.clashResolution}</strong> pre-construction clash resolution${subAreaPhrase}.`;
+        variation = `Within ${timeframe}, achieve <strong>${improvement}%</strong> improvement in <strong>${metricA.name}</strong>${productPhrase}${subAreaPhrase}.`;
         break;
       case 2:
-        variation = `Deliver <strong>${metricPair.value}</strong> improvement in <strong>${metricPair.metric}</strong> and <strong>${metrics.firstPassYield}</strong> first-pass quality within ${timeframe}${productPhrase}.`;
+        variation = `Deliver <strong>${improvement}%</strong> reduction in <strong>${metricA.name}</strong> with <strong>95%</strong> pre-construction issue resolution within ${timeframe}${productPhrase}.`;
         break;
       case 3:
-        variation = `Compress <strong>${secondMetric.metric}</strong> by <strong>${secondMetric.value}</strong> while increasing team proficiency by <strong>${metrics.proficiencyGain}</strong> over ${timeframe}${productPhrase}${subAreaPhrase}.`;
+        variation = `Target <strong>${improvement}%</strong> ${metricA.name} improvement and <strong>90%+</strong> standards compliance over ${timeframe}${productPhrase}${subAreaPhrase}.`;
         break;
       case 4:
-        variation = `Target <strong>${metricPair.value}</strong> reduction in <strong>${metricPair.metric}</strong> and <strong>${metrics.complianceRate}</strong> standards compliance within ${timeframe}${productPhrase}.`;
+        variation = `Drive <strong>${improvement}%</strong> gains in <strong>${metricA.name}</strong> while increasing team certification rates to <strong>85%</strong> within ${timeframe}${productPhrase}.`;
         break;
     }
     
