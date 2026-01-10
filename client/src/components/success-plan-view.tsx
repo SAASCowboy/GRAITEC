@@ -27,11 +27,14 @@ import {
   Rocket,
   Shield,
   Sparkles,
-  Info
+  Info,
+  Loader2,
+  Wand2
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations, calculateSectionScore } from "@/lib/optimizer-logic";
 import { generateDynamicOutcome, generateOutcomeVariations } from "@/lib/outcome-generator";
+import { useToast } from "@/hooks/use-toast";
 
 interface SuccessPlanViewProps {
   data: AnalysisResult;
@@ -284,6 +287,7 @@ const SUCCESS_OUTCOMES = [
 ];
 
 export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange }: SuccessPlanViewProps) {
+  const { toast } = useToast();
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -312,6 +316,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   }, [categoryScores]);
 
   const [variationIndex, setVariationIndex] = useState(0);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
   const outcomeContext = useMemo(() => ({
     focusAreas,
@@ -345,6 +350,54 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     setVariationIndex(nextIndex);
     onOutcomeStatementChange(outcomeVariations[nextIndex]);
   }, [outcomeVariations, variationIndex, onOutcomeStatementChange]);
+
+  const handleGenerateAIOutcome = useCallback(async () => {
+    if (focusAreas.size === 0) return;
+    
+    setIsGeneratingAI(true);
+    try {
+      const response = await fetch('/api/generate-outcome', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categoryScores: categoryScores.map(c => ({ 
+            category: c.category, 
+            score: c.score, 
+            maturityLevel: c.maturityLevel 
+          })),
+          focusAreas: Array.from(focusAreas),
+          focusSubAreas: Array.from(focusSubAreas),
+          selectedProducts: Array.from(selectedServices).filter(s => 
+            !s.toLowerCase().includes('support') && !s.toLowerCase().includes('training')
+          ),
+          selectedServices: Array.from(selectedServices).filter(s => 
+            s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
+          )
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.userMessage || errorData.error || 'Failed to generate outcome');
+      }
+      
+      const data = await response.json();
+      onOutcomeStatementChange(data.outcome);
+      toast({
+        title: "Outcome Generated",
+        description: "AI has created a SMART outcome statement based on your selections.",
+      });
+    } catch (error: any) {
+      console.error('AI generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: error.message || "Unable to generate AI outcome. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingAI(false);
+    }
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, onOutcomeStatementChange, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
@@ -542,16 +595,38 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Outcome Statement
             </h4>
             {focusAreas.size > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleGenerateNewOutcome}
-                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                data-testid="button-outcome-generator"
-              >
-                <Sparkles className="w-4 h-4" />
-                Outcome Generator
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGenerateNewOutcome}
+                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                  data-testid="button-outcome-generator"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Quick Generate
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={handleGenerateAIOutcome}
+                  disabled={isGeneratingAI}
+                  className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
+                  data-testid="button-ai-outcome-generator"
+                >
+                  {isGeneratingAI ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4" />
+                      AI Generate
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </div>
           <p className="text-sm text-slate-600 mb-4">

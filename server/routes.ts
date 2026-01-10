@@ -1,16 +1,54 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { z } from "zod";
 import { storage } from "./storage";
+import { generateSmartOutcome, type OutcomeRequest } from "./ai-service";
+
+const outcomeRequestSchema = z.object({
+  categoryScores: z.array(z.object({
+    category: z.string(),
+    score: z.number().min(1).max(5),
+    maturityLevel: z.string()
+  })).min(1),
+  focusAreas: z.array(z.string()),
+  focusSubAreas: z.array(z.string()),
+  selectedProducts: z.array(z.string()),
+  selectedServices: z.array(z.string()),
+  industry: z.string().optional()
+});
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
-
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // AI-powered SMART outcome generator
+  app.post("/api/generate-outcome", async (req, res) => {
+    try {
+      const validationResult = outcomeRequestSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid request format", 
+          details: validationResult.error.issues.map(i => i.message).join(", ")
+        });
+      }
+      
+      const outcomeRequest: OutcomeRequest = validationResult.data;
+      const outcome = await generateSmartOutcome(outcomeRequest);
+      res.json({ outcome });
+    } catch (error: any) {
+      console.error("Error generating outcome:", error);
+      
+      if (error.message?.includes("API key")) {
+        return res.status(503).json({ 
+          error: "AI service not configured", 
+          userMessage: "AI generation requires API key setup. Please configure OpenAI integration." 
+        });
+      }
+      
+      res.status(500).json({ error: "Failed to generate outcome statement" });
+    }
+  });
 
   return httpServer;
 }
