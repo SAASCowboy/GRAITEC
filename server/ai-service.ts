@@ -110,49 +110,91 @@ export interface PlanRequest {
   selectedProducts: string[];
   selectedServices: string[];
   outcomeStatement: string;
+  targetMetrics?: { metric: string; target: string }[];
   industry?: string;
 }
 
-export async function generateImplementationPlan(request: PlanRequest): Promise<string> {
+export interface PhaseActivity {
+  task: string;
+  owner: string;
+  status: "milestone" | "task";
+}
+
+export interface ExecutionPhase {
+  phase: string;
+  weeks: string;
+  milestones: { name: string; week: number }[];
+  deliverables: string[];
+  activities: PhaseActivity[];
+}
+
+export async function generateImplementationPlan(request: PlanRequest): Promise<ExecutionPhase[]> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement, targetMetrics } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
     : 2.5;
 
-  const maturityContext = avgScore <= 2 ? "early-stage" : avgScore <= 3.5 ? "developing" : "maturing";
-  const timeframe = avgScore <= 2 ? "12 months" : avgScore <= 3.5 ? "9 months" : "6 months";
-  
   const allProducts = [...selectedProducts, ...selectedServices];
   const focusAreasStr = focusAreas.join(", ") || "digital transformation";
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
+  const metricsStr = targetMetrics?.map(m => `${m.metric}: ${m.target}`).join(", ") || "";
 
-  const systemPrompt = `You are an expert AEC/MFG digital transformation consultant creating implementation plans. Write in clear, professional prose. No asterisks, no markdown formatting, no bullet symbols. Use plain text only.`;
+  const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return valid JSON only. No markdown, no explanation.`;
 
-  const userPrompt = `Create a concise 4-phase implementation plan (150-200 words total) for this engagement:
+  const userPrompt = `Generate a detailed 4-phase implementation plan as JSON.
 
 Context:
-- Current Maturity: ${maturityContext} (${avgScore.toFixed(1)}/5)
-- Category Scores: ${categoryScores.map(c => `${c.category}: ${c.score}/5`).join(', ')}
+- Maturity: ${avgScore.toFixed(1)}/5
 - Focus Areas: ${focusAreasStr}
-- Key Initiatives: ${initiativesStr}
-- Products/Services: ${allProducts.join(', ') || 'To be determined'}
-- Target Outcome: ${outcomeStatement || 'Improve operational efficiency'}
-- Timeframe: ${timeframe}
+- Initiatives: ${initiativesStr}
+- Products: ${allProducts.join(', ') || 'BIM solutions'}
+- Outcome: ${outcomeStatement || 'Improve efficiency'}
+- Target Metrics: ${metricsStr || 'To be defined'}
 
-Write 4 phases with this structure (no bullets, no asterisks, plain text):
+Return this exact JSON structure with 4 phases. Make deliverables and activities specific to the focus areas and products:
 
-Phase 1 Foundation (Weeks 1-4): [2-3 sentences on assessment, planning, baseline activities]
+[
+  {
+    "phase": "Phase 1: Foundation",
+    "weeks": "Weeks 1-4",
+    "milestones": [{"name": "Kickoff Complete", "week": 1}, {"name": "Assessment Done", "week": 4}],
+    "deliverables": ["Specific deliverable 1", "Specific deliverable 2", "Specific deliverable 3"],
+    "activities": [
+      {"task": "Specific task", "owner": "GRAITEC", "status": "milestone"},
+      {"task": "Specific task", "owner": "Client", "status": "task"}
+    ]
+  },
+  {
+    "phase": "Phase 2: Implementation",
+    "weeks": "Weeks 5-12",
+    "milestones": [{"name": "Training Complete", "week": 8}, {"name": "Pilot Done", "week": 12}],
+    "deliverables": ["Deliverable 1", "Deliverable 2", "Deliverable 3"],
+    "activities": [{"task": "Task", "owner": "GRAITEC + Client", "status": "task"}]
+  },
+  {
+    "phase": "Phase 3: Optimization", 
+    "weeks": "Weeks 13-20",
+    "milestones": [{"name": "Rollout Complete", "week": 16}, {"name": "Targets Met", "week": 20}],
+    "deliverables": ["Deliverable 1", "Deliverable 2", "Deliverable 3"],
+    "activities": [{"task": "Task", "owner": "GRAITEC", "status": "task"}]
+  },
+  {
+    "phase": "Phase 4: Excellence",
+    "weeks": "Week 21+",
+    "milestones": [{"name": "Quarterly Review", "week": 24}],
+    "deliverables": ["Deliverable 1", "Deliverable 2"],
+    "activities": [{"task": "Task", "owner": "GRAITEC + Client", "status": "milestone"}]
+  }
+]
 
-Phase 2 Implementation (Weeks 5-12): [2-3 sentences on deployment, training, pilot projects]
-
-Phase 3 Optimization (Weeks 13-20): [2-3 sentences on refinement, advanced features, scaling]
-
-Phase 4 Excellence (Weeks 21+): [2-3 sentences on continuous improvement, measurement, expansion]
-
-Keep each phase concise. Reference specific products and initiatives where relevant.`;
+Requirements:
+- 3-5 deliverables per phase, specific to ${focusAreasStr}
+- 3-5 activities per phase with owner (GRAITEC, Client, or GRAITEC + Client)
+- Reference specific products: ${allProducts.slice(0, 3).join(', ') || 'selected solutions'}
+- 2-3 milestones per phase`;
 
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
@@ -160,24 +202,81 @@ Keep each phase concise. Reference specific products and initiatives where relev
       { role: "system", content: systemPrompt },
       { role: "user", content: userPrompt }
     ],
-    max_tokens: 500,
-    temperature: 0.5
+    max_tokens: 1500,
+    temperature: 0.4
   });
 
-  let plan = response.choices[0]?.message?.content || "";
+  let content = response.choices[0]?.message?.content || "";
+  content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
   
-  // Clean up any markdown/formatting
-  plan = plan
-    .replace(/\*+/g, '')
-    .replace(/^#+\s*/gm, '')
-    .replace(/^[-•]\s*/gm, '')
-    .trim();
-  
-  if (!plan || plan.length < 50) {
-    return `Phase 1 Foundation (Weeks 1-4): Conduct comprehensive assessment of current workflows and establish baseline metrics for ${focusAreasStr}. Define success criteria and create detailed project roadmap.\n\nPhase 2 Implementation (Weeks 5-12): Deploy ${allProducts[0] || 'selected solutions'} with structured training program. Execute pilot projects to validate approach and gather feedback.\n\nPhase 3 Optimization (Weeks 13-20): Refine processes based on pilot learnings and expand adoption across teams. Implement advanced features and automation capabilities.\n\nPhase 4 Excellence (Weeks 21+): Establish continuous improvement cycles with quarterly reviews. Measure ROI against baseline and plan for next-phase capabilities.`;
+  try {
+    const phases = JSON.parse(content);
+    if (Array.isArray(phases) && phases.length === 4) {
+      return phases.map((p: any) => ({
+        phase: String(p.phase || "Phase"),
+        weeks: String(p.weeks || "TBD"),
+        milestones: Array.isArray(p.milestones) ? p.milestones.slice(0, 3).map((m: any) => ({
+          name: String(m.name || "Milestone"),
+          week: Number(m.week) || 1
+        })) : [],
+        deliverables: Array.isArray(p.deliverables) ? p.deliverables.slice(0, 5).map(String) : [],
+        activities: Array.isArray(p.activities) ? p.activities.slice(0, 5).map((a: any) => ({
+          task: String(a.task || "Task"),
+          owner: String(a.owner || "GRAITEC"),
+          status: a.status === "milestone" ? "milestone" : "task" as const
+        })) : []
+      }));
+    }
+  } catch (e) {
+    console.error("Failed to parse plan JSON:", e);
   }
-
-  return plan;
+  
+  // Fallback phases
+  return [
+    {
+      phase: "Phase 1: Foundation",
+      weeks: "Weeks 1-4",
+      milestones: [{ name: "Kickoff Complete", week: 1 }, { name: "Assessment Approved", week: 4 }],
+      deliverables: [`${focusAreasStr} assessment report`, "Technology audit & gap analysis", "Standards documentation", "Training needs assessment"],
+      activities: [
+        { task: "Stakeholder kickoff meeting", owner: "GRAITEC + Client", status: "milestone" },
+        { task: "Workflow documentation", owner: "GRAITEC", status: "task" },
+        { task: "Define project standards", owner: "GRAITEC + Client", status: "task" }
+      ]
+    },
+    {
+      phase: "Phase 2: Implementation",
+      weeks: "Weeks 5-12",
+      milestones: [{ name: "Team Trained", week: 8 }, { name: "Pilot Complete", week: 12 }],
+      deliverables: [`${allProducts[0] || 'Solution'} configuration`, "Training materials", "Pilot project completed"],
+      activities: [
+        { task: "Software configuration", owner: "GRAITEC", status: "task" },
+        { task: "Core team training", owner: "GRAITEC", status: "milestone" },
+        { task: "Pilot project execution", owner: "Client + GRAITEC", status: "task" }
+      ]
+    },
+    {
+      phase: "Phase 3: Optimization",
+      weeks: "Weeks 13-20",
+      milestones: [{ name: "Full Rollout", week: 16 }, { name: "Targets Met", week: 20 }],
+      deliverables: ["Organization-wide rollout", "Advanced workflows", "Performance reports"],
+      activities: [
+        { task: "Company-wide rollout", owner: "GRAITEC + Client", status: "task" },
+        { task: "Advanced workflow implementation", owner: "GRAITEC", status: "task" },
+        { task: "Performance review", owner: "GRAITEC", status: "milestone" }
+      ]
+    },
+    {
+      phase: "Phase 4: Excellence",
+      weeks: "Week 21+",
+      milestones: [{ name: "Quarterly Review", week: 24 }],
+      deliverables: ["Quarterly reviews", "Continuous improvement roadmap", "Annual assessment"],
+      activities: [
+        { task: "Quarterly business reviews", owner: "GRAITEC + Client", status: "milestone" },
+        { task: "Continuous support", owner: "GRAITEC", status: "task" }
+      ]
+    }
+  ];
 }
 
 export interface MetricsRequest {

@@ -315,7 +315,13 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
 
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
-  const [generatedPlan, setGeneratedPlan] = useState<string>("");
+  const [generatedPhases, setGeneratedPhases] = useState<{
+    phase: string;
+    weeks: string;
+    milestones: { name: string; week: number }[];
+    deliverables: string[];
+    activities: { task: string; owner: string; status: "milestone" | "task" }[];
+  }[]>([]);
   const [isGeneratingMetrics, setIsGeneratingMetrics] = useState(false);
   const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
 
@@ -389,7 +395,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           selectedServices: Array.from(selectedServices).filter(s => 
             s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
           ),
-          outcomeStatement
+          outcomeStatement,
+          targetMetrics: generatedMetrics.length > 0 ? generatedMetrics : undefined
         })
       });
       
@@ -399,10 +406,10 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       }
       
       const data = await response.json();
-      setGeneratedPlan(data.plan);
+      setGeneratedPhases(data.phases);
       toast({
         title: "Plan Generated",
-        description: "AI has created an implementation plan based on your selections.",
+        description: "AI has created a detailed execution plan based on your selections.",
       });
     } catch (error: any) {
       console.error('AI plan generation error:', error);
@@ -414,7 +421,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingPlan(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, toast]);
 
   const handleGenerateMetrics = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -802,22 +809,20 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             )}
           </div>
           <p className="text-sm text-slate-600 mb-6">
-            {generatedPlan ? "AI-generated roadmap based on your scorecard, focus areas, and selected solutions." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
+            {generatedPhases.length > 0 ? "AI-generated roadmap based on your scorecard, focus areas, outcome, and target metrics." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
           </p>
           
-          {generatedPlan ? (
-            <div className="bg-gradient-to-r from-[#1E0F69]/5 to-[#EB9105]/5 rounded-xl p-6 border border-slate-200">
-              <div className="prose prose-sm max-w-none text-slate-700 leading-relaxed whitespace-pre-wrap">
-                {generatedPlan}
-              </div>
-            </div>
-          ) : (
           <div className="space-y-6">
-            {EXECUTION_PHASES.map((phase, phaseIdx) => {
-              const PhaseIcon = phase.icon;
+            {(generatedPhases.length > 0 ? generatedPhases : EXECUTION_PHASES).map((phase, phaseIdx) => {
+              const phaseIcons = [Flag, Settings, Rocket, Shield];
+              const phaseColors = ["bg-[#EB9105]", "bg-[#1E0F69]", "bg-emerald-600", "bg-purple-600"];
+              const PhaseIcon = phaseIcons[phaseIdx] || Flag;
+              const phaseColor = phaseColors[phaseIdx] || "bg-[#1E0F69]";
+              const isAIGenerated = generatedPhases.length > 0;
+              
               return (
-                <div key={phaseIdx} className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-                  <div className={`${phase.color} text-white px-6 py-4 flex items-center justify-between`}>
+                <div key={phaseIdx} className={`rounded-xl border overflow-hidden ${isAIGenerated ? 'border-[#EB9105]/30 bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5' : 'border-slate-200 bg-slate-50'}`}>
+                  <div className={`${phaseColor} text-white px-6 py-4 flex items-center justify-between`}>
                     <div className="flex items-center gap-3">
                       <PhaseIcon className="w-6 h-6" />
                       <div>
@@ -825,8 +830,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                         <span className="text-sm opacity-90">{phase.weeks}</span>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      {phase.milestones.map((m, i) => (
+                    <div className="flex gap-2 flex-wrap justify-end">
+                      {phase.milestones.slice(0, 3).map((m, i) => (
                         <span key={i} className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium">
                           {m.name}
                         </span>
@@ -880,7 +885,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               );
             })}
           </div>
-          )}
           
           <div className="mt-6 p-4 bg-[#1E0F69]/5 rounded-lg border border-[#1E0F69]/20">
             <div className="flex items-start gap-3">

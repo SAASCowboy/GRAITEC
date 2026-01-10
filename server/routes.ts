@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
-import { generateSmartOutcome, generateImplementationPlan, generateTargetMetrics, type OutcomeRequest, type PlanRequest, type MetricsRequest } from "./ai-service";
+import { generateSmartOutcome, generateImplementationPlan, generateTargetMetrics, type OutcomeRequest, type PlanRequest, type MetricsRequest, type ExecutionPhase } from "./ai-service";
 
 const outcomeRequestSchema = z.object({
   categoryScores: z.array(z.object({
@@ -28,6 +28,10 @@ const planRequestSchema = z.object({
   selectedProducts: z.array(z.string()),
   selectedServices: z.array(z.string()),
   outcomeStatement: z.string(),
+  targetMetrics: z.array(z.object({
+    metric: z.string(),
+    target: z.string()
+  })).optional(),
   industry: z.string().optional()
 });
 
@@ -89,8 +93,8 @@ export async function registerRoutes(
       }
       
       const planRequest: PlanRequest = validationResult.data;
-      const plan = await generateImplementationPlan(planRequest);
-      res.json({ plan });
+      const phases = await generateImplementationPlan(planRequest);
+      res.json({ phases });
     } catch (error: any) {
       console.error("Error generating plan:", error);
       
