@@ -179,3 +179,91 @@ Keep each phase concise. Reference specific products and initiatives where relev
 
   return plan;
 }
+
+export interface MetricsRequest {
+  categoryScores: { category: string; score: number; maturityLevel: string }[];
+  focusAreas: string[];
+  focusSubAreas: string[];
+  selectedProducts: string[];
+  industry?: string;
+}
+
+export interface TargetMetric {
+  metric: string;
+  target: string;
+}
+
+export async function generateTargetMetrics(request: MetricsRequest): Promise<TargetMetric[]> {
+  const client = getOpenAIClient();
+  
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts } = request;
+
+  const avgScore = categoryScores.length > 0
+    ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
+    : 2.5;
+
+  const focusAreasStr = focusAreas.join(", ") || "digital transformation";
+  const initiativesStr = focusSubAreas.join(", ") || "process improvement";
+  const productsStr = selectedProducts.join(", ") || "BIM solutions";
+
+  const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return exactly 4 target metrics as a JSON array. No markdown, no explanation, just valid JSON.`;
+
+  const userPrompt = `Generate 4 measurable target metrics for this client engagement. Output valid JSON only.
+
+Context:
+- Maturity Score: ${avgScore.toFixed(1)}/5
+- Focus Areas: ${focusAreasStr}
+- Initiatives: ${initiativesStr}
+- Products: ${productsStr}
+
+Scale targets based on maturity (lower maturity = higher improvement potential):
+- Score 1-2: Target 35-50% improvements
+- Score 2.5-3.5: Target 25-35% improvements  
+- Score 3.5-5: Target 15-25% improvements
+
+Return exactly this JSON format (4 metrics):
+[
+  {"metric": "Short metric name", "target": "XX%"},
+  {"metric": "Short metric name", "target": "XX%"},
+  {"metric": "Short metric name", "target": "XX%"},
+  {"metric": "Short metric name", "target": "XX%"}
+]
+
+Choose metrics relevant to the focus areas. Examples: RFI Reduction, Design Error Reduction, Rework Reduction, Coordination Time Savings, File Search Time, Model Accuracy, Clash Resolution Rate, Documentation Time, Training ROI, Workflow Efficiency.`;
+
+  const response = await client.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
+    ],
+    max_tokens: 200,
+    temperature: 0.3
+  });
+
+  let content = response.choices[0]?.message?.content || "";
+  
+  // Clean up and parse JSON
+  content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+  
+  try {
+    const metrics = JSON.parse(content);
+    if (Array.isArray(metrics) && metrics.length >= 4) {
+      return metrics.slice(0, 4).map((m: any) => ({
+        metric: String(m.metric || "Improvement"),
+        target: String(m.target || "25%")
+      }));
+    }
+  } catch (e) {
+    console.error("Failed to parse metrics JSON:", e);
+  }
+  
+  // Fallback metrics based on focus areas
+  const targetPct = avgScore <= 2 ? "40%" : avgScore <= 3.5 ? "30%" : "20%";
+  return [
+    { metric: "Process Efficiency", target: targetPct },
+    { metric: "Error Reduction", target: targetPct },
+    { metric: "Time Savings", target: "25%" },
+    { metric: "Quality Improvement", target: "30%" }
+  ];
+}

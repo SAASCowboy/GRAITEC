@@ -316,6 +316,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
   const [generatedPlan, setGeneratedPlan] = useState<string>("");
+  const [isGeneratingMetrics, setIsGeneratingMetrics] = useState(false);
+  const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
 
   const handleGenerateAIOutcome = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -413,6 +415,49 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       setIsGeneratingPlan(false);
     }
   }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, toast]);
+
+  const handleGenerateMetrics = useCallback(async () => {
+    if (focusAreas.size === 0) return;
+    
+    setIsGeneratingMetrics(true);
+    try {
+      const response = await fetch('/api/generate-metrics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categoryScores: categoryScores.map(c => ({ 
+            category: c.category, 
+            score: c.score, 
+            maturityLevel: c.maturityLevel 
+          })),
+          focusAreas: Array.from(focusAreas),
+          focusSubAreas: Array.from(focusSubAreas),
+          selectedProducts: Array.from(selectedServices)
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.userMessage || errorData.error || 'Failed to generate metrics');
+      }
+      
+      const data = await response.json();
+      setGeneratedMetrics(data.metrics);
+      toast({
+        title: "Metrics Generated",
+        description: "AI has created target metrics based on your focus areas.",
+      });
+    } catch (error: any) {
+      console.error('AI metrics generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: error.message || "Unable to generate target metrics. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingMetrics(false);
+    }
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
@@ -654,18 +699,52 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         </div>
 
         <div>
-          <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#EB9105]" />
-            Target Outcomes
-          </h4>
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Award className="w-5 h-5 text-[#EB9105]" />
+              Target Outcomes
+            </h4>
+            {focusAreas.size > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateMetrics}
+                disabled={isGeneratingMetrics}
+                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                data-testid="button-generate-metrics"
+              >
+                {isGeneratingMetrics ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    Generate Metrics
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {SUCCESS_OUTCOMES.map((outcome, i) => (
-              <div key={i} className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-4 border border-slate-200">
-                <outcome.icon className="w-6 h-6 text-[#1E0F69] mb-2" />
-                <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
-                <div className="text-sm text-slate-600">{outcome.metric}</div>
-              </div>
-            ))}
+            {generatedMetrics.length > 0 ? (
+              generatedMetrics.map((outcome, i) => (
+                <div key={i} className="rounded-lg p-4 border bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20">
+                  <TrendingUp className="w-6 h-6 text-[#1E0F69] mb-2" />
+                  <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
+                  <div className="text-sm text-slate-600">{outcome.metric}</div>
+                </div>
+              ))
+            ) : (
+              SUCCESS_OUTCOMES.map((outcome, i) => (
+                <div key={i} className="rounded-lg p-4 border bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200">
+                  <outcome.icon className="w-6 h-6 text-[#1E0F69] mb-2" />
+                  <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
+                  <div className="text-sm text-slate-600">{outcome.metric}</div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
