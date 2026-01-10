@@ -108,15 +108,15 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const cadLevel = _getUsageLevel(['autocad']);
       const bimDays = _getDays(['revit', 'civil 3d']);
       const cadDays = _getDays(['autocad']);
-      const hasPowerPack = _hasUsage(['powerpack', 'graitec']);
+      const hasIDEATE = _hasUsage(['ideate', 'graitec']);
 
-      if (hasPowerPack) {
+      if (hasIDEATE) {
           score = 5;
-          rationale = `Excellent standards maturity detected. The team is actively using specialized productivity tools (GRAITEC PowerPack) alongside core BIM platforms. This indicates a focus on automation, consistent deliverables, and efficiency beyond out-of-the-box capabilities.`;
+          rationale = `Excellent standards maturity detected. The team is actively using specialized productivity tools (IDEATE by GRAITEC) alongside core BIM platforms. This indicates a focus on automation, consistent deliverables, and efficiency beyond out-of-the-box capabilities.`;
       }
       else if (bimLevel === 'High') {
           score = 3;
-          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. Implementing automation tools (like PowerPack) would elevate this to a refined, optimized workflow.`;
+          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. Implementing automation tools (like IDEATE) would elevate this to a refined, optimized workflow.`;
       }
       else if (bimLevel === 'Medium') {
           score = 3;
@@ -422,15 +422,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           condition: _hasUsage(['revit']),
           type: "product",
           price: 2495,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
-          text: "GRAITEC PowerPack for Revit",
-          description: "80+ productivity tools for Revit engineers and architects. • Advanced object selection with flexible filtering • Intelligent auto-numbering to prevent duplicates • Analytical model checking with visual disconnection detection • Family Manager for centralized library access • Dynamic Excel linking for BOM and data transfer • Structural reinforcement tools with auto bar bending details • Clone drawing tool for instant sheet replication",
-          shortDescription: "80+ Revit productivity tools",
-          condition: _hasUsage(['revit']),
-          type: "product",
-          price: 1800,
           scoreRange: [1, 5] as [number, number]
         },
         {
@@ -866,7 +857,7 @@ export const generateSuccessOutcomes = (
               metric: "Automation Level",
               current: bimDays > cadDays ? "BIM-capable" : "Manual processes",
               target: "80% automated schedules/tagging",
-              benchmark: "PowerPack users report 50% reduction in documentation time"
+              benchmark: "IDEATE users report 50% reduction in documentation time"
             },
             {
               metric: "Deliverable Consistency",
