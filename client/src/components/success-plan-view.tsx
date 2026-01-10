@@ -37,7 +37,32 @@ interface SuccessPlanViewProps {
   onOutcomeStatementChange: (statement: string) => void;
   focusAreas: Set<string>;
   flexSavings?: number;
+  touchedSliders: Set<string>;
 }
+
+const getSliderColor = (value: number, isTouched: boolean): string => {
+  if (!isTouched || value === 1) return "bg-slate-400";
+  if (value <= 2) return "bg-red-500";
+  if (value <= 3) return "bg-yellow-500";
+  if (value <= 4) return "bg-emerald-400";
+  return "bg-emerald-600";
+};
+
+const getScoreTextColor = (value: number, isTouched: boolean): string => {
+  if (!isTouched || value === 1) return "text-slate-400";
+  if (value <= 2) return "text-red-600";
+  if (value <= 3) return "text-yellow-600";
+  if (value <= 4) return "text-emerald-500";
+  return "text-emerald-700";
+};
+
+const getBadgeColor = (value: number, isTouched: boolean): string => {
+  if (!isTouched || value === 1) return "bg-slate-400 text-white";
+  if (value <= 2) return "bg-red-500 text-white";
+  if (value <= 3) return "bg-yellow-500 text-white";
+  if (value <= 4) return "bg-emerald-400 text-white";
+  return "bg-emerald-600 text-white";
+};
 
 const CATEGORY_ICONS: Record<string, any> = {
   "Model Management": Database,
@@ -163,7 +188,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0 }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders }: SuccessPlanViewProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -307,9 +332,10 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             <div className={`grid grid-cols-1 gap-4 ${focusAreas.size === 1 ? 'md:grid-cols-1 max-w-md' : focusAreas.size === 2 ? 'md:grid-cols-2 max-w-2xl' : focusAreas.size === 3 ? 'md:grid-cols-3' : focusAreas.size === 4 ? 'md:grid-cols-4' : 'md:grid-cols-5'}`}>
               {categoryScores.filter(cat => focusAreas.has(cat.category)).map((cat, i) => {
                 const Icon = cat.icon;
-                const scoreColor = cat.score <= 1 ? 'text-slate-400' : cat.score <= 2 ? 'text-red-600' : cat.score <= 3 ? 'text-yellow-600' : cat.score <= 4 ? 'text-emerald-500' : 'text-emerald-700';
-                const badgeColor = cat.score <= 1 ? 'bg-slate-400 text-white' : cat.score <= 2 ? 'bg-red-500 text-white' : cat.score <= 3 ? 'bg-yellow-500 text-white' : cat.score <= 4 ? 'bg-emerald-400 text-white' : 'bg-emerald-600 text-white';
-                const progressColor = cat.score <= 1 ? 'bg-slate-400' : cat.score <= 2 ? 'bg-red-500' : cat.score <= 3 ? 'bg-yellow-500' : cat.score <= 4 ? 'bg-emerald-400' : 'bg-emerald-600';
+                const isTouched = touchedSliders.has(cat.category);
+                const scoreColor = getScoreTextColor(cat.score, isTouched);
+                const badgeColor = getBadgeColor(cat.score, isTouched);
+                const progressColor = getSliderColor(cat.score, isTouched);
                 return (
                   <div key={i} className="bg-white rounded-lg p-4 border ring-2 ring-[#EB9105] border-[#EB9105] shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
