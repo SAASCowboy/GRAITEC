@@ -320,8 +320,9 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     flexCandidates: data.usage.flexCandidates,
     flexSavings,
     totalSeats: data.subscriptions.totalAssets,
-    focusSubAreas: Array.from(focusSubAreas)
-  }), [focusAreas, userScores, selectedServices, data, flexSavings, focusSubAreas]);
+    focusSubAreas: Array.from(focusSubAreas),
+    categoryScores: categoryScores.map(c => ({ category: c.category, score: c.score, maturityLevel: c.maturityLevel }))
+  }), [focusAreas, userScores, selectedServices, data, flexSavings, focusSubAreas, categoryScores]);
 
   const dynamicOutcome = useMemo(() => {
     return generateDynamicOutcome(outcomeContext);

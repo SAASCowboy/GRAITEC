@@ -8,360 +8,191 @@ export interface OutcomeContext {
   flexSavings?: number;
   totalSeats?: number;
   focusSubAreas?: string[];
+  categoryScores?: { category: string; score: number; maturityLevel: string }[];
 }
 
-interface OutcomeTemplate {
-  id: string;
-  focusArea: string;
-  maturityBand: 'low' | 'medium' | 'high';
-  purpose: string;
-  metric: string;
-  actionLever: string;
-  timebound: string;
-  tags: string[];
+type MaturityBand = 'foundation' | 'developing' | 'established' | 'advanced';
+
+function getMaturityBand(score: number): MaturityBand {
+  if (score <= 2) return 'foundation';
+  if (score <= 3) return 'developing';
+  if (score <= 4) return 'established';
+  return 'advanced';
 }
 
-const MATURITY_TARGETS: Record<'low' | 'medium' | 'high', { improvement: string; timeframe: string; stretch: string }> = {
-  low: { improvement: '40%', timeframe: '12 months', stretch: '50%' },
-  medium: { improvement: '25%', timeframe: '9 months', stretch: '35%' },
-  high: { improvement: '15%', timeframe: '6 months', stretch: '20%' }
+const TIMEFRAMES: Record<MaturityBand, string> = {
+  foundation: '12 months',
+  developing: '9 months',
+  established: '6 months',
+  advanced: '6 months'
 };
 
-const FOCUS_VERBS: Record<string, string[]> = {
-  'Model Management': ['streamline', 'optimize', 'standardize', 'accelerate', 'enhance'],
-  'Collaboration & Coordination': ['improve', 'strengthen', 'unify', 'integrate', 'synchronize'],
-  'CAD/BIM Standards': ['establish', 'enforce', 'implement', 'formalize', 'deploy'],
-  'Support and Training': ['develop', 'build', 'cultivate', 'expand', 'empower'],
-  'Project Delivery': ['accelerate', 'optimize', 'enhance', 'transform', 'elevate']
+const IMPROVEMENT_TARGETS: Record<MaturityBand, string> = {
+  foundation: '40%',
+  developing: '30%',
+  established: '20%',
+  advanced: '15%'
 };
 
-const PURPOSE_TEMPLATES: Record<string, string[]> = {
-  'Model Management': [
-    'Achieve enterprise-wide model management excellence',
-    'Transform model lifecycle management practices',
-    'Establish industry-leading model governance',
-    'Optimize model creation and maintenance workflows',
-    'Streamline design-to-production model pipelines'
-  ],
-  'Collaboration & Coordination': [
-    'Enable seamless cross-functional collaboration',
-    'Establish real-time project coordination capabilities',
-    'Transform team collaboration through cloud adoption',
-    'Unify design review and approval workflows',
-    'Build connected project delivery ecosystems'
-  ],
-  'CAD/BIM Standards': [
-    'Implement organization-wide BIM standards compliance',
-    'Establish automated quality assurance frameworks',
-    'Deploy consistent design standards across teams',
-    'Formalize CAD/BIM governance policies',
-    'Create industry-compliant documentation standards'
-  ],
-  'Support and Training': [
-    'Build a center of excellence for design technology',
-    'Develop comprehensive skills development programs',
-    'Cultivate internal expertise and knowledge sharing',
-    'Establish continuous learning frameworks',
-    'Create sustainable competency development paths'
-  ],
-  'Project Delivery': [
-    'Accelerate project delivery timelines significantly',
-    'Transform project execution efficiency',
-    'Optimize end-to-end project workflows',
-    'Achieve measurable delivery performance gains',
-    'Establish predictable project outcomes'
-  ]
-};
-
-const METRIC_TEMPLATES: Record<string, Record<'low' | 'medium' | 'high', string[]>> = {
-  'Model Management': {
-    low: [
-      'reducing model rework by {improvement} through standardized templates',
-      'decreasing design revision cycles by {improvement}',
-      'cutting model-related errors by {improvement} via automated validation'
-    ],
-    medium: [
-      'improving model reuse rates by {improvement}',
-      'accelerating model production by {improvement}',
-      'reducing model review time by {improvement}'
-    ],
-    high: [
-      'achieving {improvement} faster model updates',
-      'optimizing model performance by {improvement}',
-      'enhancing model accuracy by {improvement}'
-    ]
+const FOCUS_AREA_METRICS: Record<string, { metric: string; action: string }> = {
+  'Model Management': { 
+    metric: 'model rework reduction', 
+    action: 'standardized data environment workflows' 
   },
-  'Collaboration & Coordination': {
-    low: [
-      'reducing RFI volume by {improvement} through improved coordination',
-      'decreasing coordination conflicts by {improvement}',
-      'cutting design coordination time by {improvement}'
-    ],
-    medium: [
-      'improving team response times by {improvement}',
-      'accelerating review cycles by {improvement}',
-      'reducing communication delays by {improvement}'
-    ],
-    high: [
-      'achieving {improvement} faster decision-making',
-      'optimizing coordination meetings by {improvement}',
-      'enhancing cross-team visibility by {improvement}'
-    ]
+  'Collaboration & Coordination': { 
+    metric: 'coordination efficiency', 
+    action: 'cloud-based collaboration and clash detection' 
   },
-  'CAD/BIM Standards': {
-    low: [
-      'achieving {improvement} standards compliance across projects',
-      'reducing non-compliant deliverables by {improvement}',
-      'establishing {improvement} automated quality gates'
-    ],
-    medium: [
-      'improving template adoption by {improvement}',
-      'accelerating standards deployment by {improvement}',
-      'reducing quality issues by {improvement}'
-    ],
-    high: [
-      'achieving {improvement} first-pass quality rates',
-      'optimizing compliance checking by {improvement}',
-      'enhancing standards governance by {improvement}'
-    ]
+  'CAD/BIM Standards': { 
+    metric: 'standards compliance', 
+    action: 'automated quality control and templates' 
   },
-  'Support and Training': {
-    low: [
-      'reducing support ticket volume by {improvement} through training',
-      'decreasing onboarding time by {improvement}',
-      'building competency in {improvement} of critical workflows'
-    ],
-    medium: [
-      'improving tool proficiency by {improvement}',
-      'accelerating skill development by {improvement}',
-      'reducing training gaps by {improvement}'
-    ],
-    high: [
-      'achieving {improvement} higher productivity per user',
-      'optimizing knowledge transfer by {improvement}',
-      'enhancing self-sufficiency by {improvement}'
-    ]
+  'Support and Training': { 
+    metric: 'team proficiency', 
+    action: 'structured training and certification programs' 
   },
-  'Project Delivery': {
-    low: [
-      'reducing project delays by {improvement}',
-      'decreasing delivery cycle time by {improvement}',
-      'cutting project overruns by {improvement}'
-    ],
-    medium: [
-      'improving on-time delivery by {improvement}',
-      'accelerating milestone completion by {improvement}',
-      'reducing rework cycles by {improvement}'
-    ],
-    high: [
-      'achieving {improvement} faster project completion',
-      'optimizing resource utilization by {improvement}',
-      'enhancing predictability by {improvement}'
-    ]
+  'Project Delivery': { 
+    metric: 'delivery timeline', 
+    action: 'digital project delivery optimization' 
   }
 };
 
-const SERVICE_ACTION_LEVERS: Record<string, string[]> = {
-  'IDEATE by GRAITEC': [
-    'leveraging IDEATE automation for Revit workflows',
-    'implementing IDEATE productivity tools',
-    'deploying IDEATE for enhanced Revit capabilities',
-    'utilizing IDEATE productivity enhancements',
-    'implementing IDEATE workflow automation'
-  ],
-  'BIM Collaborate Pro': [
-    'implementing cloud-based collaboration with BIM Collaborate Pro',
-    'establishing real-time coordination through ACC',
-    'deploying centralized project management'
-  ],
-  'Autodesk Docs': [
-    'centralizing document management with Autodesk Docs',
-    'implementing cloud-based file sharing',
-    'deploying connected document workflows'
-  ],
-  'Training': [
-    'through comprehensive training programs',
-    'via structured competency development',
-    'with targeted skills workshops'
-  ],
-  'BIM Standards Development': [
-    'by implementing formal BIM standards',
-    'through standardized workflows and templates',
-    'via governance frameworks and quality gates'
-  ],
-  'Support Services': [
-    'with dedicated technical support resources',
-    'through proactive support engagement',
-    'via enhanced support coverage'
-  ],
-  'Flex Optimization': [
-    'by optimizing Flex token utilization',
-    'through strategic license management',
-    'via usage-based licensing strategies'
-  ]
-};
-
-const TIMEBOUND_TEMPLATES = [
-  'within {timeframe}',
-  'over the next {timeframe}',
-  'achieving results in {timeframe}',
-  'with measurable outcomes in {timeframe}',
-  'targeting completion within {timeframe}'
-];
-
-function getMaturityBand(score: number): 'low' | 'medium' | 'high' {
-  if (score <= 2) return 'low';
-  if (score <= 3.5) return 'medium';
-  return 'high';
-}
-
-function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function pickDeterministic<T>(arr: T[], seed: number): T {
-  return arr[seed % arr.length];
-}
-
-function detectProducts(services: string[]): string[] {
-  const products: string[] = [];
-  const serviceStr = services.join(' ').toLowerCase();
+function getProductCategories(selectedServices: string[]): { graitec: string[]; autodesk: string[] } {
+  const graitec: string[] = [];
+  const autodesk: string[] = [];
   
-  if (serviceStr.includes('ideate') || serviceStr.includes('powerpack')) products.push('IDEATE by GRAITEC');
-  if (serviceStr.includes('bim collaborate') || serviceStr.includes('acc')) products.push('BIM Collaborate Pro');
-  if (serviceStr.includes('docs') || serviceStr.includes('document')) products.push('Autodesk Docs');
-  if (serviceStr.includes('training') || serviceStr.includes('workshop')) products.push('Training');
-  if (serviceStr.includes('standard') || serviceStr.includes('template')) products.push('BIM Standards Development');
-  if (serviceStr.includes('support')) products.push('Support Services');
-  if (serviceStr.includes('flex')) products.push('Flex Optimization');
-  
-  return products;
-}
-
-function calculateUsageMetrics(flexCandidates: FlexCandidate[]): { totalDays: number; topProducts: string[]; candidateCount: number } {
-  const productCounts: Record<string, number> = {};
-  let totalDays = 0;
-  
-  flexCandidates.forEach(candidate => {
-    totalDays += candidate.daysUsed || 0;
-    if (candidate.product) {
-      productCounts[candidate.product] = (productCounts[candidate.product] || 0) + 1;
+  selectedServices.forEach(service => {
+    if (service.toLowerCase().includes('graitec') || 
+        service.toLowerCase().includes('ideate') ||
+        service.toLowerCase().includes('powerpack') ||
+        service.toLowerCase().includes('asa premium')) {
+      graitec.push(service);
+    } else {
+      autodesk.push(service);
     }
   });
   
-  const topProducts = Object.entries(productCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([name]) => name);
-  
-  return { totalDays, topProducts, candidateCount: flexCandidates.length };
+  return { graitec, autodesk };
+}
+
+function formatProductList(products: string[]): string {
+  if (products.length === 0) return '';
+  if (products.length === 1) return products[0];
+  if (products.length === 2) return `${products[0]} and ${products[1]}`;
+  return `${products.slice(0, -1).join(', ')}, and ${products[products.length - 1]}`;
 }
 
 export function generateDynamicOutcome(context: OutcomeContext): string {
-  const { focusAreas, userScores, selectedServices, flexCandidates, flexSavings, focusSubAreas } = context;
+  const { focusAreas, categoryScores, selectedServices, flexSavings, focusSubAreas } = context;
   
   const focusAreasList = Array.from(focusAreas);
+  
   if (focusAreasList.length === 0) {
-    return 'Select focus areas on the Dashboard to generate a customized outcome statement aligned with your strategic priorities.';
+    return 'Select focus areas on the Dashboard to generate a customized outcome statement.';
   }
-  
+
+  // Determine primary focus area and its score
   const primaryFocus = focusAreasList[0];
-  const secondaryFocus = focusAreasList[1];
-  const primaryScore = userScores[primaryFocus] || 2;
-  const primaryBand = getMaturityBand(primaryScore);
-  const targets = MATURITY_TARGETS[primaryBand];
+  const primaryScore = categoryScores?.find(c => c.category === primaryFocus);
+  const maturityBand = primaryScore ? getMaturityBand(primaryScore.score) : 'developing';
+  const timeframe = TIMEFRAMES[maturityBand];
+  const improvement = IMPROVEMENT_TARGETS[maturityBand];
   
-  const detectedProducts = detectProducts(selectedServices);
-  const usageMetrics = calculateUsageMetrics(flexCandidates);
+  // Get metrics for focus areas
+  const primaryMetrics = FOCUS_AREA_METRICS[primaryFocus] || { metric: 'operational efficiency', action: 'process optimization' };
   
-  const seed = focusAreasList.length + Math.floor(primaryScore * 10) + selectedServices.length;
+  // Build the outcome statement
+  let statement = `Within ${timeframe}, achieve <strong>${improvement}</strong> improvement in <strong>${primaryMetrics.metric}</strong> through ${primaryMetrics.action}`;
   
-  const purposes = PURPOSE_TEMPLATES[primaryFocus] || PURPOSE_TEMPLATES['Project Delivery'];
-  const purpose = pickDeterministic(purposes, seed);
-  
-  const metrics = METRIC_TEMPLATES[primaryFocus]?.[primaryBand] || METRIC_TEMPLATES['Project Delivery'][primaryBand];
-  let metric = pickDeterministic(metrics, seed + 1);
-  metric = metric.replace('{improvement}', targets.improvement);
-  
-  let actionLever = '';
-  if (detectedProducts.length > 0) {
-    const primaryProduct = detectedProducts[0];
-    const levers = SERVICE_ACTION_LEVERS[primaryProduct] || SERVICE_ACTION_LEVERS['Training'];
-    actionLever = pickDeterministic(levers, seed + 2);
-  } else if (selectedServices.length > 0) {
-    actionLever = `through ${selectedServices[0].toLowerCase()} implementation`;
-  } else {
-    actionLever = 'through strategic workflow optimization';
+  // Add secondary focus area if present
+  if (focusAreasList.length > 1) {
+    const secondaryFocus = focusAreasList[1];
+    const secondaryMetrics = FOCUS_AREA_METRICS[secondaryFocus];
+    if (secondaryMetrics) {
+      statement += ` while enhancing <strong>${secondaryMetrics.metric}</strong>`;
+    }
   }
   
-  const timeboundTemplate = pickDeterministic(TIMEBOUND_TEMPLATES, seed + 3);
-  const timebound = timeboundTemplate.replace('{timeframe}', targets.timeframe);
+  // Add selected products
+  const { graitec, autodesk } = getProductCategories(selectedServices);
+  const allProducts = [...graitec, ...autodesk];
   
-  let statement = `${purpose} by ${metric} ${actionLever}, ${timebound}.`;
-  
-  if (secondaryFocus && focusAreasList.length > 1) {
-    const secondaryScore = userScores[secondaryFocus] || 2;
-    const secondaryBand = getMaturityBand(secondaryScore);
-    const secondaryTargets = MATURITY_TARGETS[secondaryBand];
-    const secondaryMetrics = METRIC_TEMPLATES[secondaryFocus]?.[secondaryBand] || METRIC_TEMPLATES['Project Delivery'][secondaryBand];
-    let secondaryMetric = pickDeterministic(secondaryMetrics, seed + 4);
-    secondaryMetric = secondaryMetric.replace('{improvement}', secondaryTargets.improvement);
-    
-    statement += ` Additionally, ${secondaryMetric}.`;
+  if (allProducts.length > 0) {
+    const productList = formatProductList(allProducts.slice(0, 3));
+    statement += `, leveraging <strong>${productList}</strong>`;
   }
   
+  // Add focus sub-areas as bold key initiatives
   if (focusSubAreas && focusSubAreas.length > 0) {
-    const boldAreas = focusSubAreas.map(area => `<strong>${area}</strong>`);
-    const areasList = boldAreas.join(', ');
-    statement += ` Key focus areas include: ${areasList}.`;
+    const subAreasList = focusSubAreas.slice(0, 3).map(area => `<strong>${area}</strong>`);
+    statement += `, with key initiatives in ${subAreasList.join(', ')}`;
   }
   
+  // Add flex savings if significant
   if (flexSavings && flexSavings > 0) {
-    statement += ` This approach targets $${flexSavings.toLocaleString()} in annual Flex token optimization.`;
-  } else if (usageMetrics.candidateCount > 0) {
-    statement += ` Analysis identified ${usageMetrics.candidateCount} Flex optimization candidates across ${usageMetrics.topProducts.slice(0, 2).join(' and ') || 'key products'}.`;
+    statement += `, targeting <strong>$${flexSavings.toLocaleString()}</strong> in annual Flex token optimization`;
   }
+  
+  statement += '.';
   
   return statement;
 }
 
-export function generateOutcomeVariations(context: OutcomeContext, count: number = 3): string[] {
-  const variations: string[] = [];
-  const { focusAreas, userScores, selectedServices } = context;
+export function generateOutcomeVariations(context: OutcomeContext, count: number = 5): string[] {
+  const { focusAreas, categoryScores, selectedServices, flexSavings, focusSubAreas } = context;
   
   const focusAreasList = Array.from(focusAreas);
   if (focusAreasList.length === 0) return [];
   
+  const variations: string[] = [];
+  const primaryFocus = focusAreasList[0];
+  const primaryScore = categoryScores?.find(c => c.category === primaryFocus);
+  const maturityBand = primaryScore ? getMaturityBand(primaryScore.score) : 'developing';
+  
+  const timeframes = ['6 months', '9 months', '12 months'];
+  const improvements = ['20%', '25%', '30%', '35%', '40%'];
+  
+  const { graitec, autodesk } = getProductCategories(selectedServices);
+  const allProducts = [...graitec, ...autodesk];
+  const productPhrase = allProducts.length > 0 
+    ? `, powered by <strong>${formatProductList(allProducts.slice(0, 2))}</strong>` 
+    : '';
+  
+  const subAreasPhrase = focusSubAreas && focusSubAreas.length > 0
+    ? `, focusing on <strong>${focusSubAreas[0]}</strong>`
+    : '';
+  
+  const flexPhrase = flexSavings && flexSavings > 0
+    ? ` and <strong>$${flexSavings.toLocaleString()}</strong> annual savings`
+    : '';
+
   for (let i = 0; i < count; i++) {
-    const primaryFocus = focusAreasList[i % focusAreasList.length];
-    const primaryScore = userScores[primaryFocus] || 2;
-    const primaryBand = getMaturityBand(primaryScore);
-    const targets = MATURITY_TARGETS[primaryBand];
+    const timeframe = timeframes[i % timeframes.length];
+    const improvement = improvements[i % improvements.length];
+    const primaryMetrics = FOCUS_AREA_METRICS[focusAreasList[i % focusAreasList.length]] || FOCUS_AREA_METRICS[primaryFocus];
     
-    const purposes = PURPOSE_TEMPLATES[primaryFocus] || PURPOSE_TEMPLATES['Project Delivery'];
-    const purpose = purposes[i % purposes.length];
+    let variation = '';
     
-    const metrics = METRIC_TEMPLATES[primaryFocus]?.[primaryBand] || METRIC_TEMPLATES['Project Delivery'][primaryBand];
-    let metric = metrics[i % metrics.length];
-    metric = metric.replace('{improvement}', targets.improvement);
-    
-    const detectedProducts = detectProducts(selectedServices);
-    let actionLever = 'through strategic optimization initiatives';
-    if (detectedProducts.length > i) {
-      const levers = SERVICE_ACTION_LEVERS[detectedProducts[i]] || SERVICE_ACTION_LEVERS['Training'];
-      actionLever = levers[0];
+    switch (i % 5) {
+      case 0:
+        variation = `Deliver <strong>${improvement}</strong> ${primaryMetrics.metric} gains within ${timeframe} through ${primaryMetrics.action}${productPhrase}${subAreasPhrase}${flexPhrase}.`;
+        break;
+      case 1:
+        variation = `Within ${timeframe}, transform ${primaryMetrics.metric} by <strong>${improvement}</strong> via ${primaryMetrics.action}${productPhrase}${flexPhrase}.`;
+        break;
+      case 2:
+        variation = `Achieve <strong>${improvement}</strong> improvement in ${primaryMetrics.metric} over ${timeframe}${productPhrase}${subAreasPhrase}.`;
+        break;
+      case 3:
+        variation = `Target <strong>${improvement}</strong> ${primaryMetrics.metric} enhancement within ${timeframe} using ${primaryMetrics.action}${productPhrase}${flexPhrase}.`;
+        break;
+      case 4:
+        variation = `Drive <strong>${improvement}</strong> gains in ${primaryMetrics.metric} by ${timeframe} through ${primaryMetrics.action}${subAreasPhrase}${flexPhrase}.`;
+        break;
     }
     
-    const timebound = TIMEBOUND_TEMPLATES[i % TIMEBOUND_TEMPLATES.length].replace('{timeframe}', targets.timeframe);
-    
-    variations.push(`${purpose} by ${metric} ${actionLever}, ${timebound}.`);
+    variations.push(variation);
   }
   
   return variations;
 }
-
-export const OUTCOME_TEMPLATE_COUNT = 
-  Object.keys(PURPOSE_TEMPLATES).length * 5 * 
-  3 * 3 * 
-  Object.keys(SERVICE_ACTION_LEVERS).length * 3 * 
-  TIMEBOUND_TEMPLATES.length;
