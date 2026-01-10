@@ -27,7 +27,7 @@ import {
   Sparkles
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
+import { getOptimizerRecommendations, calculateSectionScore } from "@/lib/optimizer-logic";
 import { generateDynamicOutcome, generateOutcomeVariations } from "@/lib/outcome-generator";
 
 interface SuccessPlanViewProps {
@@ -41,28 +41,32 @@ interface SuccessPlanViewProps {
   touchedSliders: Set<string>;
 }
 
-const getSliderColorVariant = (value: number, isTouched: boolean): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
-  if (!isTouched || value === 1) return "grey";
+const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
   if (value <= 2) return "red";
   if (value <= 3) return "yellow";
   if (value <= 4) return "lightgreen";
   return "green";
 };
 
-const getScoreTextColor = (value: number, isTouched: boolean): string => {
-  if (!isTouched || value === 1) return "text-slate-400";
+const getScoreTextColor = (value: number): string => {
   if (value <= 2) return "text-red-600";
   if (value <= 3) return "text-yellow-600";
   if (value <= 4) return "text-emerald-500";
   return "text-emerald-700";
 };
 
-const getBadgeColor = (value: number, isTouched: boolean): string => {
-  if (!isTouched || value === 1) return "bg-slate-400 text-white";
+const getBadgeColor = (value: number): string => {
   if (value <= 2) return "bg-red-500 text-white";
   if (value <= 3) return "bg-yellow-500 text-white";
   if (value <= 4) return "bg-emerald-400 text-white";
   return "bg-emerald-600 text-white";
+};
+
+const getMaturityLabel = (score: number): string => {
+  if (score <= 2) return "Needs Attention";
+  if (score <= 3) return "Opportunity";
+  if (score <= 4) return "Developing";
+  return "Optimized";
 };
 
 const CATEGORY_ICONS: Record<string, any> = {
@@ -199,19 +203,23 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   }, [recommendations, selectedServices]);
 
   const categoryScores = useMemo(() => {
-    return recommendations.map(cat => ({
-      category: cat.title,
-      score: userScores[cat.title] || 1,
-      maturityLevel: getMaturirtyLevel(userScores[cat.title] || 1),
-      icon: CATEGORY_ICONS[cat.title] || Layers
-    }));
-  }, [recommendations, userScores]);
+    return recommendations.map(cat => {
+      const { score: dataScore } = calculateSectionScore(cat.title, data);
+      const userScore = userScores[cat.title] || 1;
+      const weightedScore = Math.round(((dataScore + (userScore * 2)) / 3) * 10) / 10;
+      return {
+        category: cat.title,
+        score: weightedScore,
+        maturityLevel: getMaturityLabel(weightedScore),
+        icon: CATEGORY_ICONS[cat.title] || Layers
+      };
+    });
+  }, [recommendations, userScores, data]);
 
   const overallMaturity = useMemo(() => {
-    const scores = Object.values(userScores);
-    if (scores.length === 0) return 1;
-    return scores.reduce((a, b) => a + b, 0) / scores.length;
-  }, [userScores]);
+    if (categoryScores.length === 0) return 1;
+    return categoryScores.reduce((sum, cat) => sum + cat.score, 0) / categoryScores.length;
+  }, [categoryScores]);
 
   const [variationIndex, setVariationIndex] = useState(0);
 
@@ -333,10 +341,9 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             <div className={`grid grid-cols-1 gap-4 ${focusAreas.size === 1 ? 'md:grid-cols-1 max-w-md' : focusAreas.size === 2 ? 'md:grid-cols-2 max-w-2xl' : focusAreas.size === 3 ? 'md:grid-cols-3' : focusAreas.size === 4 ? 'md:grid-cols-4' : 'md:grid-cols-5'}`}>
               {categoryScores.filter(cat => focusAreas.has(cat.category)).map((cat, i) => {
                 const Icon = cat.icon;
-                const isTouched = touchedSliders.has(cat.category);
-                const scoreColor = getScoreTextColor(cat.score, isTouched);
-                const badgeColor = getBadgeColor(cat.score, isTouched);
-                const sliderColor = getSliderColorVariant(cat.score, isTouched);
+                const scoreColor = getScoreTextColor(cat.score);
+                const badgeColor = getBadgeColor(cat.score);
+                const sliderColor = getSliderColorVariant(cat.score);
                 return (
                   <div key={i} className="bg-white rounded-lg p-4 border ring-2 ring-[#EB9105] border-[#EB9105] shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
@@ -627,14 +634,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       </div>
     </div>
   );
-}
-
-function getMaturirtyLevel(score: number): string {
-  if (score <= 1) return "Initial";
-  if (score <= 2) return "Developing";
-  if (score <= 3) return "Defined";
-  if (score <= 4) return "Managed";
-  return "Optimized";
 }
 
 function getActionForCategory(category: string, level: "foundation" | "development" | "optimization"): string {
