@@ -26,14 +26,12 @@ import {
   FileCheck,
   Rocket,
   Shield,
-  Sparkles,
   Info,
   Loader2,
   Wand2
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations, calculateSectionScore } from "@/lib/optimizer-logic";
-import { generateDynamicOutcome, generateOutcomeVariations } from "@/lib/outcome-generator";
 import { useToast } from "@/hooks/use-toast";
 
 interface SuccessPlanViewProps {
@@ -315,41 +313,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     return categoryScores.reduce((sum, cat) => sum + cat.score, 0) / categoryScores.length;
   }, [categoryScores]);
 
-  const [variationIndex, setVariationIndex] = useState(0);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
-
-  const outcomeContext = useMemo(() => ({
-    focusAreas,
-    userScores,
-    selectedServices: Array.from(selectedServices),
-    flexCandidates: data.usage.flexCandidates,
-    flexSavings,
-    totalSeats: data.subscriptions.totalAssets,
-    focusSubAreas: Array.from(focusSubAreas),
-    categoryScores: categoryScores.map(c => ({ category: c.category, score: c.score, maturityLevel: c.maturityLevel }))
-  }), [focusAreas, userScores, selectedServices, data, flexSavings, focusSubAreas, categoryScores]);
-
-  const dynamicOutcome = useMemo(() => {
-    return generateDynamicOutcome(outcomeContext);
-  }, [outcomeContext]);
-
-  const outcomeVariations = useMemo(() => {
-    return generateOutcomeVariations(outcomeContext, 10);
-  }, [outcomeContext]);
-
-  useEffect(() => {
-    if (focusAreas.size > 0) {
-      onOutcomeStatementChange(dynamicOutcome);
-    }
-    setVariationIndex(0);
-  }, [dynamicOutcome, focusAreas.size, onOutcomeStatementChange]);
-
-  const handleGenerateNewOutcome = useCallback(() => {
-    if (outcomeVariations.length === 0) return;
-    const nextIndex = (variationIndex + 1) % outcomeVariations.length;
-    setVariationIndex(nextIndex);
-    onOutcomeStatementChange(outcomeVariations[nextIndex]);
-  }, [outcomeVariations, variationIndex, onOutcomeStatementChange]);
 
   const handleGenerateAIOutcome = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -595,38 +559,26 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Outcome Statement
             </h4>
             {focusAreas.size > 0 && (
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleGenerateNewOutcome}
-                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                  data-testid="button-outcome-generator"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Quick Generate
-                </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleGenerateAIOutcome}
-                  disabled={isGeneratingAI}
-                  className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
-                  data-testid="button-ai-outcome-generator"
-                >
-                  {isGeneratingAI ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="w-4 h-4" />
-                      AI Generate
-                    </>
-                  )}
-                </Button>
-              </div>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleGenerateAIOutcome}
+                disabled={isGeneratingAI}
+                className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
+                data-testid="button-ai-outcome-generator"
+              >
+                {isGeneratingAI ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    AI Generate
+                  </>
+                )}
+              </Button>
             )}
           </div>
           <p className="text-sm text-slate-600 mb-4">
