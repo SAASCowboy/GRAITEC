@@ -169,7 +169,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       if (vaultDays > 50) {
         findings.push({
           category: "Manufacturing",
-          insight: "Strong Vault adoption detected. GRAITEC PowerPack for Vault adds watermarking, status-based file restrictions, batch PDF export, and advanced search capabilities."
+          insight: "Strong Vault adoption detected. Consider optimizing Vault workflows with advanced automation, custom lifecycle states, and integration tools for improved data governance."
         });
       }
       

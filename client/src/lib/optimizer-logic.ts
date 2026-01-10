@@ -108,15 +108,10 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const cadLevel = _getUsageLevel(['autocad']);
       const bimDays = _getDays(['revit', 'civil 3d']);
       const cadDays = _getDays(['autocad']);
-      const hasPowerPack = _hasUsage(['powerpack', 'graitec']);
 
-      if (hasPowerPack) {
-          score = 5;
-          rationale = `Excellent standards maturity detected. The team is actively using specialized productivity tools (GRAITEC PowerPack) alongside core BIM platforms. This indicates a focus on automation, consistent deliverables, and efficiency beyond out-of-the-box capabilities.`;
-      }
-      else if (bimLevel === 'High') {
-          score = 3;
-          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. Implementing automation tools (like PowerPack) would elevate this to a refined, optimized workflow.`;
+      if (bimLevel === 'High') {
+          score = 4;
+          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a well-defined environment with established standards and workflows. Consider implementing productivity add-ons to further optimize documentation and automate repetitive tasks.`;
       }
       else if (bimLevel === 'Medium') {
           score = 3;
@@ -252,16 +247,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           price: 4500,
           scoreRange: [2, 4] as [number, number]
         },
-        {
-          text: "GRAITEC PowerPack for Vault",
-          description: "20+ productivity tools including file/folder property sync, automated job processing (IDW→PDF/DWG), custom watermarking, status change controls, and configuration reports. Automates repetitive admin tasks and improves data governance across engineering teams.",
-          shortDescription: "Advanced Vault automation tools",
-          condition: _hasUsage(['vault']),
-          type: "product",
-          price: 2400,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
+                {
           text: "ACC Advanced Administration",
           description: "Training for BIM managers on advanced ACC features: custom attributes, automated workflows, API integrations, and enterprise-level permission management.",
           shortDescription: "Master advanced cloud administration",
@@ -424,16 +410,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           price: 2495,
           scoreRange: [1, 5] as [number, number]
         },
-        {
-          text: "GRAITEC PowerPack for Revit",
-          description: "80+ productivity tools for Revit engineers and architects. • Advanced object selection with flexible filtering • Intelligent auto-numbering to prevent duplicates • Analytical model checking with visual disconnection detection • Family Manager for centralized library access • Dynamic Excel linking for BOM and data transfer • Structural reinforcement tools with auto bar bending details • Clone drawing tool for instant sheet replication",
-          shortDescription: "80+ Revit productivity tools",
-          condition: _hasUsage(['revit']),
-          type: "product",
-          price: 1800,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
+                {
           text: "GRAITEC Advance Design",
           description: "Industry-leading FEM structural analysis software. • Materials: Steel, concrete, timber, masonry, composites • Standards: Eurocode, AISC, ACI, CSA compliance • Multi-core solver for static, dynamic, seismic analysis • Bi-directional Revit sync via BIM Connect • Automated load generation: wind, snow, seismic, traffic • Solar panel structure generators for PV projects • Comprehensive post-processing with reinforcement drawings",
           shortDescription: "FEM structural analysis & design",
@@ -442,16 +419,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           price: 4200,
           scoreRange: [1, 5] as [number, number]
         },
-        {
-          text: "GRAITEC PowerPack for Advance Steel",
-          description: "60+ productivity features for steel detailing. • Complex beam types: castellated, cellular, corrugated • Cage ladders with multiple exit options • Platform cover creator for grating and plates • Tower builder for telecom and transmission structures • Advanced stair and railing module • IGES/STEP export for CNC fabrication • 87% of users report increased ROI",
-          shortDescription: "Enhanced steel detailing & fabrication",
-          condition: _hasUsage(['advance steel']),
-          type: "product",
-          price: 1500,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
+                {
           text: "Strucsoft MWF Pro Metal by GRAITEC",
           description: "Industry-leading Revit plugin for light gauge steel framing. • Template-driven one-click framing for walls, floors, roofs • Automatic MEP clash detection and resolution • Pre-loaded libraries: ClarkDietrich, CEMCO, iSPAN, MarinoWARE • Auto-frame around openings and penetrations • Direct CNC export: Howick, Pinnacle, FRAMECAD • Shop drawings with BOM and 3D previews • 22% field productivity increase reported",
           shortDescription: "Automated LGS framing for Revit",
@@ -469,25 +437,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           price: 3500,
           scoreRange: [1, 5] as [number, number]
         },
-        {
-          text: "GRAITEC PowerPack for Inventor",
-          description: "Productivity toolkit for Inventor users. • iCopy Drawings for batch title block replacement • Geometry simplification for downstream use • Advanced BOM management and export • Streamlined design-to-manufacturing workflows • Batch processing for repetitive tasks • Accelerated documentation generation",
-          shortDescription: "Inventor productivity add-ons",
-          condition: _hasUsage(['inventor']),
-          type: "product",
-          price: 1200,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
-          text: "GRAITEC PowerPack for AutoCAD",
-          description: "Productivity tools for AutoCAD workflows. • Enhanced batch plotting with preselection • Advanced file naming and output control • Improved connectivity with Inventor, SolidWorks, CATIA • Automated file reloading on external changes • Streamlined drawing production • Cross-platform collaboration tools",
-          shortDescription: "AutoCAD productivity & batch tools",
-          condition: _hasUsage(['autocad']),
-          type: "product",
-          price: 1200,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
+                {
           text: "Autodesk Revit",
           description: "Industry-standard BIM authoring software for architectural, structural, and MEP design. Parametric modeling, documentation, and collaboration in a single platform.",
           shortDescription: "BIM authoring for AEC projects",
@@ -866,7 +816,7 @@ export const generateSuccessOutcomes = (
               metric: "Automation Level",
               current: bimDays > cadDays ? "BIM-capable" : "Manual processes",
               target: "80% automated schedules/tagging",
-              benchmark: "PowerPack users report 50% reduction in documentation time"
+              benchmark: "Productivity tools report 50% reduction in documentation time"
             },
             {
               metric: "Deliverable Consistency",

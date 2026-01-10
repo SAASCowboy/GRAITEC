@@ -166,12 +166,7 @@ const SERVICE_ACTION_LEVERS: Record<string, string[]> = {
     'implementing IDEATE productivity tools',
     'deploying IDEATE for enhanced Revit capabilities'
   ],
-  'PowerPack for Revit': [
-    'utilizing PowerPack productivity enhancements',
-    'implementing PowerPack workflow automation',
-    'deploying PowerPack tools for efficiency gains'
-  ],
-  'BIM Collaborate Pro': [
+    'BIM Collaborate Pro': [
     'implementing cloud-based collaboration with BIM Collaborate Pro',
     'establishing real-time coordination through ACC',
     'deploying centralized project management'
@@ -230,8 +225,7 @@ function detectProducts(services: string[]): string[] {
   const serviceStr = services.join(' ').toLowerCase();
   
   if (serviceStr.includes('ideate')) products.push('IDEATE by GRAITEC');
-  if (serviceStr.includes('powerpack')) products.push('PowerPack for Revit');
-  if (serviceStr.includes('bim collaborate') || serviceStr.includes('acc')) products.push('BIM Collaborate Pro');
+    if (serviceStr.includes('bim collaborate') || serviceStr.includes('acc')) products.push('BIM Collaborate Pro');
   if (serviceStr.includes('docs') || serviceStr.includes('document')) products.push('Autodesk Docs');
   if (serviceStr.includes('training') || serviceStr.includes('workshop')) products.push('Training');
   if (serviceStr.includes('standard') || serviceStr.includes('template')) products.push('BIM Standards Development');
