@@ -34,6 +34,7 @@ export default function Dashboard() {
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
   const [outcomeStatement, setOutcomeStatement] = useState<string>("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards.");
+  const [cadBimSubAreas, setCadBimSubAreas] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -49,6 +50,7 @@ export default function Dashboard() {
       setHideFlex(false); // Reset flex filter
       setTouchedSliders(new Set()); // Reset touched sliders
       setFocusAreas(new Set()); // Reset focus areas
+      setCadBimSubAreas(new Set()); // Reset CAD/BIM sub-areas
       setOutcomeStatement("Within 12 months, reduce design coordination time by 30% and RFI volume by 40% through standardized BIM workflows and cloud collaboration, enabling the team to deliver projects 15% faster while maintaining quality standards."); // Reset outcome statement
       toast({
         title: "Analysis Complete",
@@ -269,6 +271,8 @@ export default function Dashboard() {
                     focusAreas={focusAreas}
                     flexSavings={optimizedBudget}
                     touchedSliders={touchedSliders}
+                    cadBimSubAreas={cadBimSubAreas}
+                    onCadBimSubAreasChange={setCadBimSubAreas}
                 />
             )}
             {viewMode === 'report' && (

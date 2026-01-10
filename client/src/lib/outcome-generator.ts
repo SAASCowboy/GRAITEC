@@ -7,6 +7,7 @@ export interface OutcomeContext {
   flexCandidates: FlexCandidate[];
   flexSavings?: number;
   totalSeats?: number;
+  cadBimSubAreas?: string[];
 }
 
 interface OutcomeTemplate {
@@ -257,7 +258,7 @@ function calculateUsageMetrics(flexCandidates: FlexCandidate[]): { totalDays: nu
 }
 
 export function generateDynamicOutcome(context: OutcomeContext): string {
-  const { focusAreas, userScores, selectedServices, flexCandidates, flexSavings } = context;
+  const { focusAreas, userScores, selectedServices, flexCandidates, flexSavings, cadBimSubAreas } = context;
   
   const focusAreasList = Array.from(focusAreas);
   if (focusAreasList.length === 0) {
@@ -307,6 +308,11 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
     secondaryMetric = secondaryMetric.replace('{improvement}', secondaryTargets.improvement);
     
     statement += ` Additionally, ${secondaryMetric}.`;
+  }
+  
+  if (cadBimSubAreas && cadBimSubAreas.length > 0 && focusAreasList.includes('CAD/BIM Standards')) {
+    const areasList = cadBimSubAreas.slice(0, 3).join(', ');
+    statement += ` Key focus areas include: ${areasList}.`;
   }
   
   if (flexSavings && flexSavings > 0) {
