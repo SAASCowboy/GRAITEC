@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
+import { generateDynamicOutcome } from "@/lib/outcome-generator";
 
 interface SuccessPlanViewProps {
   data: AnalysisResult;
@@ -33,6 +34,7 @@ interface SuccessPlanViewProps {
   outcomeStatement: string;
   onOutcomeStatementChange: (statement: string) => void;
   focusAreas: Set<string>;
+  flexSavings?: number;
 }
 
 const CATEGORY_ICONS: Record<string, any> = {
@@ -159,7 +161,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0 }: SuccessPlanViewProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -182,6 +184,23 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     if (scores.length === 0) return 1;
     return scores.reduce((a, b) => a + b, 0) / scores.length;
   }, [userScores]);
+
+  const dynamicOutcome = useMemo(() => {
+    return generateDynamicOutcome({
+      focusAreas,
+      userScores,
+      selectedServices: Array.from(selectedServices),
+      flexCandidates: data.usage.flexCandidates,
+      flexSavings,
+      totalSeats: data.subscriptions.totalAssets
+    });
+  }, [focusAreas, userScores, selectedServices, data, flexSavings]);
+
+  useEffect(() => {
+    if (focusAreas.size > 0) {
+      onOutcomeStatementChange(dynamicOutcome);
+    }
+  }, [dynamicOutcome, focusAreas.size, onOutcomeStatementChange]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];

@@ -267,6 +267,7 @@ export default function Dashboard() {
                     outcomeStatement={outcomeStatement}
                     onOutcomeStatementChange={setOutcomeStatement}
                     focusAreas={focusAreas}
+                    flexSavings={optimizedBudget}
                 />
             )}
             {viewMode === 'report' && (
