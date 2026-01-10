@@ -103,7 +103,7 @@ export default function Dashboard() {
     recommendations.forEach(section => {
         section.recommendations.forEach(rec => {
             if (selectedServices.has(rec.text)) {
-                if (rec.type === 'autodesk') {
+                if (rec.type === 'autodesk' || rec.type === 'product') {
                     const seats = seatCounts[rec.text] || 1;
                     total += rec.price * seats;
                 } else {
