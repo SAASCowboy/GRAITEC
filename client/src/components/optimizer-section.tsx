@@ -181,7 +181,8 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <span className="text-[10px] text-slate-400 font-medium">CSP Focus</span>
                           <Checkbox
                             id={`focus-${index}`}
                             checked={focusAreas.has(section.title)}
