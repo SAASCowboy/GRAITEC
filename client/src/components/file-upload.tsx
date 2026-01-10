@@ -20,7 +20,8 @@ interface FileUploadProps {
 
 export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
   const [password, setPassword] = useState('');
-  const isUnlocked = password.toLowerCase() === 'optimize';
+  const isDev = import.meta.env.DEV;
+  const isUnlocked = isDev || password.toLowerCase() === 'optimize';
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0 && isUnlocked) {
@@ -84,31 +85,33 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
             </div>
           </div>
           
-          <div className="mt-4 flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
-            {isUnlocked ? (
-              <Unlock className="w-4 h-4 text-green-600" />
-            ) : (
-              <Lock className="w-4 h-4 text-muted-foreground" />
-            )}
-            <Input
-              type="text"
-              placeholder="Enter password to unlock"
-              value={'*'.repeat(password.length)}
-              onChange={(e) => {
-                const newLen = e.target.value.length;
-                if (newLen > password.length) {
-                  setPassword(password + e.target.value.slice(-1));
-                } else {
-                  setPassword(password.slice(0, newLen));
-                }
-              }}
-              className={cn(
-                "max-w-[200px] text-center text-sm text-white",
-                isUnlocked && "border-green-500 focus-visible:ring-green-500"
+          {!isDev && (
+            <div className="mt-4 flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+              {isUnlocked ? (
+                <Unlock className="w-4 h-4 text-green-600" />
+              ) : (
+                <Lock className="w-4 h-4 text-muted-foreground" />
               )}
-              data-testid="input-password"
-            />
-          </div>
+              <Input
+                type="text"
+                placeholder="Enter password to unlock"
+                value={'*'.repeat(password.length)}
+                onChange={(e) => {
+                  const newLen = e.target.value.length;
+                  if (newLen > password.length) {
+                    setPassword(password + e.target.value.slice(-1));
+                  } else {
+                    setPassword(password.slice(0, newLen));
+                  }
+                }}
+                className={cn(
+                  "max-w-[200px] text-center text-sm text-white",
+                  isUnlocked && "border-green-500 focus-visible:ring-green-500"
+                )}
+                data-testid="input-password"
+              />
+            </div>
+          )}
         </div>
 
         {/* Process Steps */}
