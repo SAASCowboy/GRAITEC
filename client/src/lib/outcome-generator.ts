@@ -128,11 +128,6 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
     statement += `, with key initiatives in ${subAreasList.join(', ')}`;
   }
   
-  // Add flex savings if significant
-  if (flexSavings && flexSavings > 0) {
-    statement += `, targeting <strong>$${flexSavings.toLocaleString()}</strong> in annual Flex token optimization`;
-  }
-  
   statement += '.';
   
   return statement;
@@ -162,9 +157,7 @@ export function generateOutcomeVariations(context: OutcomeContext, count: number
     ? `, focusing on <strong>${focusSubAreas[0]}</strong>`
     : '';
   
-  const flexPhrase = flexSavings && flexSavings > 0
-    ? ` and <strong>$${flexSavings.toLocaleString()}</strong> annual savings`
-    : '';
+  const flexPhrase = '';
 
   for (let i = 0; i < count; i++) {
     const timeframe = timeframes[i % timeframes.length];
