@@ -1,7 +1,8 @@
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { 
   Target, 
   CheckCircle2, 
@@ -21,11 +22,12 @@ import {
   Settings,
   FileCheck,
   Rocket,
-  Shield
+  Shield,
+  Sparkles
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
-import { generateDynamicOutcome } from "@/lib/outcome-generator";
+import { generateDynamicOutcome, generateOutcomeVariations } from "@/lib/outcome-generator";
 
 interface SuccessPlanViewProps {
   data: AnalysisResult;
@@ -185,22 +187,38 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     return scores.reduce((a, b) => a + b, 0) / scores.length;
   }, [userScores]);
 
+  const [variationIndex, setVariationIndex] = useState(0);
+
+  const outcomeContext = useMemo(() => ({
+    focusAreas,
+    userScores,
+    selectedServices: Array.from(selectedServices),
+    flexCandidates: data.usage.flexCandidates,
+    flexSavings,
+    totalSeats: data.subscriptions.totalAssets
+  }), [focusAreas, userScores, selectedServices, data, flexSavings]);
+
   const dynamicOutcome = useMemo(() => {
-    return generateDynamicOutcome({
-      focusAreas,
-      userScores,
-      selectedServices: Array.from(selectedServices),
-      flexCandidates: data.usage.flexCandidates,
-      flexSavings,
-      totalSeats: data.subscriptions.totalAssets
-    });
-  }, [focusAreas, userScores, selectedServices, data, flexSavings]);
+    return generateDynamicOutcome(outcomeContext);
+  }, [outcomeContext]);
+
+  const outcomeVariations = useMemo(() => {
+    return generateOutcomeVariations(outcomeContext, 10);
+  }, [outcomeContext]);
 
   useEffect(() => {
     if (focusAreas.size > 0) {
       onOutcomeStatementChange(dynamicOutcome);
     }
+    setVariationIndex(0);
   }, [dynamicOutcome, focusAreas.size, onOutcomeStatementChange]);
+
+  const handleGenerateNewOutcome = useCallback(() => {
+    if (outcomeVariations.length === 0) return;
+    const nextIndex = (variationIndex + 1) % outcomeVariations.length;
+    setVariationIndex(nextIndex);
+    onOutcomeStatementChange(outcomeVariations[nextIndex]);
+  }, [outcomeVariations, variationIndex, onOutcomeStatementChange]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
@@ -317,10 +335,24 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         )}
 
         <div className="bg-gradient-to-r from-[#EB9105]/5 to-[#EB9105]/10 rounded-xl p-6 border border-[#EB9105]/20">
-          <h4 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
-            <Target className="w-5 h-5 text-[#EB9105]" />
-            Outcome Statement
-          </h4>
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Target className="w-5 h-5 text-[#EB9105]" />
+              Outcome Statement
+            </h4>
+            {focusAreas.size > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateNewOutcome}
+                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                data-testid="button-outcome-generator"
+              >
+                <Sparkles className="w-4 h-4" />
+                Outcome Generator
+              </Button>
+            )}
+          </div>
           <p className="text-sm text-slate-600 mb-4">
             Define your success using SMART criteria: <span className="font-semibold text-[#1E0F69]">S</span>trategic, <span className="font-semibold text-[#1E0F69]">M</span>easurable, <span className="font-semibold text-[#1E0F69]">A</span>ttainable, <span className="font-semibold text-[#1E0F69]">R</span>ealistic, <span className="font-semibold text-[#1E0F69]">T</span>imebound
           </p>
@@ -328,7 +360,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) => onOutcomeStatementChange(e.currentTarget.innerText)}
-            className="w-full min-h-[96px] p-6 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none text-black text-base leading-relaxed select-text"
+            className="w-full min-h-[96px] p-6 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none text-black text-base leading-relaxed select-text bg-white"
             data-testid="input-outcome-statement"
             dangerouslySetInnerHTML={{
               __html: outcomeStatement
