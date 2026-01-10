@@ -94,6 +94,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
     if (newFocusAreas.has(category)) {
       newFocusAreas.delete(category);
     } else {
+      if (newFocusAreas.size >= 2) return;
       newFocusAreas.add(category);
     }
     onFocusAreasChange(newFocusAreas);
