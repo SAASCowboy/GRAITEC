@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { 
   Target, 
   CheckCircle2, 
@@ -25,7 +26,8 @@ import {
   FileCheck,
   Rocket,
   Shield,
-  Sparkles
+  Sparkles,
+  Info
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { getOptimizerRecommendations, calculateSectionScore } from "@/lib/optimizer-logic";
@@ -85,6 +87,48 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Sustainability & Lifecycle Performance",
     "Digital Twin & Facilities Handover"
   ]
+};
+
+const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
+  // Model Management
+  "Common Data Environment (CDE) Strategy & Implementation": "Centralized cloud platform serving as single source of truth for all project data. Enables real-time collaboration, eliminates version conflicts, and provides full audit trails per ISO 19650 standards.",
+  "File Organization & Version Control": "Structured folder hierarchies with automated version tracking. Includes naming conventions, Work-in-Progress/Shared/Published workflows, and prevents working from outdated files.",
+  "Information Requirements (EIR/AIR) Definition": "Define what data is needed, when, and in what format. EIR covers project delivery; AIR specifies operational data for facilities management and asset lifecycle.",
+  "BIM Execution Plan (BEP) Development": "Strategic roadmap defining roles, responsibilities, standards, workflows, and deliverables. Living document updated throughout project lifecycle with clear accountability.",
+  "Data Security & Access Control": "Role-based permissions ensuring only authorized users access sensitive data. Includes AES-256 encryption, multi-factor authentication, and quarterly permission audits.",
+  "Lifecycle Information Handover": "Structured transfer of as-built data to facilities management using COBie format. Ensures equipment specs, warranties, and maintenance schedules flow seamlessly to operations.",
+  
+  // Collaboration & Coordination
+  "Real-time Design Collaboration & Worksharing": "Cloud-based Revit worksharing enabling multiple users to simultaneously edit models. Eliminates local server dependencies and provides instant change visibility.",
+  "Model Federation & Multi-discipline Coordination": "Combining architectural, structural, and MEP models into unified coordination views. Enables cross-discipline reviews and identifies spatial conflicts early.",
+  "Clash Detection & Issue Resolution": "Automated conflict identification between building systems. Prioritize by severity, assign resolution owners, and track fixes through to verification.",
+  "Cloud Platform Configuration & Permissions": "Proper setup of BIM 360/ACC with team folders, shared spaces, and permission structures. Main model selection and role-based access for each discipline.",
+  "Communication Protocols & Stakeholder Alignment": "Defined meeting cadences, issue tracking workflows, and reporting structures. Ensures all parties stay aligned with clear escalation paths.",
+  "Change Management & Review Workflows": "Structured approval processes for design changes with audit trails. Automated notifications, version comparisons, and sign-off tracking.",
+  
+  // CAD/BIM Standards
+  "Data & Information Management (ISO 19650 / CDE strategy)": "International standard for BIM information management. Defines Work-in-Progress → Shared → Published → Archived workflows with quality gates.",
+  "Model Structure & Authoring Practices": "Consistent modeling conventions including worksets, phasing, design options, and view templates. Ensures models are maintainable and performant.",
+  "Classification & Naming Conventions": "Standardized file naming (Project-Discipline-Zone-Level-Type-Status) and classification systems like Uniclass or OmniClass for consistent organization.",
+  "Interoperability & Open Standards": "Using IFC, BCF, and IDS formats for cross-platform collaboration. Enables teams to use preferred tools while maintaining data integrity.",
+  "Collaboration & Model Coordination Workflows": "Defined processes for model sharing, review cycles, and coordination meetings. Clear protocols for commenting, markup, and issue resolution.",
+  "Automation, Templates & Quality Control": "Project templates, automated validation scripts, and rule-based checking. Reduces manual errors and ensures consistent deliverable quality.",
+  
+  // Support and Training
+  "Skills Assessment & Gap Analysis": "Evaluate current team competencies against role requirements. Identify training priorities using BIM competency frameworks (technical, functional, managerial).",
+  "Role-based Learning Paths & Certification": "Structured training programs tailored to job functions. Progress from BIM Technician to Coordinator to Manager with recognized certifications.",
+  "Software Proficiency Development": "Hands-on training in core tools: Revit, AutoCAD, Navisworks, BIM 360. Includes specialty paths for MEP, Structure, and Civil 3D.",
+  "Process & Workflow Training": "Education on BIM workflows, coordination procedures, and collaboration protocols. Ensures teams understand the 'why' behind processes.",
+  "Continuous Learning & Knowledge Sharing": "Ongoing development through lunch-and-learns, mentoring, and community forums. Builds internal expertise and captures institutional knowledge.",
+  "Change Management & Adoption Support": "Structured approach to BIM implementation with phased rollouts, pilot projects, and champion networks. Addresses resistance and builds buy-in.",
+  
+  // Project Delivery
+  "Digital Delivery Strategy & Planning": "Comprehensive approach to digital project execution. Aligns BIM initiatives with business goals, defines success metrics, and allocates resources.",
+  "Construction Sequencing & 4D/5D BIM": "Linking models to schedules (4D) and costs (5D) for visual planning. Optimize material delivery, crane usage, and crew sequencing.",
+  "Field Technology Integration & Mobile Access": "Mobile apps for real-time site data capture. Links design models to safety inspections, quality checklists, and progress tracking.",
+  "Quality Control & As-built Documentation": "Systematic verification that construction matches design. Captures deviations, generates punch lists, and documents final as-built conditions.",
+  "Sustainability & Lifecycle Performance": "Energy analysis, material optimization, and lifecycle cost modeling. Supports green certifications and reduces operational costs.",
+  "Digital Twin & Facilities Handover": "Creating live, data-driven building replicas for operations. Integrates IoT sensors, maintenance systems, and asset management platforms."
 };
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
@@ -438,32 +482,51 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {subAreas.map((area, i) => {
                   const isSelected = focusSubAreas.has(area);
+                  const tooltip = FOCUS_SUB_AREA_TOOLTIPS[area];
                   return (
-                    <label
-                      key={i}
-                      className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                        isSelected 
-                          ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69]' 
-                          : 'bg-white border-slate-200 hover:border-[#1E0F69]/50'
-                      }`}
-                    >
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={(checked) => {
-                          const newAreas = new Set(focusSubAreas);
-                          if (checked) {
-                            newAreas.add(area);
-                          } else {
-                            newAreas.delete(area);
-                          }
-                          onFocusSubAreasChange(newAreas);
-                        }}
-                        className="mt-0.5 data-[state=checked]:bg-[#1E0F69] data-[state=checked]:border-[#1E0F69]"
-                      />
-                      <span className={`text-sm ${isSelected ? 'text-[#1E0F69] font-medium' : 'text-slate-700'}`}>
-                        {area}
-                      </span>
-                    </label>
+                    <HoverCard key={i} openDelay={200} closeDelay={100}>
+                      <HoverCardTrigger asChild>
+                        <label
+                          className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                            isSelected 
+                              ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69]' 
+                              : 'bg-white border-slate-200 hover:border-[#1E0F69]/50'
+                          }`}
+                        >
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={(checked) => {
+                              const newAreas = new Set(focusSubAreas);
+                              if (checked) {
+                                newAreas.add(area);
+                              } else {
+                                newAreas.delete(area);
+                              }
+                              onFocusSubAreasChange(newAreas);
+                            }}
+                            className="mt-0.5 data-[state=checked]:bg-[#1E0F69] data-[state=checked]:border-[#1E0F69]"
+                          />
+                          <div className="flex-1 flex items-start gap-1">
+                            <span className={`text-sm ${isSelected ? 'text-[#1E0F69] font-medium' : 'text-slate-700'}`}>
+                              {area}
+                            </span>
+                            <Info className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                          </div>
+                        </label>
+                      </HoverCardTrigger>
+                      {tooltip && (
+                        <HoverCardContent 
+                          className="w-80 bg-white border border-slate-200 shadow-lg"
+                          side="top"
+                          align="start"
+                        >
+                          <div className="space-y-2">
+                            <h4 className="text-sm font-semibold text-[#1E0F69]">{area}</h4>
+                            <p className="text-xs text-slate-600 leading-relaxed">{tooltip}</p>
+                          </div>
+                        </HoverCardContent>
+                      )}
+                    </HoverCard>
                   );
                 })}
               </div>
