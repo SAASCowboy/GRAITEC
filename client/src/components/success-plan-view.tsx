@@ -40,18 +40,52 @@ interface SuccessPlanViewProps {
   focusAreas: Set<string>;
   flexSavings?: number;
   touchedSliders: Set<string>;
-  cadBimSubAreas: Set<string>;
-  onCadBimSubAreasChange: (areas: Set<string>) => void;
+  focusSubAreas: Set<string>;
+  onFocusSubAreasChange: (areas: Set<string>) => void;
 }
 
-const CAD_BIM_SUB_AREAS = [
-  "Data & Information Management (ISO 19650 / CDE strategy)",
-  "Model Structure & Authoring Practices",
-  "Classification & Naming Conventions",
-  "Interoperability & Open Standards",
-  "Collaboration & Model Coordination Workflows",
-  "Automation, Templates & Quality Control"
-];
+const FOCUS_SUB_AREAS: Record<string, string[]> = {
+  "Model Management": [
+    "Common Data Environment (CDE) Strategy & Implementation",
+    "File Organization & Version Control",
+    "Information Requirements (EIR/AIR) Definition",
+    "BIM Execution Plan (BEP) Development",
+    "Data Security & Access Control",
+    "Lifecycle Information Handover"
+  ],
+  "Collaboration & Coordination": [
+    "Real-time Design Collaboration & Worksharing",
+    "Model Federation & Multi-discipline Coordination",
+    "Clash Detection & Issue Resolution",
+    "Cloud Platform Configuration & Permissions",
+    "Communication Protocols & Stakeholder Alignment",
+    "Change Management & Review Workflows"
+  ],
+  "CAD/BIM Standards": [
+    "Data & Information Management (ISO 19650 / CDE strategy)",
+    "Model Structure & Authoring Practices",
+    "Classification & Naming Conventions",
+    "Interoperability & Open Standards",
+    "Collaboration & Model Coordination Workflows",
+    "Automation, Templates & Quality Control"
+  ],
+  "Support and Training": [
+    "Skills Assessment & Gap Analysis",
+    "Role-based Learning Paths & Certification",
+    "Software Proficiency Development",
+    "Process & Workflow Training",
+    "Continuous Learning & Knowledge Sharing",
+    "Change Management & Adoption Support"
+  ],
+  "Project Delivery": [
+    "Digital Delivery Strategy & Planning",
+    "Construction Sequencing & 4D/5D BIM",
+    "Field Technology Integration & Mobile Access",
+    "Quality Control & As-built Documentation",
+    "Sustainability & Lifecycle Performance",
+    "Digital Twin & Facilities Handover"
+  ]
+};
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
   if (value <= 2) return "red";
@@ -205,7 +239,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, cadBimSubAreas, onCadBimSubAreasChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange }: SuccessPlanViewProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const selectedProducts = useMemo(() => {
@@ -242,8 +276,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     flexCandidates: data.usage.flexCandidates,
     flexSavings,
     totalSeats: data.subscriptions.totalAssets,
-    cadBimSubAreas: Array.from(cadBimSubAreas)
-  }), [focusAreas, userScores, selectedServices, data, flexSavings, cadBimSubAreas]);
+    focusSubAreas: Array.from(focusSubAreas)
+  }), [focusAreas, userScores, selectedServices, data, flexSavings, focusSubAreas]);
 
   const dynamicOutcome = useMemo(() => {
     return generateDynamicOutcome(outcomeContext);
@@ -391,47 +425,51 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           </div>
         )}
 
-        {focusAreas.has("CAD/BIM Standards") && (
-          <div className="bg-gradient-to-r from-[#1E0F69]/5 to-[#1E0F69]/10 rounded-xl p-6 border border-[#1E0F69]/20">
-            <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[#1E0F69]" />
-              CAD/BIM Standards Focus Areas
-            </h4>
-            <p className="text-sm text-slate-600 mb-4">Select the specific areas to include in your outcome statement:</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {CAD_BIM_SUB_AREAS.map((area, i) => {
-                const isSelected = cadBimSubAreas.has(area);
-                return (
-                  <label
-                    key={i}
-                    className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                      isSelected 
-                        ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69]' 
-                        : 'bg-white border-slate-200 hover:border-[#1E0F69]/50'
-                    }`}
-                  >
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={(checked) => {
-                        const newAreas = new Set(cadBimSubAreas);
-                        if (checked) {
-                          newAreas.add(area);
-                        } else {
-                          newAreas.delete(area);
-                        }
-                        onCadBimSubAreasChange(newAreas);
-                      }}
-                      className="mt-0.5 data-[state=checked]:bg-[#1E0F69] data-[state=checked]:border-[#1E0F69]"
-                    />
-                    <span className={`text-sm ${isSelected ? 'text-[#1E0F69] font-medium' : 'text-slate-700'}`}>
-                      {area}
-                    </span>
-                  </label>
-                );
-              })}
+        {Array.from(focusAreas).map((focusArea) => {
+          const subAreas = FOCUS_SUB_AREAS[focusArea];
+          if (!subAreas) return null;
+          return (
+            <div key={focusArea} className="bg-gradient-to-r from-[#1E0F69]/5 to-[#1E0F69]/10 rounded-xl p-6 border border-[#1E0F69]/20">
+              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-[#1E0F69]" />
+                {focusArea} Focus Areas
+              </h4>
+              <p className="text-sm text-slate-600 mb-4">Select the specific areas to include in your outcome statement:</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {subAreas.map((area, i) => {
+                  const isSelected = focusSubAreas.has(area);
+                  return (
+                    <label
+                      key={i}
+                      className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                        isSelected 
+                          ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69]' 
+                          : 'bg-white border-slate-200 hover:border-[#1E0F69]/50'
+                      }`}
+                    >
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) => {
+                          const newAreas = new Set(focusSubAreas);
+                          if (checked) {
+                            newAreas.add(area);
+                          } else {
+                            newAreas.delete(area);
+                          }
+                          onFocusSubAreasChange(newAreas);
+                        }}
+                        className="mt-0.5 data-[state=checked]:bg-[#1E0F69] data-[state=checked]:border-[#1E0F69]"
+                      />
+                      <span className={`text-sm ${isSelected ? 'text-[#1E0F69] font-medium' : 'text-slate-700'}`}>
+                        {area}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })}
 
         <div className="bg-gradient-to-r from-[#EB9105]/5 to-[#EB9105]/10 rounded-xl p-6 border border-[#EB9105]/20">
           <div className="flex items-center justify-between mb-2">
