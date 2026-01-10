@@ -311,7 +311,8 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
   }
   
   if (cadBimSubAreas && cadBimSubAreas.length > 0 && focusAreasList.includes('CAD/BIM Standards')) {
-    const areasList = cadBimSubAreas.slice(0, 3).join(', ');
+    const boldAreas = cadBimSubAreas.map(area => `<strong>${area}</strong>`);
+    const areasList = boldAreas.join(', ');
     statement += ` Key focus areas include: ${areasList}.`;
   }
   
