@@ -23,6 +23,20 @@ export interface OutcomeRequest {
   industry?: string;
 }
 
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function cleanOutput(text: string): string {
+  return text
+    .replace(/\*+/g, '')
+    .replace(/^["']|["']$/g, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\n+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export async function generateSmartOutcome(request: OutcomeRequest): Promise<string> {
   const client = getOpenAIClient();
   
@@ -34,44 +48,57 @@ export async function generateSmartOutcome(request: OutcomeRequest): Promise<str
 
   const maturityContext = avgScore <= 2 ? "early-stage" : avgScore <= 3.5 ? "developing" : "maturing";
   const timeframe = avgScore <= 2 ? "12 months" : avgScore <= 3.5 ? "9 months" : "6 months";
+  
+  const improvementTarget = avgScore <= 2 ? "40-50%" : avgScore <= 3.5 ? "25-35%" : "15-20%";
+  
+  const allProducts = [...selectedProducts, ...selectedServices].slice(0, 2);
+  const primaryFocus = focusAreas[0] || "digital transformation";
+  const primaryInitiative = focusSubAreas[0] || "";
 
-  const prompt = `You are an expert AEC/MFG digital transformation consultant. Generate a single, professional SMART outcome statement for a client engagement.
+  const systemPrompt = `You are a digital transformation consultant. Write ONE sentence, maximum 25 words. No asterisks, no bullets, no markdown, no quotes. Plain professional text only.`;
 
-CONTEXT (summary data only - no sensitive information):
-- Current Maturity: ${maturityContext} (average score: ${avgScore.toFixed(1)}/5)
-- Category Scores: ${categoryScores.map(c => `${c.category}: ${c.score}/5 (${c.maturityLevel})`).join(', ')}
-- Primary Focus Areas: ${focusAreas.join(', ') || 'Not specified'}
-- Specific Initiatives: ${focusSubAreas.join(', ') || 'Not specified'}
-- Recommended Products: ${[...selectedProducts, ...selectedServices].join(', ') || 'Not specified'}
-- Industry: ${industry || 'AEC/Manufacturing'}
+  const userPrompt = `Write a SMART outcome statement (max 25 words) that synthesizes:
+- Maturity: ${maturityContext} (${avgScore.toFixed(1)}/5)
+- Focus: ${primaryFocus}
+- Initiative: ${primaryInitiative || "process improvement"}
+- Tools: ${allProducts.join(", ") || "digital solutions"}
+- Timeframe: ${timeframe}
+- Target improvement: ${improvementTarget}
 
-SMART FRAMEWORK REQUIREMENTS:
-- Specific: Name exact focus areas and initiatives
-- Measurable: Include 2-3 quantified targets with percentages (based on industry benchmarks: RFI reduction 40-50%, rework reduction 25-30%, clash resolution 90-98%, timeline compression 15-20%)
-- Achievable: Scale targets to current maturity level (lower maturity = higher improvement potential)
-- Relevant: Reference specific products/services being implemented
-- Time-bound: Use ${timeframe} as the primary timeframe
-
-OUTPUT RULES:
-- Write ONE cohesive paragraph (3-4 sentences maximum)
-- Use professional business language
-- Include bold HTML tags (<strong>) around key metrics and focus areas
-- Do NOT include any explanatory text, headers, or bullet points
-- Do NOT mention cost savings or dollar figures
-- Focus on operational improvements and capability building
-
-Example format:
-"Within [timeframe], achieve [X%] improvement in [primary metric] and [Y%] reduction in [secondary metric] through [specific initiative], leveraging [products] to establish [capability]. Target [specific outcome] with [measurable target] adoption across [scope]."`;
+Requirements:
+1. ONE sentence only, under 25 words
+2. Include a specific percentage improvement target
+3. Include the timeframe
+4. Synthesize the focus and tools into a cohesive objective
+5. No lists, no asterisks, no markdown, no quotes
+6. Professional business language`;
 
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
     messages: [
-      { role: "system", content: "You are a digital transformation consultant specializing in AEC and manufacturing industries. Generate concise, measurable outcome statements." },
-      { role: "user", content: prompt }
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
     ],
-    max_tokens: 300,
-    temperature: 0.7
+    max_tokens: 80,
+    temperature: 0.4
   });
 
-  return response.choices[0]?.message?.content || "Unable to generate outcome statement.";
+  let outcome = response.choices[0]?.message?.content || "";
+  outcome = cleanOutput(outcome);
+  
+  // Enforce 25-word limit
+  const words = outcome.split(/\s+/);
+  if (words.length > 25) {
+    outcome = words.slice(0, 25).join(' ');
+    // Ensure it ends properly
+    if (!outcome.endsWith('.')) {
+      outcome = outcome.replace(/[,;:]$/, '') + '.';
+    }
+  }
+  
+  if (!outcome || outcome.length < 20) {
+    return `Achieve ${improvementTarget} improvement in ${primaryFocus.toLowerCase()} within ${timeframe} through strategic digital transformation.`;
+  }
+
+  return outcome;
 }
