@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { 
   Target, 
   CheckCircle2, 
@@ -40,12 +41,12 @@ interface SuccessPlanViewProps {
   touchedSliders: Set<string>;
 }
 
-const getSliderColor = (value: number, isTouched: boolean): string => {
-  if (!isTouched || value === 1) return "bg-slate-400";
-  if (value <= 2) return "bg-red-500";
-  if (value <= 3) return "bg-yellow-500";
-  if (value <= 4) return "bg-emerald-400";
-  return "bg-emerald-600";
+const getSliderColorVariant = (value: number, isTouched: boolean): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
+  if (!isTouched || value === 1) return "grey";
+  if (value <= 2) return "red";
+  if (value <= 3) return "yellow";
+  if (value <= 4) return "lightgreen";
+  return "green";
 };
 
 const getScoreTextColor = (value: number, isTouched: boolean): string => {
@@ -335,7 +336,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                 const isTouched = touchedSliders.has(cat.category);
                 const scoreColor = getScoreTextColor(cat.score, isTouched);
                 const badgeColor = getBadgeColor(cat.score, isTouched);
-                const progressColor = getSliderColor(cat.score, isTouched);
+                const sliderColor = getSliderColorVariant(cat.score, isTouched);
                 return (
                   <div key={i} className="bg-white rounded-lg p-4 border ring-2 ring-[#EB9105] border-[#EB9105] shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
@@ -343,12 +344,22 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                       <span className="text-xs font-medium text-slate-600 truncate flex-1">{cat.category}</span>
                       <span className="px-1.5 py-0.5 bg-[#EB9105] text-white rounded text-[10px] font-bold">FOCUS</span>
                     </div>
-                    <div className="flex items-end gap-2 mb-2">
+                    <div className="flex items-center justify-between mb-2">
                       <span className={`text-2xl font-bold ${scoreColor}`}>{cat.score}</span>
-                      <span className="text-sm text-slate-400 mb-1">/5</span>
+                      <span className="text-sm text-slate-400">/5</span>
                     </div>
-                    <div className="h-2 bg-slate-200 rounded-full mb-2 overflow-hidden">
-                      <div className={`h-full ${progressColor} rounded-full transition-all`} style={{ width: `${(cat.score / 5) * 100}%` }} />
+                    <Slider
+                      value={[cat.score]}
+                      min={1}
+                      max={5}
+                      step={1}
+                      disabled
+                      colorVariant={sliderColor}
+                      className="w-full mb-2"
+                    />
+                    <div className="flex justify-between text-xs text-slate-400 mb-2">
+                      <span>1</span>
+                      <span>5</span>
                     </div>
                     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${badgeColor}`}>
                       {cat.maturityLevel}
