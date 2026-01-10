@@ -631,26 +631,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                     </>
                   )}
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleGeneratePlan}
-                  disabled={isGeneratingPlan}
-                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                  data-testid="button-generate-plan"
-                >
-                  {isGeneratingPlan ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <ClipboardList className="w-4 h-4" />
-                      Generate Plan
-                    </>
-                  )}
-                </Button>
               </div>
             )}
           </div>
@@ -671,17 +651,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             }}
           />
           
-          {generatedPlan && (
-            <div className="mt-6 pt-6 border-t border-[#EB9105]/20">
-              <h5 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-[#EB9105]" />
-                AI-Generated Implementation Plan
-              </h5>
-              <div className="bg-white rounded-lg p-4 border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                {generatedPlan}
-              </div>
-            </div>
-          )}
         </div>
 
         <div>
@@ -725,14 +694,45 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         </div>
 
         <div>
-          <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-[#EB9105]" />
-            Execution Plan
-          </h4>
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-[#EB9105]" />
+              Execution Plan
+            </h4>
+            {focusAreas.size > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGeneratePlan}
+                disabled={isGeneratingPlan}
+                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                data-testid="button-generate-plan"
+              >
+                {isGeneratingPlan ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    Generate Plan
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
           <p className="text-sm text-slate-600 mb-6">
-            Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation.
+            {generatedPlan ? "AI-generated roadmap based on your scorecard, focus areas, and selected solutions." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
           </p>
           
+          {generatedPlan ? (
+            <div className="bg-gradient-to-r from-[#1E0F69]/5 to-[#EB9105]/5 rounded-xl p-6 border border-slate-200">
+              <div className="prose prose-sm max-w-none text-slate-700 leading-relaxed whitespace-pre-wrap">
+                {generatedPlan}
+              </div>
+            </div>
+          ) : (
           <div className="space-y-6">
             {EXECUTION_PHASES.map((phase, phaseIdx) => {
               const PhaseIcon = phase.icon;
@@ -801,6 +801,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               );
             })}
           </div>
+          )}
           
           <div className="mt-6 p-4 bg-[#1E0F69]/5 rounded-lg border border-[#1E0F69]/20">
             <div className="flex items-start gap-3">
