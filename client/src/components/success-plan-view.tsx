@@ -575,7 +575,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                 ) : (
                   <>
                     <Wand2 className="w-4 h-4" />
-                    AI Generate
+                    Generate Outcome
                   </>
                 )}
               </Button>
