@@ -376,6 +376,18 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   const handleGeneratePlan = useCallback(async () => {
     if (focusAreas.size === 0) return;
     
+    // Build priority actions for AI context
+    const priorityActionsForAI = categoryScores
+      .filter(cat => cat.score <= 3)
+      .map(cat => ({
+        category: cat.category,
+        score: cat.score,
+        maturityLevel: cat.maturityLevel,
+        action: getActionForCategory(cat.category, cat.score <= 2 ? "foundation" : "development"),
+        priority: cat.score <= 2 ? "high" : "medium"
+      }))
+      .sort((a, b) => a.score - b.score);
+    
     setIsGeneratingPlan(true);
     try {
       const response = await fetch('/api/generate-plan', {
@@ -396,7 +408,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
           ),
           outcomeStatement,
-          targetMetrics: generatedMetrics.length > 0 ? generatedMetrics : undefined
+          targetMetrics: generatedMetrics.length > 0 ? generatedMetrics : undefined,
+          priorityActions: priorityActionsForAI
         })
       });
       

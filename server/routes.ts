@@ -32,6 +32,13 @@ const planRequestSchema = z.object({
     metric: z.string(),
     target: z.string()
   })).optional(),
+  priorityActions: z.array(z.object({
+    category: z.string(),
+    score: z.number(),
+    maturityLevel: z.string(),
+    action: z.string(),
+    priority: z.string()
+  })).optional(),
   industry: z.string().optional()
 });
 

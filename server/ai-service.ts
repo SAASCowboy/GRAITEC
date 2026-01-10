@@ -103,6 +103,14 @@ Requirements:
   return outcome;
 }
 
+export interface PriorityAction {
+  category: string;
+  score: number;
+  maturityLevel: string;
+  action: string;
+  priority: string;
+}
+
 export interface PlanRequest {
   categoryScores: { category: string; score: number; maturityLevel: string }[];
   focusAreas: string[];
@@ -111,6 +119,7 @@ export interface PlanRequest {
   selectedServices: string[];
   outcomeStatement: string;
   targetMetrics?: { metric: string; target: string }[];
+  priorityActions?: PriorityAction[];
   industry?: string;
 }
 
@@ -131,70 +140,103 @@ export interface ExecutionPhase {
 export async function generateImplementationPlan(request: PlanRequest): Promise<ExecutionPhase[]> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement, targetMetrics } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement, targetMetrics, priorityActions } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
     : 2.5;
 
-  const allProducts = [...selectedProducts, ...selectedServices];
+  // Separate Autodesk products from GRAITEC products/services
+  const autodeskProducts = selectedProducts.filter(p => 
+    p.includes('Revit') || p.includes('AutoCAD') || p.includes('Civil 3D') || p.includes('Navisworks') || 
+    p.includes('BIM 360') || p.includes('ACC') || p.includes('Inventor') || p.includes('Vault') || 
+    p.includes('InfraWorks') || p.includes('Plant 3D') || p.includes('Recap')
+  );
+  const graitecProducts = selectedProducts.filter(p => 
+    p.includes('Advance') || p.includes('PowerPack') || p.includes('Opentree') || p.includes('GRAITEC')
+  );
+  const trainingServices = selectedServices.filter(s => 
+    s.toLowerCase().includes('training') || s.toLowerCase().includes('certification')
+  );
+  const supportServices = selectedServices.filter(s => 
+    s.toLowerCase().includes('support') || s.toLowerCase().includes('consulting')
+  );
+
   const focusAreasStr = focusAreas.join(", ") || "digital transformation";
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
-  const metricsStr = targetMetrics?.map(m => `${m.metric}: ${m.target}`).join(", ") || "";
+  const metricsStr = targetMetrics?.map(m => `${m.metric}: ${m.target}`).join("; ") || "";
+  
+  // Build priority actions context
+  const priorityActionsStr = priorityActions?.map(p => 
+    `${p.category} (${p.maturityLevel}, ${p.priority} priority): ${p.action}`
+  ).join("; ") || "";
+  
+  const highPriorityGaps = priorityActions?.filter(p => p.priority === "high") || [];
+  const mediumPriorityGaps = priorityActions?.filter(p => p.priority === "medium") || [];
 
-  const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return valid JSON only. No markdown, no explanation.`;
+  const systemPrompt = `You are an expert AEC/MFG digital transformation consultant creating detailed implementation plans. Return valid JSON only. No markdown, no explanation.`;
 
-  const userPrompt = `Generate a detailed 4-phase implementation plan as JSON.
+  const userPrompt = `Generate a detailed 4-phase implementation plan as JSON that specifically integrates the selected products, training, and addresses priority gaps.
 
-Context:
-- Maturity: ${avgScore.toFixed(1)}/5
+ENGAGEMENT CONTEXT:
+- Current Maturity: ${avgScore.toFixed(1)}/5
 - Focus Areas: ${focusAreasStr}
-- Initiatives: ${initiativesStr}
-- Products: ${allProducts.join(', ') || 'BIM solutions'}
-- Outcome: ${outcomeStatement || 'Improve efficiency'}
+- Key Initiatives: ${initiativesStr}
+- Outcome Goal: ${outcomeStatement || 'Improve operational efficiency'}
 - Target Metrics: ${metricsStr || 'To be defined'}
 
-Return this exact JSON structure with 4 phases. Make deliverables and activities specific to the focus areas and products:
+SELECTED PRODUCTS TO DEPLOY:
+- Autodesk Products: ${autodeskProducts.join(', ') || 'None specified'}
+- GRAITEC Solutions: ${graitecProducts.join(', ') || 'None specified'}
+- Training Services: ${trainingServices.join(', ') || 'Standard training'}
+- Support Services: ${supportServices.join(', ') || 'Standard support'}
 
+PRIORITY GAPS TO ADDRESS (from scorecard):
+${highPriorityGaps.length > 0 ? `HIGH PRIORITY: ${highPriorityGaps.map(p => `${p.category}: ${p.action}`).join('; ')}` : 'No critical gaps'}
+${mediumPriorityGaps.length > 0 ? `MEDIUM PRIORITY: ${mediumPriorityGaps.map(p => `${p.category}: ${p.action}`).join('; ')}` : ''}
+
+REQUIREMENTS - Each phase MUST include:
+1. Deliverables that reference SPECIFIC products by name (${[...autodeskProducts.slice(0,2), ...graitecProducts.slice(0,2)].join(', ') || 'selected solutions'})
+2. Training activities for the specific products selected
+3. Tasks that address the priority gaps identified above
+4. Milestones aligned to target metrics when applicable
+
+Return exactly this JSON structure:
 [
   {
     "phase": "Phase 1: Foundation",
     "weeks": "Weeks 1-4",
-    "milestones": [{"name": "Kickoff Complete", "week": 1}, {"name": "Assessment Done", "week": 4}],
-    "deliverables": ["Specific deliverable 1", "Specific deliverable 2", "Specific deliverable 3"],
+    "milestones": [{"name": "Milestone tied to gap remediation or metric", "week": 1}],
+    "deliverables": ["Deliverable mentioning specific product", "Assessment addressing priority gap", "Training plan for specific product"],
     "activities": [
-      {"task": "Specific task", "owner": "GRAITEC", "status": "milestone"},
-      {"task": "Specific task", "owner": "Client", "status": "task"}
+      {"task": "Activity mentioning specific product or addressing gap", "owner": "GRAITEC", "status": "milestone"},
+      {"task": "Activity for specific product setup", "owner": "Client", "status": "task"}
     ]
   },
   {
     "phase": "Phase 2: Implementation",
     "weeks": "Weeks 5-12",
-    "milestones": [{"name": "Training Complete", "week": 8}, {"name": "Pilot Done", "week": 12}],
-    "deliverables": ["Deliverable 1", "Deliverable 2", "Deliverable 3"],
-    "activities": [{"task": "Task", "owner": "GRAITEC + Client", "status": "task"}]
+    "milestones": [{"name": "Product training complete", "week": 8}],
+    "deliverables": ["Specific product configured", "Training delivered for specific product", "Pilot using specific product"],
+    "activities": [{"task": "Deploy and train on specific product", "owner": "GRAITEC", "status": "task"}]
   },
   {
     "phase": "Phase 3: Optimization", 
     "weeks": "Weeks 13-20",
-    "milestones": [{"name": "Rollout Complete", "week": 16}, {"name": "Targets Met", "week": 20}],
-    "deliverables": ["Deliverable 1", "Deliverable 2", "Deliverable 3"],
-    "activities": [{"task": "Task", "owner": "GRAITEC", "status": "task"}]
+    "milestones": [{"name": "Target metric achieved", "week": 20}],
+    "deliverables": ["Advanced workflows in specific product", "Gap fully remediated", "Metric target reached"],
+    "activities": [{"task": "Optimize specific product workflows", "owner": "GRAITEC + Client", "status": "task"}]
   },
   {
     "phase": "Phase 4: Excellence",
     "weeks": "Week 21+",
-    "milestones": [{"name": "Quarterly Review", "week": 24}],
-    "deliverables": ["Deliverable 1", "Deliverable 2"],
-    "activities": [{"task": "Task", "owner": "GRAITEC + Client", "status": "milestone"}]
+    "milestones": [{"name": "Continuous improvement established", "week": 24}],
+    "deliverables": ["Ongoing support for specific products", "Advanced training", "Quarterly reviews"],
+    "activities": [{"task": "Continuous support and optimization", "owner": "GRAITEC", "status": "task"}]
   }
 ]
 
-Requirements:
-- 3-5 deliverables per phase, specific to ${focusAreasStr}
-- 3-5 activities per phase with owner (GRAITEC, Client, or GRAITEC + Client)
-- Reference specific products: ${allProducts.slice(0, 3).join(', ') || 'selected solutions'}
-- 2-3 milestones per phase`;
+CRITICAL: Replace all generic placeholders with ACTUAL product names, training types, and gap remediation activities from the context above. Each deliverable and activity should be specific and actionable.`;
 
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
@@ -231,49 +273,71 @@ Requirements:
     console.error("Failed to parse plan JSON:", e);
   }
   
-  // Fallback phases
+  // Fallback phases - use actual product names when available
+  const primaryProduct = autodeskProducts[0] || graitecProducts[0] || selectedProducts[0] || 'Selected solution';
+  const secondaryProduct = graitecProducts[0] || autodeskProducts[1] || 'GRAITEC tools';
+  const primaryGap = highPriorityGaps[0]?.category || mediumPriorityGaps[0]?.category || focusAreasStr;
+  
   return [
     {
       phase: "Phase 1: Foundation",
       weeks: "Weeks 1-4",
-      milestones: [{ name: "Kickoff Complete", week: 1 }, { name: "Assessment Approved", week: 4 }],
-      deliverables: [`${focusAreasStr} assessment report`, "Technology audit & gap analysis", "Standards documentation", "Training needs assessment"],
+      milestones: [{ name: "Kickoff Complete", week: 1 }, { name: `${primaryGap} Assessment Done`, week: 4 }],
+      deliverables: [
+        `${primaryGap} current state assessment`, 
+        `${primaryProduct} readiness audit`, 
+        "Training needs assessment for selected products",
+        "Standards & templates documentation"
+      ],
       activities: [
-        { task: "Stakeholder kickoff meeting", owner: "GRAITEC + Client", status: "milestone" },
-        { task: "Workflow documentation", owner: "GRAITEC", status: "task" },
-        { task: "Define project standards", owner: "GRAITEC + Client", status: "task" }
+        { task: "Stakeholder kickoff meeting", owner: "GRAITEC + Client", status: "milestone" as const },
+        { task: `${primaryProduct} environment assessment`, owner: "GRAITEC", status: "task" as const },
+        { task: `Define ${primaryGap} improvement roadmap`, owner: "GRAITEC + Client", status: "task" as const }
       ]
     },
     {
       phase: "Phase 2: Implementation",
       weeks: "Weeks 5-12",
-      milestones: [{ name: "Team Trained", week: 8 }, { name: "Pilot Complete", week: 12 }],
-      deliverables: [`${allProducts[0] || 'Solution'} configuration`, "Training materials", "Pilot project completed"],
+      milestones: [{ name: `${primaryProduct} Training Complete`, week: 8 }, { name: "Pilot Complete", week: 12 }],
+      deliverables: [
+        `${primaryProduct} configured & deployed`, 
+        `${secondaryProduct} integration complete`,
+        "Training materials for all selected products", 
+        "Pilot project using new workflows"
+      ],
       activities: [
-        { task: "Software configuration", owner: "GRAITEC", status: "task" },
-        { task: "Core team training", owner: "GRAITEC", status: "milestone" },
-        { task: "Pilot project execution", owner: "Client + GRAITEC", status: "task" }
+        { task: `Deploy and configure ${primaryProduct}`, owner: "GRAITEC", status: "task" as const },
+        { task: `Core team training on ${primaryProduct}`, owner: "GRAITEC", status: "milestone" as const },
+        { task: "Pilot project execution", owner: "Client + GRAITEC", status: "task" as const }
       ]
     },
     {
       phase: "Phase 3: Optimization",
       weeks: "Weeks 13-20",
       milestones: [{ name: "Full Rollout", week: 16 }, { name: "Targets Met", week: 20 }],
-      deliverables: ["Organization-wide rollout", "Advanced workflows", "Performance reports"],
+      deliverables: [
+        "Organization-wide rollout complete", 
+        `Advanced ${primaryProduct} workflows`, 
+        `${primaryGap} improvement targets achieved`
+      ],
       activities: [
-        { task: "Company-wide rollout", owner: "GRAITEC + Client", status: "task" },
-        { task: "Advanced workflow implementation", owner: "GRAITEC", status: "task" },
-        { task: "Performance review", owner: "GRAITEC", status: "milestone" }
+        { task: "Company-wide rollout & training", owner: "GRAITEC + Client", status: "task" as const },
+        { task: `Advanced ${secondaryProduct} implementation`, owner: "GRAITEC", status: "task" as const },
+        { task: "Performance review vs baseline", owner: "GRAITEC", status: "milestone" as const }
       ]
     },
     {
       phase: "Phase 4: Excellence",
       weeks: "Week 21+",
       milestones: [{ name: "Quarterly Review", week: 24 }],
-      deliverables: ["Quarterly reviews", "Continuous improvement roadmap", "Annual assessment"],
+      deliverables: [
+        "Quarterly performance reviews", 
+        "Continuous improvement roadmap", 
+        `Ongoing ${primaryProduct} optimization`
+      ],
       activities: [
-        { task: "Quarterly business reviews", owner: "GRAITEC + Client", status: "milestone" },
-        { task: "Continuous support", owner: "GRAITEC", status: "task" }
+        { task: "Quarterly business reviews", owner: "GRAITEC + Client", status: "milestone" as const },
+        { task: `Continuous ${primaryProduct} support`, owner: "GRAITEC", status: "task" as const }
       ]
     }
   ];
