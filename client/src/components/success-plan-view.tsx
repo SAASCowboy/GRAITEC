@@ -640,7 +640,7 @@ function getActionForCategory(category: string, level: "foundation" | "developme
     },
     "CAD/BIM Standards": {
       foundation: "Create standardized templates, families, and company content libraries",
-      development: "Deploy IDEATE tools and productivity add-ons for standards enforcement",
+      development: "Deploy PowerPacks or IDEATE tools for standards enforcement",
       optimization: "Automate QA/QC checks with custom scripts and validation tools"
     },
     "Support and Training": {
