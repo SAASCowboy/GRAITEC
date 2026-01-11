@@ -730,7 +730,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) => onOutcomeStatementChange(e.currentTarget.innerText)}
-            className="w-full min-h-[96px] p-6 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none text-black text-base leading-relaxed select-text bg-white"
+            className="w-full min-h-[96px] p-6 rounded-lg border border-slate-300 focus:border-[#EB9105] focus:ring-2 focus:ring-[#EB9105]/20 outline-none text-black text-xl leading-relaxed select-text bg-white"
             data-testid="input-outcome-statement"
             dangerouslySetInnerHTML={{
               __html: outcomeStatement
