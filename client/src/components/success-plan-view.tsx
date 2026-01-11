@@ -651,13 +651,22 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                       </HoverCardTrigger>
                       {tooltip && (
                         <HoverCardContent 
-                          className="w-80 bg-white border border-slate-200 shadow-lg"
+                          className="w-80 bg-white border border-[#1E0F69]/20 shadow-lg rounded-lg"
                           side="top"
                           align="start"
                         >
-                          <div className="space-y-2">
-                            <h4 className="text-sm font-semibold text-[#1E0F69]">{area}</h4>
+                          <div className="space-y-3">
+                            <h4 className="text-sm font-bold text-[#1E0F69] flex items-center gap-2">
+                              <Target className="w-4 h-4 text-[#EB9105]" />
+                              {area}
+                            </h4>
                             <p className="text-xs text-slate-600 leading-relaxed">{tooltip}</p>
+                            <div className="pt-2 border-t border-slate-100">
+                              <div className="flex justify-between text-xs">
+                                <span className="text-slate-500">Category:</span>
+                                <span className="font-medium text-[#1E0F69]">Focus Area</span>
+                              </div>
+                            </div>
                           </div>
                         </HoverCardContent>
                       )}
@@ -786,9 +795,9 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                         <div className="text-sm text-slate-600">{outcome.metric}</div>
                       </div>
                     </HoverCardTrigger>
-                    <HoverCardContent className="w-80" align="center">
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
+                    <HoverCardContent className="w-80 bg-white border border-[#1E0F69]/20 shadow-lg rounded-lg" align="center">
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold text-[#1E0F69] flex items-center gap-2">
                           <Target className="w-4 h-4 text-[#EB9105]" />
                           {outcome.metric}
                         </h4>
@@ -796,11 +805,11 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                         <div className="pt-2 border-t border-slate-100">
                           <div className="flex justify-between text-xs">
                             <span className="text-slate-500">Target:</span>
-                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
+                            <span className="font-medium text-[#EB9105]">{outcome.target}</span>
                           </div>
                           <div className="flex justify-between text-xs mt-1">
                             <span className="text-slate-500">Measurement:</span>
-                            <span className="text-slate-700">{i < 2 ? "Monthly" : "Quarterly"}</span>
+                            <span className="font-medium text-[#1E0F69]">{i < 2 ? "Monthly" : "Quarterly"}</span>
                           </div>
                         </div>
                       </div>
@@ -825,21 +834,21 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                         <div className="text-sm text-slate-600">{outcome.metric}</div>
                       </div>
                     </HoverCardTrigger>
-                    <HoverCardContent className="w-80" align="center">
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
-                          <outcome.icon className="w-4 h-4 text-[#EB9105]" />
+                    <HoverCardContent className="w-80 bg-white border border-[#1E0F69]/20 shadow-lg rounded-lg" align="center">
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-bold text-[#1E0F69] flex items-center gap-2">
+                          <Target className="w-4 h-4 text-[#EB9105]" />
                           {outcome.metric}
                         </h4>
                         <p className="text-xs text-slate-600 leading-relaxed">{defaultDescriptions[i]}</p>
                         <div className="pt-2 border-t border-slate-100">
                           <div className="flex justify-between text-xs">
                             <span className="text-slate-500">Target:</span>
-                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
+                            <span className="font-medium text-[#EB9105]">{outcome.target}</span>
                           </div>
                           <div className="flex justify-between text-xs mt-1">
                             <span className="text-slate-500">Baseline:</span>
-                            <span className="text-slate-700">Measure in Phase 1</span>
+                            <span className="font-medium text-[#1E0F69]">Measure in Phase 1</span>
                           </div>
                         </div>
                       </div>
