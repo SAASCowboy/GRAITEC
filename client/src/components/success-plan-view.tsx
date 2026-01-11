@@ -701,48 +701,26 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Outcome Statement
             </h4>
             {focusAreas.size > 0 && (
-              <div className="flex gap-2">
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleGenerateAIOutcome}
-                  disabled={isGeneratingAI}
-                  className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
-                  data-testid="button-ai-outcome-generator"
-                >
-                  {isGeneratingAI ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="w-4 h-4" />
-                      Generate Outcome
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleGeneratePlan}
-                  disabled={isGeneratingPlan}
-                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                  data-testid="button-generate-plan"
-                >
-                  {isGeneratingPlan ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="w-4 h-4" />
-                      Generate Plan
-                    </>
-                  )}
-                </Button>
-              </div>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleGenerateAIOutcome}
+                disabled={isGeneratingAI}
+                className="flex items-center gap-2 bg-[#1E0F69] text-white hover:bg-[#2a1485] transition-colors"
+                data-testid="button-ai-outcome-generator"
+              >
+                {isGeneratingAI ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    Generate Outcome
+                  </>
+                )}
+              </Button>
             )}
           </div>
           <p className="text-sm text-slate-600 mb-4">
@@ -771,26 +749,48 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Target Outcomes
             </h4>
             {focusAreas.size > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleGenerateMetrics}
-                disabled={isGeneratingMetrics}
-                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                data-testid="button-generate-metrics"
-              >
-                {isGeneratingMetrics ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="w-4 h-4" />
-                    Generate Metrics
-                  </>
-                )}
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGenerateMetrics}
+                  disabled={isGeneratingMetrics}
+                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                  data-testid="button-generate-metrics"
+                >
+                  {isGeneratingMetrics ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4" />
+                      Generate Metrics
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGeneratePlan}
+                  disabled={isGeneratingPlan}
+                  className="flex items-center gap-2 border-[#1E0F69] text-[#1E0F69] hover:bg-[#1E0F69] hover:text-white transition-colors"
+                  data-testid="button-generate-plan"
+                >
+                  {isGeneratingPlan ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4" />
+                      Generate Plan
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
