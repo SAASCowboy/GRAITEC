@@ -41,7 +41,7 @@ interface OptimizerSectionProps {
 }
 
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange }: OptimizerSectionProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
