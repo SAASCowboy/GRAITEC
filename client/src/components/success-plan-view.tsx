@@ -833,6 +833,20 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               const phaseColor = phaseColors[phaseIdx] || "bg-[#1E0F69]";
               const isAIGenerated = generatedPhases.length > 0;
               
+              // Filter priority actions for this phase
+              const phaseTimelines = [
+                ["Weeks 1-4", "high"],
+                ["Weeks 5-12", "medium", "high"],
+                ["Weeks 13-24", "low", "medium"],
+                ["Weeks 25+", "low"]
+              ];
+              const phasePriorityActions = priorityActions.filter(action => {
+                if (phaseIdx === 0) return action.priority === "high";
+                if (phaseIdx === 1) return action.priority === "medium" || action.priority === "high";
+                if (phaseIdx === 2) return action.priority === "low" || action.priority === "medium";
+                return action.priority === "low";
+              }).slice(0, phaseIdx === 0 ? 3 : 2);
+              
               return (
                 <div key={phaseIdx} className={`rounded-xl border overflow-hidden ${isAIGenerated ? 'border-[#EB9105]/30 bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5' : 'border-slate-200 bg-slate-50'}`}>
                   <div className={`${phaseColor} text-white px-6 py-4 flex items-center justify-between`}>
@@ -852,45 +866,69 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                     </div>
                   </div>
                   
-                  <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div>
-                      <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                        <FileCheck className="w-4 h-4 text-[#1E0F69]" />
-                        Deliverables
-                      </h6>
-                      <ul className="space-y-2">
-                        {phase.deliverables.map((d, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                            {d}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    
-                    <div>
-                      <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                        <ClipboardList className="w-4 h-4 text-[#1E0F69]" />
-                        Activities & Ownership
-                      </h6>
-                      <div className="space-y-2">
-                        {phase.activities.map((a, i) => (
-                          <div key={i} className={`flex items-center justify-between p-2 rounded-lg ${
-                            a.status === 'milestone' ? 'bg-[#EB9105]/10 border border-[#EB9105]/20' : 'bg-white border border-slate-200'
-                          }`}>
-                            <div className="flex items-center gap-2">
-                              {a.status === 'milestone' ? (
-                                <Flag className="w-4 h-4 text-[#EB9105]" />
-                              ) : (
-                                <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
-                              )}
-                              <span className="text-sm text-slate-700">{a.task}</span>
+                  <div className="p-6 space-y-6">
+                    {phasePriorityActions.length > 0 && (
+                      <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-4 border border-red-200/50">
+                        <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                          <Lightbulb className="w-4 h-4 text-[#EB9105]" />
+                          Priority Actions for This Phase
+                        </h6>
+                        <div className="space-y-2">
+                          {phasePriorityActions.map((action, i) => (
+                            <div key={i} className="flex items-center gap-3 bg-white/80 p-2 rounded-lg border border-slate-200">
+                              <Badge variant={action.priority === "high" ? "destructive" : "secondary"} className="text-xs">
+                                {action.priority.toUpperCase()}
+                              </Badge>
+                              <div className="flex-1">
+                                <span className="text-sm text-slate-700">{action.action}</span>
+                                <span className="text-xs text-slate-500 ml-2">({action.category})</span>
+                              </div>
                             </div>
-                            <Badge variant={a.owner.includes('Client') ? 'secondary' : 'outline'} className="text-xs">
-                              {a.owner}
-                            </Badge>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <div>
+                        <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                          <FileCheck className="w-4 h-4 text-[#1E0F69]" />
+                          Deliverables
+                        </h6>
+                        <ul className="space-y-2">
+                          {phase.deliverables.map((d, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                              {d}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h6 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                          <ClipboardList className="w-4 h-4 text-[#1E0F69]" />
+                          Activities & Ownership
+                        </h6>
+                        <div className="space-y-2">
+                          {phase.activities.map((a, i) => (
+                            <div key={i} className={`flex items-center justify-between p-2 rounded-lg ${
+                              a.status === 'milestone' ? 'bg-[#EB9105]/10 border border-[#EB9105]/20' : 'bg-white border border-slate-200'
+                            }`}>
+                              <div className="flex items-center gap-2">
+                                {a.status === 'milestone' ? (
+                                  <Flag className="w-4 h-4 text-[#EB9105]" />
+                                ) : (
+                                  <div className="w-4 h-4 rounded-full border-2 border-slate-300" />
+                                )}
+                                <span className="text-sm text-slate-700">{a.task}</span>
+                              </div>
+                              <Badge variant={a.owner.includes('Client') ? 'secondary' : 'outline'} className="text-xs">
+                                {a.owner}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -909,28 +947,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           </div>
         </div>
 
-        {priorityActions.length > 0 && (
-          <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-[#EB9105]" />
-              Priority Actions
-            </h4>
-            <div className="space-y-3">
-              {priorityActions.slice(0, 6).map((action, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <Badge variant={action.priority === "high" ? "destructive" : action.priority === "medium" ? "secondary" : "outline"}>
-                    {action.priority.toUpperCase()}
-                  </Badge>
-                  <div className="flex-1">
-                    <div className="font-medium text-slate-900">{action.action}</div>
-                    <div className="text-xs text-slate-500">{action.category}</div>
-                  </div>
-                  <div className="text-sm text-[#1E0F69] font-medium">{action.timeline}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {selectedProducts.length > 0 && (
           <div>
