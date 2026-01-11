@@ -696,6 +696,26 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                     </>
                   )}
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGeneratePlan}
+                  disabled={isGeneratingPlan}
+                  className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
+                  data-testid="button-generate-plan"
+                >
+                  {isGeneratingPlan ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4" />
+                      Generate Plan
+                    </>
+                  )}
+                </Button>
               </div>
             )}
           </div>
@@ -793,34 +813,10 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-[#EB9105]" />
-              Execution Plan
-            </h4>
-            {focusAreas.size > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleGeneratePlan}
-                disabled={isGeneratingPlan}
-                className="flex items-center gap-2 border-[#EB9105] text-[#EB9105] hover:bg-[#EB9105] hover:text-white transition-colors"
-                data-testid="button-generate-plan"
-              >
-                {isGeneratingPlan ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="w-4 h-4" />
-                    Generate Plan
-                  </>
-                )}
-              </Button>
-            )}
-          </div>
+          <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-[#EB9105]" />
+            Execution Plan
+          </h4>
           <p className="text-sm text-slate-600 mb-6">
             {generatedPhases.length > 0 ? "AI-generated roadmap based on your scorecard, focus areas, outcome, and target metrics." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
           </p>
