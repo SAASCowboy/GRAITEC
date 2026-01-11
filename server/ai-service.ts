@@ -20,6 +20,7 @@ export interface OutcomeRequest {
   focusSubAreas: string[];
   selectedProducts: string[];
   selectedServices: string[];
+  productsFromUsageData?: string[];
   industry?: string;
 }
 
@@ -40,7 +41,7 @@ function cleanOutput(text: string): string {
 export async function generateSmartOutcome(request: OutcomeRequest): Promise<string> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, industry } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, productsFromUsageData = [], industry } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
@@ -51,7 +52,9 @@ export async function generateSmartOutcome(request: OutcomeRequest): Promise<str
   
   const improvementTarget = avgScore <= 2 ? "40-50%" : avgScore <= 3.5 ? "25-35%" : "15-20%";
   
-  const allProducts = [...selectedProducts, ...selectedServices].slice(0, 2);
+  // Only use products from usage data OR selected for purchase
+  const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts, ...selectedServices]));
+  const allProducts = allowedProducts.slice(0, 2);
   const primaryFocus = focusAreas[0] || "digital transformation";
   const primaryInitiative = focusSubAreas[0] || "";
 
@@ -117,6 +120,7 @@ export interface PlanRequest {
   focusSubAreas: string[];
   selectedProducts: string[];
   selectedServices: string[];
+  productsFromUsageData?: string[];
   outcomeStatement: string;
   targetMetrics?: { metric: string; target: string }[];
   priorityActions?: PriorityAction[];
@@ -140,19 +144,22 @@ export interface ExecutionPhase {
 export async function generateImplementationPlan(request: PlanRequest): Promise<ExecutionPhase[]> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, outcomeStatement, targetMetrics, priorityActions } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, productsFromUsageData = [], outcomeStatement, targetMetrics, priorityActions } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
     : 2.5;
 
-  // Separate Autodesk products from GRAITEC products/services
-  const autodeskProducts = selectedProducts.filter(p => 
+  // Build allowed products list: only from usage data OR selected for purchase
+  const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts, ...selectedServices]));
+
+  // Separate Autodesk products from GRAITEC products/services (filter against allowed products)
+  const autodeskProducts = allowedProducts.filter(p => 
     p.includes('Revit') || p.includes('AutoCAD') || p.includes('Civil 3D') || p.includes('Navisworks') || 
     p.includes('BIM 360') || p.includes('ACC') || p.includes('Inventor') || p.includes('Vault') || 
     p.includes('InfraWorks') || p.includes('Plant 3D') || p.includes('Recap')
   );
-  const graitecProducts = selectedProducts.filter(p => 
+  const graitecProducts = allowedProducts.filter(p => 
     p.includes('Advance') || p.includes('PowerPack') || p.includes('Opentree') || p.includes('GRAITEC')
   );
   const trainingServices = selectedServices.filter(s => 
@@ -185,11 +192,14 @@ ENGAGEMENT CONTEXT:
 - Outcome Goal: ${outcomeStatement || 'Improve operational efficiency'}
 - Target Metrics: ${metricsStr || 'To be defined'}
 
-SELECTED PRODUCTS TO DEPLOY:
+ALLOWED PRODUCTS (ONLY use these - no other products):
 - Autodesk Products: ${autodeskProducts.join(', ') || 'None specified'}
 - GRAITEC Solutions: ${graitecProducts.join(', ') || 'None specified'}
 - Training Services: ${trainingServices.join(', ') || 'Standard training'}
 - Support Services: ${supportServices.join(', ') || 'Standard support'}
+- Other Products from Usage: ${allowedProducts.filter(p => !autodeskProducts.includes(p) && !graitecProducts.includes(p)).join(', ') || 'None'}
+
+CRITICAL CONSTRAINT: Only reference products from the ALLOWED PRODUCTS list above. Do NOT invent or suggest any products not in this list.
 
 PRIORITY GAPS TO ADDRESS (from scorecard):
 ${highPriorityGaps.length > 0 ? `HIGH PRIORITY: ${highPriorityGaps.map(p => `${p.category}: ${p.action}`).join('; ')}` : 'No critical gaps'}
@@ -348,6 +358,7 @@ export interface MetricsRequest {
   focusAreas: string[];
   focusSubAreas: string[];
   selectedProducts: string[];
+  productsFromUsageData?: string[];
   outcomeStatement?: string;
   industry?: string;
 }
@@ -360,15 +371,18 @@ export interface TargetMetric {
 export async function generateTargetMetrics(request: MetricsRequest): Promise<TargetMetric[]> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, outcomeStatement } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, productsFromUsageData = [], outcomeStatement } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
     : 2.5;
 
+  // Only use products from usage data OR selected for purchase
+  const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts]));
+  
   const focusAreasStr = focusAreas.join(", ") || "digital transformation";
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
-  const productsStr = selectedProducts.join(", ") || "BIM solutions";
+  const productsStr = allowedProducts.join(", ") || "BIM solutions";
 
   const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return exactly 4 target metrics as a JSON array. No markdown, no explanation, just valid JSON.`;
 
@@ -383,7 +397,7 @@ SECONDARY CONTEXT:
 - Maturity Score: ${avgScore.toFixed(1)}/5
 - Focus Areas: ${focusAreasStr}
 - Initiatives: ${initiativesStr}
-- Products: ${productsStr}
+- Allowed Products (only reference these): ${productsStr}
 
 Scale targets based on maturity (lower maturity = higher improvement potential):
 - Score 1-2: Target 35-50% improvements

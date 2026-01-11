@@ -331,6 +331,24 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     return categoryScores.reduce((sum, cat) => sum + cat.score, 0) / categoryScores.length;
   }, [categoryScores]);
 
+  // Extract products from usage data - these are allowed in AI output
+  const productsFromUsageData = useMemo(() => {
+    const products: string[] = [];
+    // Get products from usage data
+    if (data.usage?.totalDaysByProduct) {
+      products.push(...Object.keys(data.usage.totalDaysByProduct));
+    }
+    // Get products from subscription list
+    if (data.subscriptions?.list) {
+      data.subscriptions.list.forEach(sub => {
+        if (sub.offeringName && !products.includes(sub.offeringName)) {
+          products.push(sub.offeringName);
+        }
+      });
+    }
+    return products;
+  }, [data]);
+
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
   const [isGeneratingMetrics, setIsGeneratingMetrics] = useState(false);
@@ -356,7 +374,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           ),
           selectedServices: Array.from(selectedServices).filter(s => 
             s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
-          )
+          ),
+          productsFromUsageData
         })
       });
       
@@ -365,8 +384,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         throw new Error(errorData.userMessage || errorData.error || 'Failed to generate outcome');
       }
       
-      const data = await response.json();
-      onOutcomeStatementChange(data.outcome);
+      const responseData = await response.json();
+      onOutcomeStatementChange(responseData.outcome);
       toast({
         title: "Outcome Generated",
         description: "AI has created a SMART outcome statement based on your selections.",
@@ -381,7 +400,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingAI(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, onOutcomeStatementChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, productsFromUsageData, onOutcomeStatementChange, toast]);
 
   const handleGeneratePlan = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -419,7 +438,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           ),
           outcomeStatement,
           targetMetrics: generatedMetrics.length > 0 ? generatedMetrics : undefined,
-          priorityActions: priorityActionsForAI
+          priorityActions: priorityActionsForAI,
+          productsFromUsageData
         })
       });
       
@@ -428,8 +448,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         throw new Error(errorData.userMessage || errorData.error || 'Failed to generate plan');
       }
       
-      const data = await response.json();
-      onGeneratedPhasesChange(data.phases);
+      const responseData = await response.json();
+      onGeneratedPhasesChange(responseData.phases);
       toast({
         title: "Plan Generated",
         description: "AI has created a detailed execution plan based on your selections.",
@@ -444,7 +464,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingPlan(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, onGeneratedPhasesChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, productsFromUsageData, onGeneratedPhasesChange, toast]);
 
   const handleGenerateMetrics = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -463,7 +483,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           focusAreas: Array.from(focusAreas),
           focusSubAreas: Array.from(focusSubAreas),
           selectedProducts: Array.from(selectedServices),
-          outcomeStatement: outcomeStatement
+          outcomeStatement: outcomeStatement,
+          productsFromUsageData
         })
       });
       
@@ -472,8 +493,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         throw new Error(errorData.userMessage || errorData.error || 'Failed to generate metrics');
       }
       
-      const data = await response.json();
-      onGeneratedMetricsChange(data.metrics);
+      const responseData = await response.json();
+      onGeneratedMetricsChange(responseData.metrics);
       toast({
         title: "Metrics Generated",
         description: "AI has created target metrics based on your focus areas.",
@@ -488,7 +509,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingMetrics(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, onGeneratedMetricsChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, productsFromUsageData, onGeneratedMetricsChange, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
