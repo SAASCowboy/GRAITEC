@@ -770,21 +770,83 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {generatedMetrics.length > 0 ? (
-              generatedMetrics.map((outcome, i) => (
-                <div key={i} className="rounded-lg p-4 border bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20">
-                  <TrendingUp className="w-6 h-6 text-[#1E0F69] mb-2" />
-                  <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
-                  <div className="text-sm text-slate-600">{outcome.metric}</div>
-                </div>
-              ))
+              generatedMetrics.map((outcome, i) => {
+                const metricDescriptions = [
+                  "Primary outcome metric derived from your success statement. Track this KPI monthly to measure progress toward your stated goals.",
+                  "Secondary outcome metric aligned with your strategic objectives. Monitor quarterly for trend analysis.",
+                  "Focus area metric supporting your selected improvement initiatives. Review bi-weekly during implementation.",
+                  "Supporting metric for sustained excellence. Baseline now and measure at each phase gate."
+                ];
+                return (
+                  <HoverCard key={i}>
+                    <HoverCardTrigger asChild>
+                      <div className="rounded-lg p-4 border bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20 cursor-pointer hover:shadow-md transition-shadow">
+                        <TrendingUp className="w-6 h-6 text-[#1E0F69] mb-2" />
+                        <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
+                        <div className="text-sm text-slate-600">{outcome.metric}</div>
+                      </div>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80" align="center">
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
+                          <Target className="w-4 h-4 text-[#EB9105]" />
+                          {outcome.metric}
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">{metricDescriptions[i] || metricDescriptions[0]}</p>
+                        <div className="pt-2 border-t border-slate-100">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Target:</span>
+                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
+                          </div>
+                          <div className="flex justify-between text-xs mt-1">
+                            <span className="text-slate-500">Measurement:</span>
+                            <span className="text-slate-700">{i < 2 ? "Monthly" : "Quarterly"}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                );
+              })
             ) : (
-              SUCCESS_OUTCOMES.map((outcome, i) => (
-                <div key={i} className="rounded-lg p-4 border bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200">
-                  <outcome.icon className="w-6 h-6 text-[#1E0F69] mb-2" />
-                  <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
-                  <div className="text-sm text-slate-600">{outcome.metric}</div>
-                </div>
-              ))
+              SUCCESS_OUTCOMES.map((outcome, i) => {
+                const defaultDescriptions = [
+                  "Reduce design errors through improved coordination and clash detection workflows.",
+                  "Decrease RFI volume by implementing standardized BIM processes and better documentation.",
+                  "Improve project timelines through optimized workflows and automation.",
+                  "Enhance team adoption rates with structured training and change management."
+                ];
+                return (
+                  <HoverCard key={i}>
+                    <HoverCardTrigger asChild>
+                      <div className="rounded-lg p-4 border bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200 cursor-pointer hover:shadow-md transition-shadow">
+                        <outcome.icon className="w-6 h-6 text-[#1E0F69] mb-2" />
+                        <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
+                        <div className="text-sm text-slate-600">{outcome.metric}</div>
+                      </div>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80" align="center">
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
+                          <outcome.icon className="w-4 h-4 text-[#EB9105]" />
+                          {outcome.metric}
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">{defaultDescriptions[i]}</p>
+                        <div className="pt-2 border-t border-slate-100">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Target:</span>
+                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
+                          </div>
+                          <div className="flex justify-between text-xs mt-1">
+                            <span className="text-slate-500">Baseline:</span>
+                            <span className="text-slate-700">Measure in Phase 1</span>
+                          </div>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                );
+              })
             )}
           </div>
         </div>
