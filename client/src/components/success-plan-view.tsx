@@ -452,7 +452,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           })),
           focusAreas: Array.from(focusAreas),
           focusSubAreas: Array.from(focusSubAreas),
-          selectedProducts: Array.from(selectedServices)
+          selectedProducts: Array.from(selectedServices),
+          outcomeStatement: outcomeStatement
         })
       });
       
@@ -477,7 +478,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingMetrics(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];

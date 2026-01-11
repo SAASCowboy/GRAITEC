@@ -51,6 +51,7 @@ const metricsRequestSchema = z.object({
   focusAreas: z.array(z.string()),
   focusSubAreas: z.array(z.string()),
   selectedProducts: z.array(z.string()),
+  outcomeStatement: z.string().optional(),
   industry: z.string().optional()
 });
 

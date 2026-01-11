@@ -348,6 +348,7 @@ export interface MetricsRequest {
   focusAreas: string[];
   focusSubAreas: string[];
   selectedProducts: string[];
+  outcomeStatement?: string;
   industry?: string;
 }
 
@@ -359,7 +360,7 @@ export interface TargetMetric {
 export async function generateTargetMetrics(request: MetricsRequest): Promise<TargetMetric[]> {
   const client = getOpenAIClient();
   
-  const { categoryScores, focusAreas, focusSubAreas, selectedProducts } = request;
+  const { categoryScores, focusAreas, focusSubAreas, selectedProducts, outcomeStatement } = request;
 
   const avgScore = categoryScores.length > 0
     ? categoryScores.reduce((sum, c) => sum + c.score, 0) / categoryScores.length
@@ -371,9 +372,14 @@ export async function generateTargetMetrics(request: MetricsRequest): Promise<Ta
 
   const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return exactly 4 target metrics as a JSON array. No markdown, no explanation, just valid JSON.`;
 
-  const userPrompt = `Generate 4 measurable target metrics for this client engagement. Output valid JSON only.
+  const userPrompt = `Generate 4 measurable target metrics that directly support the client's outcome statement. Output valid JSON only.
 
-Context:
+PRIMARY DRIVER - Outcome Statement:
+"${outcomeStatement || 'Improve operational efficiency and reduce design coordination time'}"
+
+IMPORTANT: The metrics MUST directly measure progress toward achieving the outcome statement above. Extract the key goals from the outcome (percentages, timeframes, improvements mentioned) and create metrics that track those specific objectives.
+
+SECONDARY CONTEXT:
 - Maturity Score: ${avgScore.toFixed(1)}/5
 - Focus Areas: ${focusAreasStr}
 - Initiatives: ${initiativesStr}
@@ -386,13 +392,13 @@ Scale targets based on maturity (lower maturity = higher improvement potential):
 
 Return exactly this JSON format (4 metrics):
 [
-  {"metric": "Short metric name", "target": "XX%"},
-  {"metric": "Short metric name", "target": "XX%"},
-  {"metric": "Short metric name", "target": "XX%"},
-  {"metric": "Short metric name", "target": "XX%"}
+  {"metric": "Short metric name tied to outcome", "target": "XX%"},
+  {"metric": "Short metric name tied to outcome", "target": "XX%"},
+  {"metric": "Short metric name tied to focus area", "target": "XX%"},
+  {"metric": "Short metric name tied to focus area", "target": "XX%"}
 ]
 
-Choose metrics relevant to the focus areas. Examples: RFI Reduction, Design Error Reduction, Rework Reduction, Coordination Time Savings, File Search Time, Model Accuracy, Clash Resolution Rate, Documentation Time, Training ROI, Workflow Efficiency.`;
+First 2 metrics should directly measure the outcome statement goals. Last 2 metrics should support the focus areas.`;
 
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
