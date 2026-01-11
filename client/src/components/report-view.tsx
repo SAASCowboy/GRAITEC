@@ -650,13 +650,16 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
           {/* Execution Plan */}
           <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <h4 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
               <ClipboardList className="w-5 h-5 text-[#EB9105]" />
               Execution Plan
               {generatedPhases.length > 0 && (
                 <span className="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">AI-Generated</span>
               )}
             </h4>
+            <p className="text-xs text-slate-600 mb-4">
+              {generatedPhases.length > 0 ? "AI-generated roadmap based on your scorecard, focus areas, outcome, and target metrics." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
+            </p>
             <div className="space-y-4">
               {displayPhases.map((phase, phaseIdx) => {
                 const phaseIcons = [Flag, Settings, Rocket, Shield];
@@ -666,32 +669,33 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 const milestones = phase.milestones || [];
                 const deliverables = phase.deliverables || [];
                 const activities = phase.activities || [];
+                const isAIGenerated = generatedPhases.length > 0;
                 return (
-                  <div key={phaseIdx} className="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
-                    <div className={`${phaseColor} text-white px-4 py-2 flex items-center justify-between`}>
+                  <div key={phaseIdx} className={`rounded-lg border overflow-hidden ${isAIGenerated ? 'border-[#EB9105]/30 bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5' : 'border-slate-200 bg-slate-50'}`}>
+                    <div className={`${phaseColor} text-white px-4 py-3 flex items-center justify-between`}>
                       <div className="flex items-center gap-2">
-                        <PhaseIcon className="w-4 h-4" />
+                        <PhaseIcon className="w-5 h-5" />
                         <div>
                           <span className="font-bold text-sm">{phase.phase}</span>
                           <span className="text-xs opacity-90 ml-2">{phase.weeks}</span>
                         </div>
                       </div>
-                      <div className="flex gap-1">
-                        {milestones.slice(0, 2).map((m, i) => (
+                      <div className="flex gap-1 flex-wrap justify-end">
+                        {milestones.slice(0, 3).map((m, i) => (
                           <span key={i} className="bg-white/20 px-2 py-0.5 rounded-full text-xs">
                             {m.name}
                           </span>
                         ))}
                       </div>
                     </div>
-                    <div className="p-3 grid grid-cols-2 gap-3">
+                    <div className="p-4 grid grid-cols-2 gap-4">
                       <div>
                         <h6 className="font-semibold text-slate-900 mb-2 text-xs flex items-center gap-1">
                           <FileCheck className="w-3 h-3 text-[#1E0F69]" />
                           Deliverables
                         </h6>
                         <ul className="space-y-1">
-                          {deliverables.slice(0, 3).map((d, i) => (
+                          {deliverables.map((d, i) => (
                             <li key={i} className="flex items-start gap-1 text-xs text-slate-700">
                               <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0 mt-0.5" />
                               {d}
@@ -702,13 +706,24 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                       <div>
                         <h6 className="font-semibold text-slate-900 mb-2 text-xs flex items-center gap-1">
                           <ClipboardList className="w-3 h-3 text-[#1E0F69]" />
-                          Key Activities
+                          Activities & Ownership
                         </h6>
                         <div className="space-y-1">
-                          {activities.filter(a => a.status === 'milestone').slice(0, 2).map((a, i) => (
-                            <div key={i} className="flex items-center gap-1 text-xs">
-                              <Flag className="w-3 h-3 text-[#EB9105]" />
-                              <span className="text-slate-700">{a.task}</span>
+                          {activities.map((a, i) => (
+                            <div key={i} className={`flex items-center justify-between p-1.5 rounded text-xs ${
+                              a.status === 'milestone' ? 'bg-[#EB9105]/10 border border-[#EB9105]/20' : 'bg-white border border-slate-200'
+                            }`}>
+                              <div className="flex items-center gap-1.5">
+                                {a.status === 'milestone' ? (
+                                  <Flag className="w-3 h-3 text-[#EB9105]" />
+                                ) : (
+                                  <div className="w-3 h-3 rounded-full border-2 border-slate-300" />
+                                )}
+                                <span className="text-slate-700">{a.task}</span>
+                              </div>
+                              <Badge variant={a.owner.includes('Client') ? 'secondary' : 'outline'} className="text-[10px] px-1.5 py-0">
+                                {a.owner}
+                              </Badge>
                             </div>
                           ))}
                         </div>
