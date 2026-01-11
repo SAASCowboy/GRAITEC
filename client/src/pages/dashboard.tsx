@@ -36,6 +36,10 @@ export default function Dashboard() {
   const [outcomeStatement, setOutcomeStatement] = useState<string>("");
   const [focusSubAreas, setFocusSubAreas] = useState<Set<string>>(new Set());
   const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
+  const [userMetrics, setUserMetrics] = useState<{metric: string; target: string}[]>([
+    { metric: "", target: "" },
+    { metric: "", target: "" }
+  ]);
   const [generatedPhases, setGeneratedPhases] = useState<{
     phase: string;
     weeks: string;
@@ -61,6 +65,7 @@ export default function Dashboard() {
       setFocusSubAreas(new Set()); // Reset focus sub-areas
       setOutcomeStatement(""); // Reset outcome statement
       setGeneratedMetrics([]); // Reset generated metrics
+      setUserMetrics([{ metric: "", target: "" }, { metric: "", target: "" }]); // Reset user metrics
       setGeneratedPhases([]); // Reset generated phases
       toast({
         title: "Analysis Complete",
@@ -288,6 +293,8 @@ export default function Dashboard() {
                     onFocusSubAreasChange={setFocusSubAreas}
                     generatedMetrics={generatedMetrics}
                     onGeneratedMetricsChange={setGeneratedMetrics}
+                    userMetrics={userMetrics}
+                    onUserMetricsChange={setUserMetrics}
                     generatedPhases={generatedPhases}
                     onGeneratedPhasesChange={setGeneratedPhases}
                 />
@@ -304,6 +311,7 @@ export default function Dashboard() {
                     focusAreas={focusAreas}
                     focusSubAreas={focusSubAreas}
                     generatedMetrics={generatedMetrics}
+                    userMetrics={userMetrics}
                     generatedPhases={generatedPhases}
                 />
             )}

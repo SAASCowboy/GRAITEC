@@ -18,6 +18,7 @@ interface ReportViewProps {
   focusAreas: Set<string>;
   focusSubAreas: Set<string>;
   generatedMetrics: {metric: string; target: string}[];
+  userMetrics: {metric: string; target: string}[];
   generatedPhases: {
     phase: string;
     weeks: string;
@@ -152,12 +153,14 @@ function getMaturirtyLevel(score: number): string {
   return "Optimized";
 }
 
-export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, generatedPhases }: ReportViewProps) {
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, generatedPhases }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   
   const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
   
-  const displayMetrics = generatedMetrics.length > 0 ? generatedMetrics : SUCCESS_OUTCOMES.map(o => ({ metric: o.metric, target: o.target }));
+  const aiMetrics = generatedMetrics.slice(0, 2);
+  const filledUserMetrics = userMetrics.filter(m => m.metric.trim() && m.target.trim());
+  const displayMetrics = [...aiMetrics, ...filledUserMetrics];
   
   const displayPhases = generatedPhases.length > 0 ? generatedPhases : EXECUTION_PHASES;
   
@@ -561,22 +564,31 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <h4 className="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
               <Award className="w-5 h-5 text-[#EB9105]" />
               Target Outcomes
-              {generatedMetrics.length > 0 && (
-                <span className="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">AI-Generated</span>
-              )}
             </h4>
             <div className="grid grid-cols-4 gap-3">
-              {displayMetrics.map((outcome, i) => {
-                const metricIcons = [CheckCircle2, TrendingUp, Clock, Calendar];
-                const MetricIcon = metricIcons[i % metricIcons.length];
-                return (
-                  <div key={i} className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-3 border border-slate-200">
-                    <MetricIcon className="w-5 h-5 text-[#1E0F69] mb-1" />
-                    <div className="text-xl font-bold text-[#EB9105]">{outcome.target}</div>
-                    <div className="text-xs text-slate-600">{outcome.metric}</div>
-                  </div>
-                );
-              })}
+              {displayMetrics.length > 0 ? (
+                displayMetrics.map((outcome, i) => {
+                  const metricIcons = [CheckCircle2, TrendingUp, Clock, Calendar];
+                  const MetricIcon = metricIcons[i % metricIcons.length];
+                  const isAI = i < aiMetrics.length;
+                  return (
+                    <div key={i} className={`rounded-lg p-3 border ${isAI ? 'bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20' : 'bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200'}`}>
+                      <div className="flex items-center justify-between mb-1">
+                        <MetricIcon className="w-5 h-5 text-[#1E0F69]" />
+                        <span className={`text-[8px] px-1 py-0.5 rounded font-medium ${isAI ? 'bg-[#1E0F69]/10 text-[#1E0F69]' : 'bg-slate-100 text-slate-500'}`}>
+                          {isAI ? 'AI' : 'Custom'}
+                        </span>
+                      </div>
+                      <div className="text-xl font-bold text-[#EB9105]">{outcome.target}</div>
+                      <div className="text-xs text-slate-600">{outcome.metric}</div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="col-span-4 text-center py-8 text-slate-400 text-sm border border-dashed border-slate-300 rounded-lg">
+                  No target outcomes defined. Generate AI metrics or add custom outcomes in the Success Plan.
+                </div>
+              )}
             </div>
           </div>
 

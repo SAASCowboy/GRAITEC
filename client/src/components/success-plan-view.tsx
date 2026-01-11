@@ -47,6 +47,8 @@ interface SuccessPlanViewProps {
   onFocusSubAreasChange: (areas: Set<string>) => void;
   generatedMetrics: {metric: string; target: string}[];
   onGeneratedMetricsChange: (metrics: {metric: string; target: string}[]) => void;
+  userMetrics: {metric: string; target: string}[];
+  onUserMetricsChange: (metrics: {metric: string; target: string}[]) => void;
   generatedPhases: {
     phase: string;
     weeks: string;
@@ -300,7 +302,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
   const { toast } = useToast();
   const recommendations = getOptimizerRecommendations(data, userScores);
 
@@ -792,85 +794,92 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
             )}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {generatedMetrics.length > 0 ? (
-              generatedMetrics.map((outcome, i) => {
-                const metricDescriptions = [
-                  "Primary outcome metric derived from your success statement. Track this KPI monthly to measure progress toward your stated goals.",
-                  "Secondary outcome metric aligned with your strategic objectives. Monitor quarterly for trend analysis.",
-                  "Focus area metric supporting your selected improvement initiatives. Review bi-weekly during implementation.",
-                  "Supporting metric for sustained excellence. Baseline now and measure at each phase gate."
-                ];
-                return (
-                  <HoverCard key={i}>
-                    <HoverCardTrigger asChild>
-                      <div className="rounded-lg p-4 border bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20 cursor-pointer hover:shadow-md transition-shadow">
-                        <TrendingUp className="w-6 h-6 text-[#1E0F69] mb-2" />
-                        <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
-                        <div className="text-sm text-slate-600">{outcome.metric}</div>
+            {/* AI-Generated Metrics (first 2) */}
+            {generatedMetrics.slice(0, 2).map((outcome, i) => {
+              const metricDescriptions = [
+                "Primary outcome metric derived from your success statement. Track this KPI monthly to measure progress toward your stated goals.",
+                "Secondary outcome metric aligned with your strategic objectives. Monitor quarterly for trend analysis."
+              ];
+              return (
+                <HoverCard key={`ai-${i}`}>
+                  <HoverCardTrigger asChild>
+                    <div className="rounded-lg p-4 border bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5 border-[#EB9105]/20 cursor-pointer hover:shadow-md transition-shadow">
+                      <div className="flex items-center justify-between mb-2">
+                        <TrendingUp className="w-6 h-6 text-[#1E0F69]" />
+                        <span className="text-[10px] bg-[#1E0F69]/10 text-[#1E0F69] px-1.5 py-0.5 rounded font-medium">AI</span>
                       </div>
-                    </HoverCardTrigger>
-                    <HoverCardContent className="w-80" align="center">
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
-                          <Target className="w-4 h-4 text-[#EB9105]" />
-                          {outcome.metric}
-                        </h4>
-                        <p className="text-xs text-slate-600 leading-relaxed">{metricDescriptions[i] || metricDescriptions[0]}</p>
-                        <div className="pt-2 border-t border-slate-100">
-                          <div className="flex justify-between text-xs">
-                            <span className="text-slate-500">Target:</span>
-                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
-                          </div>
-                          <div className="flex justify-between text-xs mt-1">
-                            <span className="text-slate-500">Measurement:</span>
-                            <span className="text-slate-700">{i < 2 ? "Monthly" : "Quarterly"}</span>
-                          </div>
+                      <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
+                      <div className="text-sm text-slate-600">{outcome.metric}</div>
+                    </div>
+                  </HoverCardTrigger>
+                  <HoverCardContent className="w-80" align="center">
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
+                        <Target className="w-4 h-4 text-[#EB9105]" />
+                        {outcome.metric}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">{metricDescriptions[i] || metricDescriptions[0]}</p>
+                      <div className="pt-2 border-t border-slate-100">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-500">Target:</span>
+                          <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
+                        </div>
+                        <div className="flex justify-between text-xs mt-1">
+                          <span className="text-slate-500">Measurement:</span>
+                          <span className="text-slate-700">Monthly</span>
                         </div>
                       </div>
-                    </HoverCardContent>
-                  </HoverCard>
-                );
-              })
-            ) : (
-              SUCCESS_OUTCOMES.map((outcome, i) => {
-                const defaultDescriptions = [
-                  "Reduce design errors through improved coordination and clash detection workflows.",
-                  "Decrease RFI volume by implementing standardized BIM processes and better documentation.",
-                  "Improve project timelines through optimized workflows and automation.",
-                  "Enhance team adoption rates with structured training and change management."
-                ];
-                return (
-                  <HoverCard key={i}>
-                    <HoverCardTrigger asChild>
-                      <div className="rounded-lg p-4 border bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200 cursor-pointer hover:shadow-md transition-shadow">
-                        <outcome.icon className="w-6 h-6 text-[#1E0F69] mb-2" />
-                        <div className="text-2xl font-bold text-[#EB9105]">{outcome.target}</div>
-                        <div className="text-sm text-slate-600">{outcome.metric}</div>
-                      </div>
-                    </HoverCardTrigger>
-                    <HoverCardContent className="w-80" align="center">
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-[#1E0F69] flex items-center gap-2">
-                          <outcome.icon className="w-4 h-4 text-[#EB9105]" />
-                          {outcome.metric}
-                        </h4>
-                        <p className="text-xs text-slate-600 leading-relaxed">{defaultDescriptions[i]}</p>
-                        <div className="pt-2 border-t border-slate-100">
-                          <div className="flex justify-between text-xs">
-                            <span className="text-slate-500">Target:</span>
-                            <span className="font-semibold text-[#EB9105]">{outcome.target}</span>
-                          </div>
-                          <div className="flex justify-between text-xs mt-1">
-                            <span className="text-slate-500">Baseline:</span>
-                            <span className="text-slate-700">Measure in Phase 1</span>
-                          </div>
-                        </div>
-                      </div>
-                    </HoverCardContent>
-                  </HoverCard>
-                );
-              })
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
+              );
+            })}
+            {/* Placeholder boxes when no AI metrics */}
+            {generatedMetrics.length === 0 && (
+              <>
+                <div className="rounded-lg p-4 border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center">
+                  <TrendingUp className="w-6 h-6 text-slate-400 mb-2" />
+                  <div className="text-sm text-slate-400">Click "Generate Metrics" to create AI outcomes</div>
+                </div>
+                <div className="rounded-lg p-4 border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center">
+                  <TrendingUp className="w-6 h-6 text-slate-400 mb-2" />
+                  <div className="text-sm text-slate-400">Click "Generate Metrics" to create AI outcomes</div>
+                </div>
+              </>
             )}
+            {/* User-Editable Metrics (always shown) */}
+            {userMetrics.map((metric, i) => (
+              <div key={`user-${i}`} className="rounded-lg p-4 border bg-white border-slate-200 hover:border-[#EB9105]/50 transition-colors">
+                <div className="flex items-center justify-between mb-2">
+                  <Target className="w-5 h-5 text-slate-400" />
+                  <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-medium">Custom</span>
+                </div>
+                <input
+                  type="text"
+                  value={metric.target}
+                  onChange={(e) => {
+                    const newMetrics = [...userMetrics];
+                    newMetrics[i] = { ...newMetrics[i], target: e.target.value };
+                    onUserMetricsChange(newMetrics);
+                  }}
+                  placeholder="e.g., 25%"
+                  className="w-full text-2xl font-bold text-[#EB9105] bg-transparent border-none outline-none placeholder:text-slate-300 mb-1"
+                  data-testid={`input-user-metric-target-${i}`}
+                />
+                <input
+                  type="text"
+                  value={metric.metric}
+                  onChange={(e) => {
+                    const newMetrics = [...userMetrics];
+                    newMetrics[i] = { ...newMetrics[i], metric: e.target.value };
+                    onUserMetricsChange(newMetrics);
+                  }}
+                  placeholder="Enter metric name..."
+                  className="w-full text-sm text-slate-600 bg-transparent border-none outline-none placeholder:text-slate-400"
+                  data-testid={`input-user-metric-name-${i}`}
+                />
+              </div>
+            ))}
           </div>
         </div>
 
