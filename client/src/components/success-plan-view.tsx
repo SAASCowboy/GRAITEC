@@ -615,30 +615,45 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
         {Array.from(focusAreas).map((focusArea) => {
           const subAreas = FOCUS_SUB_AREAS[focusArea];
           if (!subAreas) return null;
+          const selectedCountForArea = subAreas.filter(area => focusSubAreas.has(area)).length;
+          const maxSelections = 3;
+          const isAtLimit = selectedCountForArea >= maxSelections;
           return (
             <div key={focusArea} className="bg-gradient-to-r from-[#1E0F69]/5 to-[#1E0F69]/10 rounded-xl p-6 border border-[#1E0F69]/20">
-              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-[#1E0F69]" />
-                {focusArea} Focus Areas
-              </h4>
-              <p className="text-sm text-slate-600 mb-4">Select the specific areas to include in your outcome statement:</p>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-[#1E0F69]" />
+                  {focusArea} Focus Areas
+                </h4>
+                <span className={`text-sm font-medium px-2 py-1 rounded-full ${
+                  isAtLimit ? 'bg-[#EB9105]/20 text-[#EB9105]' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {selectedCountForArea}/{maxSelections} selected
+                </span>
+              </div>
+              <p className="text-sm text-slate-600 mb-4">Select up to {maxSelections} specific areas to include in your outcome statement:</p>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {subAreas.map((area, i) => {
                   const isSelected = focusSubAreas.has(area);
                   const tooltip = FOCUS_SUB_AREA_TOOLTIPS[area];
+                  const isDisabled = !isSelected && isAtLimit;
                   return (
                     <HoverCard key={i} openDelay={200} closeDelay={100}>
                       <HoverCardTrigger asChild>
                         <label
-                          className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                            isSelected 
-                              ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69]' 
-                              : 'bg-white border-slate-200 hover:border-[#1E0F69]/50'
+                          className={`flex items-start gap-3 p-3 rounded-lg border transition-all ${
+                            isDisabled 
+                              ? 'bg-slate-50 border-slate-200 opacity-50 cursor-not-allowed'
+                              : isSelected 
+                                ? 'bg-[#1E0F69]/10 border-[#1E0F69] ring-1 ring-[#1E0F69] cursor-pointer' 
+                                : 'bg-white border-slate-200 hover:border-[#1E0F69]/50 cursor-pointer'
                           }`}
                         >
                           <Checkbox
                             checked={isSelected}
+                            disabled={isDisabled}
                             onCheckedChange={(checked) => {
+                              if (isDisabled) return;
                               const newAreas = new Set(focusSubAreas);
                               if (checked) {
                                 newAreas.add(area);
