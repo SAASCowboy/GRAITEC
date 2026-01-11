@@ -35,6 +35,14 @@ export default function Dashboard() {
   const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
   const [outcomeStatement, setOutcomeStatement] = useState<string>("");
   const [focusSubAreas, setFocusSubAreas] = useState<Set<string>>(new Set());
+  const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
+  const [generatedPhases, setGeneratedPhases] = useState<{
+    phase: string;
+    weeks: string;
+    milestones: { name: string; week: number }[];
+    deliverables: string[];
+    activities: { task: string; owner: string; status: "milestone" | "task" }[];
+  }[]>([]);
   const { toast } = useToast();
 
   const handleFileUpload = async (file: File) => {
@@ -52,6 +60,8 @@ export default function Dashboard() {
       setFocusAreas(new Set()); // Reset focus areas
       setFocusSubAreas(new Set()); // Reset focus sub-areas
       setOutcomeStatement(""); // Reset outcome statement
+      setGeneratedMetrics([]); // Reset generated metrics
+      setGeneratedPhases([]); // Reset generated phases
       toast({
         title: "Analysis Complete",
         description: `Successfully processed ${file.name}`,
@@ -276,6 +286,10 @@ export default function Dashboard() {
                     touchedSliders={touchedSliders}
                     focusSubAreas={focusSubAreas}
                     onFocusSubAreasChange={setFocusSubAreas}
+                    generatedMetrics={generatedMetrics}
+                    onGeneratedMetricsChange={setGeneratedMetrics}
+                    generatedPhases={generatedPhases}
+                    onGeneratedPhasesChange={setGeneratedPhases}
                 />
             )}
             {viewMode === 'report' && (
@@ -288,6 +302,9 @@ export default function Dashboard() {
                     userScores={userScores}
                     outcomeStatement={outcomeStatement}
                     focusAreas={focusAreas}
+                    focusSubAreas={focusSubAreas}
+                    generatedMetrics={generatedMetrics}
+                    generatedPhases={generatedPhases}
                 />
             )}
           </motion.div>

@@ -45,6 +45,22 @@ interface SuccessPlanViewProps {
   touchedSliders: Set<string>;
   focusSubAreas: Set<string>;
   onFocusSubAreasChange: (areas: Set<string>) => void;
+  generatedMetrics: {metric: string; target: string}[];
+  onGeneratedMetricsChange: (metrics: {metric: string; target: string}[]) => void;
+  generatedPhases: {
+    phase: string;
+    weeks: string;
+    milestones: { name: string; week: number }[];
+    deliverables: string[];
+    activities: { task: string; owner: string; status: "milestone" | "task" }[];
+  }[];
+  onGeneratedPhasesChange: (phases: {
+    phase: string;
+    weeks: string;
+    milestones: { name: string; week: number }[];
+    deliverables: string[];
+    activities: { task: string; owner: string; status: "milestone" | "task" }[];
+  }[]) => void;
 }
 
 const FOCUS_SUB_AREAS: Record<string, string[]> = {
@@ -284,7 +300,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
   const { toast } = useToast();
   const recommendations = getOptimizerRecommendations(data, userScores);
 
@@ -315,15 +331,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
 
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
-  const [generatedPhases, setGeneratedPhases] = useState<{
-    phase: string;
-    weeks: string;
-    milestones: { name: string; week: number }[];
-    deliverables: string[];
-    activities: { task: string; owner: string; status: "milestone" | "task" }[];
-  }[]>([]);
   const [isGeneratingMetrics, setIsGeneratingMetrics] = useState(false);
-  const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
 
   const handleGenerateAIOutcome = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -419,7 +427,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       }
       
       const data = await response.json();
-      setGeneratedPhases(data.phases);
+      onGeneratedPhasesChange(data.phases);
       toast({
         title: "Plan Generated",
         description: "AI has created a detailed execution plan based on your selections.",
@@ -434,7 +442,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingPlan(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, onGeneratedPhasesChange, toast]);
 
   const handleGenerateMetrics = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -463,7 +471,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       }
       
       const data = await response.json();
-      setGeneratedMetrics(data.metrics);
+      onGeneratedMetricsChange(data.metrics);
       toast({
         title: "Metrics Generated",
         description: "AI has created target metrics based on your focus areas.",
@@ -478,7 +486,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingMetrics(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, onGeneratedMetricsChange, toast]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
