@@ -200,15 +200,16 @@
     color-adjust: exact !important;
   }
   
-  /* Hide non-printable elements */
+  /* Hide ONLY the main page header and nav - NOT card headers */
   .no-print,
   .print\\:hidden,
-  header,
-  nav {
+  nav,
+  body > div > div > header,
+  .sticky.top-0 {
     display: none !important;
   }
   
-  /* Report pages - natural flow, start new page for each major section */
+  /* Report pages - natural flow, allow content to break */
   .report-page {
     display: block !important;
     padding: 0.25in !important;
@@ -217,29 +218,24 @@
     min-height: auto !important;
     height: auto !important;
     overflow: visible !important;
-    page-break-inside: auto !important;
-    break-inside: auto !important;
     background: white !important;
   }
   
-  /* Force page break before specific pages */
+  /* Force page break before each report page (except first) */
   .report-page + .report-page {
     page-break-before: always !important;
     break-before: page !important;
   }
   
-  /* Keep sections together when possible */
+  /* Allow long sections to break naturally */
   .report-section,
   .print-section {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    margin-bottom: 0.2in;
+    margin-bottom: 0.15in;
   }
   
-  /* Keep individual items together */
+  /* Only keep small items together */
   .report-item,
   .print-item,
-  .avoid-break,
   table tr {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -254,16 +250,6 @@
   /* Remove shadows */
   [class*="shadow"] {
     box-shadow: none !important;
-  }
-  
-  /* Maintain grid layouts */
-  .grid {
-    display: grid !important;
-  }
-  
-  /* Maintain flex layouts */
-  .flex {
-    display: flex !important;
   }
   
   /* Remove margins that create gaps */
