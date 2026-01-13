@@ -162,20 +162,14 @@
   }
 }
 
-/* Print Styles - Remove browser headers/footers and match screen view */
+/* Print Styles - Match screen layout exactly */
 @media print {
   @page {
-    margin: 0.4in;
+    margin: 0.5in;
     size: letter;
   }
   
-  html {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
-  }
-  
-  body {
+  html, body {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -198,43 +192,48 @@
     display: none !important;
   }
   
-  /* Report page styling - smart breaks */
+  /* Each report page gets its own printed page */
   .report-page {
-    page-break-after: auto;
-    break-after: auto;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    padding: 0.4in !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    padding: 0.5in !important;
     margin: 0 !important;
     box-shadow: none !important;
-    min-height: auto !important;
+    min-height: 9in !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
   }
   
-  /* Keep sections together */
+  /* Last page should not force a blank page after */
+  .report-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  
+  /* Keep sections together - prevent mid-section breaks */
   .report-section {
-    page-break-inside: avoid;
-    break-inside: avoid;
-    margin-bottom: 0.3in;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    margin-bottom: 0.25in;
   }
   
-  /* Keep cards/items together */
-  .report-item {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-  
-  /* Ensure proper page breaks */
-  .page-break {
-    page-break-before: always;
-    break-before: page;
-  }
-  
+  /* Keep individual items together */
+  .report-item,
   .avoid-break {
-    page-break-inside: avoid;
-    break-inside: avoid;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
   
-  /* Print-specific container styling */
+  /* Force page break before element */
+  .page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+  
+  /* Print-specific container - match screen width */
   .print-container {
     width: 100% !important;
     max-width: none !important;
@@ -242,25 +241,25 @@
     margin: 0 !important;
   }
   
-  /* Ensure colored backgrounds print */
-  .bg-slate-900,
-  .bg-slate-50,
-  .bg-emerald-50,
-  .bg-red-50,
-  .bg-yellow-50,
-  .bg-amber-50,
+  /* Ensure all colored backgrounds print correctly */
   [class*="bg-"] {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   
   /* Remove shadows for cleaner print */
-  .shadow-sm,
-  .shadow,
-  .shadow-md,
-  .shadow-lg,
-  .shadow-xl {
+  [class*="shadow"] {
     box-shadow: none !important;
+  }
+  
+  /* Ensure grid layouts maintain structure */
+  .grid {
+    display: grid !important;
+  }
+  
+  /* Ensure flex layouts maintain structure */
+  .flex {
+    display: flex !important;
   }
 }
 
