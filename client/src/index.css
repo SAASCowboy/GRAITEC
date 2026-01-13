@@ -221,10 +221,10 @@
     background: white !important;
   }
   
-  /* Force page break before each report page (except first) */
+  /* Let content flow naturally - no forced page breaks */
   .report-page + .report-page {
-    page-break-before: always !important;
-    break-before: page !important;
+    page-break-before: auto !important;
+    break-before: auto !important;
   }
   
   /* Allow long sections to break naturally */

@@ -301,7 +301,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 1 / 4</span>
         </div>
@@ -397,7 +397,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 2 / 4</span>
         </div>
@@ -526,7 +526,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 3 / 4</span>
         </div>
@@ -759,7 +759,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
           </div>
         </div>
 
-        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 4 / 4</span>
         </div>
