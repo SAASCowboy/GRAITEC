@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { AnalysisResult } from "@/lib/excel-parser";
 import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,59 +6,6 @@ import { Separator } from "@/components/ui/separator";
 import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer, Trophy, BarChart3, Clock, Flag, Award, Layers, Calendar, Lightbulb, ClipboardList, Settings, FileCheck, Rocket, Shield, Database, Users, GraduationCap, Briefcase } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-const PRINT_STYLES = `
-@media print {
-  @page {
-    size: letter;
-    margin: 0.5in;
-  }
-  
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
-  }
-  
-  body {
-    background: white !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  
-  .print-page {
-    page-break-after: always !important;
-    break-after: page !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    min-height: auto !important;
-  }
-  
-  .print-page:last-of-type {
-    page-break-after: auto !important;
-    break-after: auto !important;
-  }
-  
-  .print-section {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-  
-  .print-item {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-  
-  .no-print, .print\\:hidden {
-    display: none !important;
-  }
-  
-  [class*="shadow"] {
-    box-shadow: none !important;
-  }
-}
-`;
 
 interface ReportViewProps {
   data: AnalysisResult;
@@ -209,22 +155,6 @@ function getMaturirtyLevel(score: number): string {
 
 export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, generatedPhases }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  
-  useEffect(() => {
-    const styleId = 'report-print-styles';
-    if (!document.getElementById(styleId)) {
-      const styleEl = document.createElement('style');
-      styleEl.id = styleId;
-      styleEl.textContent = PRINT_STYLES;
-      document.head.appendChild(styleEl);
-    }
-    return () => {
-      const existingStyle = document.getElementById(styleId);
-      if (existingStyle) {
-        existingStyle.remove();
-      }
-    };
-  }, []);
   
   const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
   
