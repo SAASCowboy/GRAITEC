@@ -200,7 +200,10 @@ export default function Dashboard() {
                 <Button 
                     variant={viewMode === 'report' ? 'default' : 'ghost'} 
                     size="sm"
-                    onClick={() => setViewMode('report')}
+                    onClick={() => {
+                      setViewMode('report');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className="gap-2"
                     data-testid="button-report"
                 >
