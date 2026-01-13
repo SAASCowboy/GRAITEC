@@ -221,10 +221,10 @@
     background: white !important;
   }
   
-  /* Let content flow naturally - no forced page breaks */
+  /* Force each report section to start on a new page */
   .report-page + .report-page {
-    page-break-before: auto !important;
-    break-before: auto !important;
+    page-break-before: always !important;
+    break-before: page !important;
   }
   
   /* Allow long sections to break naturally */
