@@ -225,14 +225,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 1: Strategic Recommendations */}
-      <div className="report-page print-page p-12 relative bg-white shadow-sm">
-        <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
-            <div className="flex flex-col gap-6">
+      <div className="report-page print-page p-12 print:p-6 relative bg-white shadow-sm">
+        <div className="flex justify-between items-end border-b-4 border-slate-900 pb-4 mb-6 print:pb-2 print:mb-4">
+            <div className="flex flex-col gap-3 print:gap-2">
                 {/* GRAITEC Logo - smaller for print */}
-                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-24 w-auto object-contain self-start print:h-12" />
+                <img src="/graitec-logo.png" alt="Graitec Logo" className="h-24 w-auto object-contain self-start print:h-10" />
                 <div>
-                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 uppercase mt-2">Strategic Assessment</h1>
-                    <p className="text-xl text-slate-500 mt-2 font-light">Autodesk Investment Optimization</p>
+                    <h1 className="text-4xl print:text-2xl font-extrabold tracking-tight text-slate-900 uppercase mt-1">Strategic Assessment</h1>
+                    <p className="text-xl print:text-base text-slate-500 mt-1 font-light">Autodesk Investment Optimization</p>
                 </div>
             </div>
             <div className="text-right">
@@ -241,35 +241,35 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="report-section print-section mb-10 border-b-2 border-slate-100 pb-10">
-            <h3 className="text-2xl font-bold text-slate-900 mb-6">Financial Summary</h3>
-            <div className="grid grid-cols-3 gap-6">
-                <div className="p-6 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Flex Savings</div>
-                    <div className="text-3xl font-bold text-emerald-600">+${flexSavings.toLocaleString()}</div>
-                    <p className="text-xs text-slate-400 mt-2">Projected annual reduction</p>
+        <div className="report-section print-section mb-6 print:mb-3 border-b-2 border-slate-100 pb-6 print:pb-3">
+            <h3 className="text-2xl print:text-lg font-bold text-slate-900 mb-4 print:mb-2">Financial Summary</h3>
+            <div className="grid grid-cols-3 gap-4 print:gap-2">
+                <div className="p-4 print:p-2 bg-slate-50 rounded-lg border border-slate-200">
+                    <div className="text-sm print:text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Flex Savings</div>
+                    <div className="text-3xl print:text-xl font-bold text-emerald-600">+${flexSavings.toLocaleString()}</div>
+                    <p className="text-xs print:text-[10px] text-slate-400 mt-1">Projected annual reduction</p>
                 </div>
-                <div className="p-6 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Optimization Investment</div>
-                    <div className="text-3xl font-bold text-slate-900">${servicesCost.toLocaleString()}</div>
-                    <p className="text-xs text-slate-400 mt-2">One-time service & training cost</p>
+                <div className="p-4 print:p-2 bg-slate-50 rounded-lg border border-slate-200">
+                    <div className="text-sm print:text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Optimization Investment</div>
+                    <div className="text-3xl print:text-xl font-bold text-slate-900">${servicesCost.toLocaleString()}</div>
+                    <p className="text-xs print:text-[10px] text-slate-400 mt-1">One-time service & training cost</p>
                 </div>
-                <div className="p-6 bg-slate-900 rounded-lg text-white">
-                    <div className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Net Financial Impact</div>
-                    <div className={`text-3xl font-bold ${flexSavings - servicesCost > 0 ? 'text-emerald-400' : 'text-white'}`}>
+                <div className="p-4 print:p-2 bg-slate-900 rounded-lg text-white">
+                    <div className="text-sm print:text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Net Financial Impact</div>
+                    <div className={`text-3xl print:text-xl font-bold ${flexSavings - servicesCost > 0 ? 'text-emerald-400' : 'text-white'}`}>
                         ${(flexSavings - servicesCost).toLocaleString()}
                     </div>
-                    <p className="text-xs text-slate-400 mt-2">First year value realization</p>
+                    <p className="text-xs print:text-[10px] text-slate-400 mt-1">First year value realization</p>
                 </div>
             </div>
         </div>
 
-        <div className="report-section print-section mb-10">
-            <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <Target className="w-6 h-6 text-emerald-600" />
+        <div className="report-section print-section mb-6 print:mb-2">
+            <h2 className="text-2xl print:text-lg font-bold text-slate-800 mb-4 print:mb-2 flex items-center gap-2">
+                <Target className="w-6 h-6 print:w-4 print:h-4 text-emerald-600" />
                 Strategic Maturity Assessment
             </h2>
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-3 print:gap-1">
                 {scores.map((s, i) => {
                     const getScoreColors = (score: number) => {
                         // Match exact colors from scorecard sliders: red-500, yellow-500, emerald-400, emerald-600
@@ -281,19 +281,19 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     const colors = getScoreColors(s.score);
                     
                     return (
-                        <div key={i} className="report-item print-item flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
-                            <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${colors.bg} ${colors.text}`}>
-                                <span className="text-2xl font-bold">{s.score}</span>
-                                <span className="text-[10px] font-bold uppercase">/ 5</span>
+                        <div key={i} className="report-item print-item flex items-start gap-3 print:gap-2 p-3 print:p-2 border rounded-lg bg-slate-50">
+                            <div className={`flex flex-col items-center justify-center w-12 h-12 print:w-10 print:h-10 rounded-full shrink-0 ${colors.bg} ${colors.text}`}>
+                                <span className="text-xl print:text-lg font-bold">{s.score}</span>
+                                <span className="text-[8px] print:text-[7px] font-bold uppercase">/ 5</span>
                             </div>
                             <div className="flex-1">
-                                <div className="flex justify-between items-center mb-1">
-                                    <h3 className="font-bold text-lg text-slate-800">{s.title}</h3>
-                                    <Badge variant="outline" className={`${colors.badgeBg} ${colors.badgeText} ${colors.badgeBorder}`}>
+                                <div className="flex justify-between items-center mb-0.5">
+                                    <h3 className="font-bold text-base print:text-sm text-slate-800">{s.title}</h3>
+                                    <Badge variant="outline" className={`${colors.badgeBg} ${colors.badgeText} ${colors.badgeBorder} print:text-[10px] print:px-1 print:py-0`}>
                                         {s.label}
                                     </Badge>
                                 </div>
-                                <p className="text-slate-600 text-sm leading-relaxed">{s.rationale}</p>
+                                <p className="text-slate-600 text-sm print:text-xs leading-snug print:leading-tight">{s.rationale}</p>
                             </div>
                         </div>
                     );
@@ -533,24 +533,24 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 4: Success Plan */}
-      <div className="report-page print-page p-12 relative bg-white shadow-sm mt-8 print:mt-0">
-        <div className="border-b border-slate-200 pb-4 mb-6">
-            <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-[#EB9105]" />
+      <div className="report-page print-page p-12 print:p-6 relative bg-white shadow-sm mt-8 print:mt-0">
+        <div className="border-b border-slate-200 pb-3 print:pb-2 mb-4 print:mb-3">
+            <h2 className="text-3xl print:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <Trophy className="w-8 h-8 print:w-5 print:h-5 text-[#EB9105]" />
                 Success Plan
             </h2>
-            <p className="text-slate-500 mt-2">A structured roadmap to maximize your Autodesk investment</p>
+            <p className="text-slate-500 mt-1 print:text-sm">A structured roadmap to maximize your Autodesk investment</p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 print:space-y-2">
           {/* Outcome Statement */}
-          <div className="bg-gradient-to-r from-[#EB9105]/5 to-[#EB9105]/10 rounded-xl p-5 border border-[#EB9105]/20">
-            <h4 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
-              <Target className="w-5 h-5 text-[#EB9105]" />
+          <div className="bg-gradient-to-r from-[#EB9105]/5 to-[#EB9105]/10 rounded-xl p-4 print:p-3 border border-[#EB9105]/20">
+            <h4 className="text-base print:text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
+              <Target className="w-4 h-4 print:w-3 print:h-3 text-[#EB9105]" />
               Outcome Statement
             </h4>
             <p 
-              className="text-black text-base leading-relaxed"
+              className="text-black text-sm print:text-xs leading-relaxed print:leading-snug"
               dangerouslySetInnerHTML={{
                 __html: outcomeStatement
                   .replace(/(\d+%)/g, '<strong class="text-[#1E0F69]">$1</strong>')
@@ -562,11 +562,11 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
           {/* Target Outcomes */}
           <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#EB9105]" />
+            <h4 className="text-base print:text-sm font-bold text-slate-900 mb-2 print:mb-1 flex items-center gap-2">
+              <Award className="w-4 h-4 print:w-3 print:h-3 text-[#EB9105]" />
               Target Outcomes
             </h4>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2 print:gap-1">
               {displayMetrics.length > 0 ? (
                 displayMetrics.map((outcome, i) => {
                   const metricIcons = [CheckCircle2, TrendingUp, Clock, Calendar];
@@ -624,11 +624,11 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
           {/* Maturity Assessment */}
           <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[#EB9105]" />
+            <h4 className="text-base print:text-sm font-bold text-slate-900 mb-2 print:mb-1 flex items-center gap-2">
+              <Layers className="w-4 h-4 print:w-3 print:h-3 text-[#EB9105]" />
               Maturity Assessment
             </h4>
-            <div className="grid grid-cols-5 gap-3">
+            <div className="grid grid-cols-5 gap-2 print:gap-1">
               {sections.map((section, i) => {
                 const score = userScores[section] || 1;
                 const Icon = CATEGORY_ICONS[section] || Layers;
@@ -663,17 +663,17 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
           {/* Execution Plan */}
           <div>
-            <h4 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-[#EB9105]" />
+            <h4 className="text-base print:text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 print:w-3 print:h-3 text-[#EB9105]" />
               Execution Plan
               {generatedPhases.length > 0 && (
-                <span className="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">AI-Generated</span>
+                <span className="text-[10px] print:text-[8px] font-normal text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-full">AI-Generated</span>
               )}
             </h4>
-            <p className="text-xs text-slate-600 mb-4">
+            <p className="text-[10px] print:text-[8px] text-slate-600 mb-2 print:mb-1">
               {generatedPhases.length > 0 ? "AI-generated roadmap based on your scorecard, focus areas, outcome, and target metrics." : "Detailed roadmap with milestones, deliverables, and responsibilities for successful implementation."}
             </p>
-            <div className="space-y-4">
+            <div className="space-y-2 print:space-y-1">
               {displayPhases.map((phase, phaseIdx) => {
                 const phaseIcons = [Flag, Settings, Rocket, Shield];
                 const phaseColors = ["bg-[#EB9105]", "bg-[#1E0F69]", "bg-emerald-600", "bg-purple-600"];
@@ -684,24 +684,24 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 const activities = phase.activities || [];
                 const isAIGenerated = generatedPhases.length > 0;
                 return (
-                  <div key={phaseIdx} className={`rounded-lg border overflow-hidden ${isAIGenerated ? 'border-[#EB9105]/30 bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5' : 'border-slate-200 bg-slate-50'}`}>
-                    <div className={`${phaseColor} text-white px-4 py-3 flex items-center justify-between`}>
-                      <div className="flex items-center gap-2">
-                        <PhaseIcon className="w-5 h-5" />
+                  <div key={phaseIdx} className={`execution-phase rounded-lg border overflow-hidden ${isAIGenerated ? 'border-[#EB9105]/30 bg-gradient-to-br from-[#EB9105]/5 to-[#1E0F69]/5' : 'border-slate-200 bg-slate-50'}`}>
+                    <div className={`${phaseColor} text-white px-3 py-2 print:px-2 print:py-1 flex items-center justify-between`}>
+                      <div className="flex items-center gap-1.5">
+                        <PhaseIcon className="w-4 h-4 print:w-3 print:h-3" />
                         <div>
-                          <span className="font-bold text-sm">{phase.phase}</span>
-                          <span className="text-xs opacity-90 ml-2">{phase.weeks}</span>
+                          <span className="font-bold text-xs print:text-[10px]">{phase.phase}</span>
+                          <span className="text-[10px] print:text-[8px] opacity-90 ml-1.5">{phase.weeks}</span>
                         </div>
                       </div>
                       <div className="flex gap-1 flex-wrap justify-end">
-                        {milestones.slice(0, 3).map((m, i) => (
-                          <span key={i} className="bg-white/20 px-2 py-0.5 rounded-full text-xs">
+                        {milestones.slice(0, 1).map((m, i) => (
+                          <span key={i} className="bg-white/20 px-1.5 py-0.5 rounded-full text-[10px] print:text-[8px]">
                             {m.name}
                           </span>
                         ))}
                       </div>
                     </div>
-                    <div className="p-4 grid grid-cols-2 gap-4">
+                    <div className="p-3 print:p-2 grid grid-cols-2 gap-3 print:gap-2">
                       <div>
                         <h6 className="font-semibold text-slate-900 mb-2 text-xs flex items-center gap-1">
                           <FileCheck className="w-3 h-3 text-[#1E0F69]" />
