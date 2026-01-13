@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AnalysisResult } from "@/lib/excel-parser";
 import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +7,59 @@ import { Separator } from "@/components/ui/separator";
 import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer, Trophy, BarChart3, Clock, Flag, Award, Layers, Calendar, Lightbulb, ClipboardList, Settings, FileCheck, Rocket, Shield, Database, Users, GraduationCap, Briefcase } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+const PRINT_STYLES = `
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  
+  body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  .print-page {
+    page-break-after: always !important;
+    break-after: page !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    min-height: auto !important;
+  }
+  
+  .print-page:last-of-type {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  
+  .print-section {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  .print-item {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  .no-print, .print\\:hidden {
+    display: none !important;
+  }
+  
+  [class*="shadow"] {
+    box-shadow: none !important;
+  }
+}
+`;
 
 interface ReportViewProps {
   data: AnalysisResult;
@@ -156,6 +210,22 @@ function getMaturirtyLevel(score: number): string {
 export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, generatedPhases }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   
+  useEffect(() => {
+    const styleId = 'report-print-styles';
+    if (!document.getElementById(styleId)) {
+      const styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      styleEl.textContent = PRINT_STYLES;
+      document.head.appendChild(styleEl);
+    }
+    return () => {
+      const existingStyle = document.getElementById(styleId);
+      if (existingStyle) {
+        existingStyle.remove();
+      }
+    };
+  }, []);
+  
   const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
   
   const aiMetrics = generatedMetrics.slice(0, 2);
@@ -225,7 +295,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 1: Strategic Recommendations */}
-      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm">
+      <div className="report-page print-page p-12 min-h-[11in] relative bg-white shadow-sm">
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
             <div className="flex flex-col gap-6">
                 {/* GRAITEC Logo */}
@@ -241,7 +311,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="report-section mb-10 border-b-2 border-slate-100 pb-10">
+        <div className="report-section print-section mb-10 border-b-2 border-slate-100 pb-10">
             <h3 className="text-2xl font-bold text-slate-900 mb-6">Financial Summary</h3>
             <div className="grid grid-cols-3 gap-6">
                 <div className="p-6 bg-slate-50 rounded-lg border border-slate-200">
@@ -264,7 +334,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="report-section mb-10">
+        <div className="report-section print-section mb-10">
             <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <Target className="w-6 h-6 text-emerald-600" />
                 Strategic Maturity Assessment
@@ -281,7 +351,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     const colors = getScoreColors(s.score);
                     
                     return (
-                        <div key={i} className="report-item flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
+                        <div key={i} className="report-item print-item flex items-start gap-4 p-4 border rounded-lg bg-slate-50">
                             <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-full shrink-0 ${colors.bg} ${colors.text}`}>
                                 <span className="text-2xl font-bold">{s.score}</span>
                                 <span className="text-[10px] font-bold uppercase">/ 5</span>
@@ -308,7 +378,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 2: FLEX Analysis */}
-      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page print-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Zap className="w-8 h-8 text-amber-500" />
@@ -317,7 +387,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <p className="text-slate-500 mt-2">Optimization opportunities through consumption-based licensing</p>
         </div>
 
-        <div className="report-section grid grid-cols-2 gap-8 mb-10">
+        <div className="report-section print-section grid grid-cols-2 gap-8 mb-10">
             <Card className="bg-emerald-50 border-emerald-100">
                 <CardHeader>
                     <CardTitle className="text-emerald-800">Potential Savings</CardTitle>
@@ -342,7 +412,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </Card>
         </div>
 
-        <div className="report-section mb-6">
+        <div className="report-section print-section mb-6">
             <h3 className="font-bold text-lg text-slate-800 mb-4">Detailed Breakdown</h3>
             <div className="border rounded-md overflow-hidden">
                 <table className="w-full text-sm text-left">
@@ -404,7 +474,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 3: Optimizer Options */}
-      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page print-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <TrendingUp className="w-8 h-8 text-blue-500" />
@@ -413,10 +483,10 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <p className="text-slate-500 mt-2">Recommended services to enhance workflow maturity and productivity</p>
         </div>
 
-        <div className="report-section grid grid-cols-1 gap-6 mb-10">
+        <div className="report-section print-section grid grid-cols-1 gap-6 mb-10">
             {selectedServices.size > 0 ? (
                 <div className="space-y-6">
-                    <div className="report-item flex justify-between items-center bg-slate-900 text-white p-6 rounded-lg shadow-lg">
+                    <div className="report-item print-item flex justify-between items-center bg-slate-900 text-white p-6 rounded-lg shadow-lg">
                         <div>
                             <h3 className="text-xl font-bold">Total Investment</h3>
                             <p className="text-slate-300">Combined cost of selected services</p>
@@ -429,7 +499,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg text-slate-800 border-b pb-2">Selected Enhancements</h3>
                         {selectedServiceDetails.map((service, i) => (
-                            <div key={i} className="report-item p-4 border rounded-lg bg-slate-50 border-slate-200">
+                            <div key={i} className="report-item print-item p-4 border rounded-lg bg-slate-50 border-slate-200">
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-3">
                                         <CheckCircle2 className="w-5 h-5 text-blue-600" />
@@ -454,7 +524,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             )}
         </div>
 
-        <div className="report-section bg-blue-50 border border-blue-100 rounded-lg p-6">
+        <div className="report-section print-section bg-blue-50 border border-blue-100 rounded-lg p-6">
             <h3 className="font-bold text-blue-900 mb-4">Recommended Next Steps</h3>
             
             {successOutcomes.length > 0 && (
@@ -533,7 +603,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 4: Success Plan */}
-      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page print-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-6">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Trophy className="w-8 h-8 text-[#EB9105]" />
