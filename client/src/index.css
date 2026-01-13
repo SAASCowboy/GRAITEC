@@ -165,7 +165,7 @@
 /* Print Styles - Match screen layout exactly */
 @media print {
   @page {
-    margin: 0.5in;
+    margin: 0.4in;
     size: letter;
   }
   
@@ -192,19 +192,19 @@
     display: none !important;
   }
   
-  /* Each report page gets its own printed page */
+  /* Report pages - allow content to flow, break between pages */
   .report-page {
-    page-break-after: always !important;
-    break-after: page !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    padding: 0.5in !important;
+    display: block !important;
+    padding: 0.3in !important;
     margin: 0 !important;
     box-shadow: none !important;
-    min-height: 9in !important;
+    min-height: auto !important;
     height: auto !important;
     overflow: visible !important;
-    display: block !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
   
   /* Last page should not force a blank page after */
@@ -213,16 +213,19 @@
     break-after: auto !important;
   }
   
-  /* Keep sections together - prevent mid-section breaks */
+  /* Keep individual sections together when possible */
   .report-section {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    margin-bottom: 0.25in;
+    margin-bottom: 0.2in;
   }
   
-  /* Keep individual items together */
+  /* Keep cards, table rows, and items together */
   .report-item,
-  .avoid-break {
+  .avoid-break,
+  [class*="rounded-lg"],
+  table tr,
+  .grid > div {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
@@ -231,6 +234,12 @@
   .page-break {
     page-break-before: always !important;
     break-before: page !important;
+  }
+  
+  /* Force page break after element */
+  .page-break-after {
+    page-break-after: always !important;
+    break-after: page !important;
   }
   
   /* Print-specific container - match screen width */
@@ -257,9 +266,19 @@
     display: grid !important;
   }
   
-  /* Ensure flex layouts maintain structure */
+  /* Ensure flex layouts maintain structure but allow breaks */
   .flex {
     display: flex !important;
+  }
+  
+  /* For flex columns that need to break naturally */
+  .flex-col {
+    display: block !important;
+  }
+  
+  /* Footer positioning - keep at bottom but allow flow */
+  .mt-auto {
+    margin-top: 0.2in !important;
   }
 }
 

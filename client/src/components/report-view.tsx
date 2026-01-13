@@ -225,7 +225,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
       </div>
 
       {/* Page 1: Strategic Recommendations */}
-      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm">
+      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm">
         <div className="flex justify-between items-end border-b-4 border-slate-900 pb-6 mb-8">
             <div className="flex flex-col gap-6">
                 {/* GRAITEC Logo */}
@@ -301,14 +301,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 1 / 4</span>
         </div>
       </div>
 
       {/* Page 2: FLEX Analysis */}
-      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Zap className="w-8 h-8 text-amber-500" />
@@ -397,14 +397,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 2 / 4</span>
         </div>
       </div>
 
       {/* Page 3: Optimizer Options */}
-      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <TrendingUp className="w-8 h-8 text-blue-500" />
@@ -526,14 +526,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
-        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 3 / 4</span>
         </div>
       </div>
 
       {/* Page 4: Success Plan */}
-      <div className="report-page p-12 min-h-[11in] flex flex-col relative bg-white shadow-sm mt-8 print:mt-0">
+      <div className="report-page p-12 min-h-[11in] relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-6">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                 <Trophy className="w-8 h-8 text-[#EB9105]" />
@@ -759,7 +759,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
           </div>
         </div>
 
-        <div className="mt-auto pt-6 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 4 / 4</span>
         </div>
