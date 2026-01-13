@@ -272,9 +272,10 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <div className="grid grid-cols-1 gap-6">
                 {scores.map((s, i) => {
                     const getScoreColors = (score: number) => {
+                        // Match exact colors from scorecard sliders: red-500, yellow-500, emerald-400, emerald-600
                         if (score > 4) return { bg: 'bg-emerald-600', text: 'text-white', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', badgeBorder: 'border-emerald-300' };
-                        if (score > 3) return { bg: 'bg-lime-400', text: 'text-slate-900', badgeBg: 'bg-lime-100', badgeText: 'text-lime-700', badgeBorder: 'border-lime-300' };
-                        if (score > 2) return { bg: 'bg-amber-400', text: 'text-slate-900', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', badgeBorder: 'border-amber-300' };
+                        if (score > 3) return { bg: 'bg-emerald-400', text: 'text-white', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', badgeBorder: 'border-emerald-300' };
+                        if (score > 2) return { bg: 'bg-yellow-500', text: 'text-slate-900', badgeBg: 'bg-yellow-100', badgeText: 'text-yellow-700', badgeBorder: 'border-yellow-300' };
                         return { bg: 'bg-red-500', text: 'text-white', badgeBg: 'bg-red-100', badgeText: 'text-red-700', badgeBorder: 'border-red-300' };
                     };
                     const colors = getScoreColors(s.score);
