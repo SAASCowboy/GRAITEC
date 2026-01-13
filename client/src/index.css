@@ -169,16 +169,26 @@
     size: letter;
   }
   
+  /* Hide dashboard background layers completely */
+  .dashboard-bg {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
   /* Reset ALL container backgrounds to white - fixes blue gutters */
   html,
   body,
   #root,
   main,
-  [class*="bg-slate"],
-  [class*="bg-background"],
-  .min-h-screen {
+  div,
+  .min-h-screen,
+  .relative {
     background: white !important;
     background-color: white !important;
+    background-image: none !important;
+  }
+  
+  body {
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -193,26 +203,29 @@
   /* Hide non-printable elements */
   .no-print,
   .print\\:hidden,
-  header:not(.print-header),
-  nav,
-  [class*="fixed"] {
+  header,
+  nav {
     display: none !important;
   }
   
-  /* Report pages - natural flow, no forced breaks */
+  /* Report pages - natural flow, start new page for each major section */
   .report-page {
     display: block !important;
-    padding: 0 !important;
-    margin: 0 0 0.5in 0 !important;
+    padding: 0.25in !important;
+    margin: 0 !important;
     box-shadow: none !important;
     min-height: auto !important;
     height: auto !important;
     overflow: visible !important;
-    page-break-after: auto !important;
-    break-after: auto !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
     background: white !important;
+  }
+  
+  /* Force page break before specific pages */
+  .report-page + .report-page {
+    page-break-before: always !important;
+    break-before: page !important;
   }
   
   /* Keep sections together when possible */
@@ -220,7 +233,7 @@
   .print-section {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    margin-bottom: 0.25in;
+    margin-bottom: 0.2in;
   }
   
   /* Keep individual items together */
@@ -254,14 +267,16 @@
   }
   
   /* Remove margins that create gaps */
-  .mt-8,
-  .mt-auto {
-    margin-top: 0.2in !important;
+  .mt-8 {
+    margin-top: 0 !important;
   }
   
   /* Ensure report content fills width */
-  .max-w-5xl {
+  .max-w-5xl,
+  .container {
     max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
 

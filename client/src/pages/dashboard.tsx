@@ -153,13 +153,13 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen relative">
-      {/* Background image */}
+      {/* Background image - hidden in print */}
       <div 
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        className="dashboard-bg fixed inset-0 bg-cover bg-center bg-no-repeat print:hidden"
         style={{ backgroundImage: "url('/bg-analytics.jpg')" }}
       />
-      {/* Purple overlay with transparency */}
-      <div className="fixed inset-0 bg-[#1a0b2e]/85" />
+      {/* Purple overlay with transparency - hidden in print */}
+      <div className="dashboard-bg fixed inset-0 bg-[#1a0b2e]/85 print:hidden" />
       {/* Content layer */}
       <div className="relative z-10">
       {/* Header */}
