@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [seatCounts, setSeatCounts] = useState<Record<string, number>>({});
   const [servicesCost, setServicesCost] = useState(0);
   const [viewMode, setViewMode] = useState<'dashboard' | 'successplan' | 'report'>('dashboard');
+  const [isOptimizerOpen, setIsOptimizerOpen] = useState(false);
   const [hideFlex, setHideFlex] = useState(false);
   const [userScores, setUserScores] = useState<Record<string, number>>({
     "Model Management": 1,
@@ -285,6 +286,8 @@ export default function Dashboard() {
                         onTouchedSlidersChange={setTouchedSliders}
                         focusAreas={focusAreas}
                         onFocusAreasChange={setFocusAreas}
+                        isOpen={isOptimizerOpen}
+                        onOpenChange={setIsOptimizerOpen}
                     />
                     </div>
                 </>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,10 +37,11 @@ interface OptimizerSectionProps {
   onTouchedSlidersChange: (touched: Set<string>) => void;
   focusAreas: Set<string>;
   onFocusAreasChange: (areas: Set<string>) => void;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange }: OptimizerSectionProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange }: OptimizerSectionProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
   const handleUserScoreChange = (category: string, value: number[]) => {
@@ -104,7 +104,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
     <div className="space-y-4">
       <div 
         className="flex items-center justify-between cursor-pointer group"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => onOpenChange(!isOpen)}
       >
         <div className="flex flex-col space-y-1">
           <h2 className="text-2xl font-bold tracking-tight text-white group-hover:text-primary transition-colors">Optimizer</h2>
