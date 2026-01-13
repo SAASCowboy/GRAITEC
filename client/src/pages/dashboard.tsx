@@ -61,6 +61,13 @@ export default function Dashboard() {
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
       setTouchedSliders(new Set()); // Reset touched sliders
+      setUserScores({
+        "Model Management": 1,
+        "Collaboration & Coordination": 1,
+        "CAD/BIM Standards": 1,
+        "Support and Training": 1,
+        "Project Delivery": 1
+      }); // Reset user scores to 1
       setFocusAreas(new Set()); // Reset focus areas
       setFocusSubAreas(new Set()); // Reset focus sub-areas
       setOutcomeStatement(""); // Reset outcome statement
