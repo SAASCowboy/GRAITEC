@@ -301,6 +301,32 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             </div>
         </div>
 
+        {/* DID YOU KNOW Section */}
+        <div className="report-section print-section mt-10 bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-6 border border-slate-200">
+            <div className="flex items-center gap-2 mb-4">
+                <Lightbulb className="w-5 h-5 text-amber-500" />
+                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wide">Did You Know?</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm">
+                    <div className="text-2xl font-bold text-[#1E0F69]">87%</div>
+                    <p className="text-sm text-slate-600 mt-1">of GRAITEC Advance Steel users report increased ROI on their BIM investment</p>
+                </div>
+                <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm">
+                    <div className="text-2xl font-bold text-emerald-600">50%</div>
+                    <p className="text-sm text-slate-600 mt-1">reduction in documentation time reported by teams using IDEATE productivity tools</p>
+                </div>
+                <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm">
+                    <div className="text-2xl font-bold text-[#EB9105]">36%</div>
+                    <p className="text-sm text-slate-600 mt-1">reduction in rework through early clash detection with Autodesk Construction Cloud</p>
+                </div>
+                <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm">
+                    <div className="text-2xl font-bold text-purple-600">75%</div>
+                    <p className="text-sm text-slate-600 mt-1">faster file retrieval with centralized data management and AI-powered search</p>
+                </div>
+            </div>
+        </div>
+
         <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
             <span>Page 1 / 4</span>
