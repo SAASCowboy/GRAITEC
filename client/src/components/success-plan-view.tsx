@@ -386,10 +386,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       
       const responseData = await response.json();
       onOutcomeStatementChange(responseData.outcome);
-      toast({
-        title: "Outcome Generated",
-        description: "AI has created a SMART outcome statement based on your selections.",
-      });
     } catch (error: any) {
       console.error('AI generation error:', error);
       toast({
@@ -450,10 +446,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       
       const responseData = await response.json();
       onGeneratedPhasesChange(responseData.phases);
-      toast({
-        title: "Plan Generated",
-        description: "AI has created a detailed execution plan based on your selections.",
-      });
     } catch (error: any) {
       console.error('AI plan generation error:', error);
       toast({
@@ -495,10 +487,6 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
       
       const responseData = await response.json();
       onGeneratedMetricsChange(responseData.metrics);
-      toast({
-        title: "Metrics Generated",
-        description: "AI has created target metrics based on your focus areas.",
-      });
     } catch (error: any) {
       console.error('AI metrics generation error:', error);
       toast({
