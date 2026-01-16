@@ -119,56 +119,26 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
     XLSX.writeFile(wb, "flex_candidates_optimization.xlsx");
   };
 
-  // Calculate summary of savings for selected users with M2S prioritization
+  // Calculate summary of savings for selected users
   const calculateTotalSavings = () => {
     let totalSavings = 0;
     let totalSubscriptionCost = 0;
-    let totalNewCost = 0;
-    let m2sCount = 0;
-    let flexCount = 0;
-    let m2sSavings = 0;
-    let flexSavings = 0;
+    let totalFlexCost = 0;
 
-    // Get selected candidates and sort by usage (lowest first - best candidates for M2S/Flex)
-    const selectedList = filteredCandidates
-      .filter(c => selectedCandidates[c.email])
-      .sort((a, b) => a.daysUsed - b.daysUsed);
-
-    selectedList.forEach((c, index) => {
-      const subCost = getSubscriptionCost(c.currentSubscription);
-      totalSubscriptionCost += subCost;
-
-      // First N users (up to numCollections) use M2S pricing
-      if (index < numCollections) {
-        // M2S: Use collection price instead of MSRP
-        const m2sCost = pricePerCollection;
-        const savings = subCost - m2sCost;
-        totalNewCost += m2sCost;
-        totalSavings += savings;
-        m2sSavings += savings;
-        m2sCount++;
-      } else {
-        // Remaining users use Flex token pricing
+    filteredCandidates.forEach(c => {
+      if (selectedCandidates[c.email]) {
+        const subCost = getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
-        totalNewCost += flexCost;
+        totalSubscriptionCost += subCost;
+        totalFlexCost += flexCost;
         totalSavings += (subCost - flexCost);
-        flexSavings += (subCost - flexCost);
-        flexCount++;
       }
     });
 
-    return { 
-      totalSavings, 
-      totalSubscriptionCost, 
-      totalNewCost,
-      m2sCount,
-      flexCount,
-      m2sSavings,
-      flexSavings
-    };
+    return { totalSavings, totalSubscriptionCost, totalFlexCost };
   };
 
-  const { totalSavings, totalSubscriptionCost, totalNewCost, m2sCount, flexCount, m2sSavings, flexSavings } = calculateTotalSavings();
+  const { totalSavings, totalSubscriptionCost, totalFlexCost } = calculateTotalSavings();
   const selectedCount = Object.values(selectedCandidates).filter(Boolean).length;
 
   return (
@@ -319,19 +289,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
               <div>
                 <h4 className="font-semibold text-emerald-900 dark:text-emerald-100">Optimization Summary</h4>
                 <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                  {m2sCount > 0 && flexCount > 0 ? (
-                    <>
-                      <span className="font-bold">{m2sCount}</span> M2S + <span className="font-bold">{flexCount}</span> Flex
-                    </>
-                  ) : m2sCount > 0 ? (
-                    <>
-                      <span className="font-bold">{m2sCount}</span> users → M2S
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-bold">{selectedCount}</span> users → Flex
-                    </>
-                  )}
+                  Switching <span className="font-bold">{selectedCount}</span> users to Flex
                 </p>
               </div>
             </div>
@@ -345,11 +303,9 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
               </div>
               <ArrowRight className="text-muted-foreground" />
               <div className="text-right">
-                <p className="text-xs text-emerald-700 dark:text-emerald-400 uppercase tracking-wider font-semibold">
-                  {m2sCount > 0 && flexCount > 0 ? 'M2S + Flex Cost' : m2sCount > 0 ? 'M2S Cost' : 'Flex Cost'}
-                </p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 uppercase tracking-wider font-semibold">New Flex Cost</p>
                 <p className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                  ${totalNewCost.toLocaleString()}
+                  ${totalFlexCost.toLocaleString()}
                 </p>
               </div>
                <div className="bg-emerald-100 dark:bg-emerald-800 px-4 py-2 rounded-md border border-emerald-200 dark:border-emerald-700">
