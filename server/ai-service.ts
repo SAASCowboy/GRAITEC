@@ -157,7 +157,8 @@ export async function generateImplementationPlan(request: PlanRequest): Promise<
   const autodeskProducts = allowedProducts.filter(p => 
     p.includes('Revit') || p.includes('AutoCAD') || p.includes('Civil 3D') || p.includes('Navisworks') || 
     p.includes('BIM 360') || p.includes('ACC') || p.includes('Inventor') || p.includes('Vault') || 
-    p.includes('InfraWorks') || p.includes('Plant 3D') || p.includes('Recap')
+    p.includes('InfraWorks') || p.includes('Plant 3D') || p.includes('Recap') || p.includes('Model Management') ||
+    p.includes('Docs') || p.includes('Tandem') || p.includes('Assemble') || p.includes('Insight')
   );
   const graitecProducts = allowedProducts.filter(p => 
     p.includes('Advance') || p.includes('PowerPack') || p.includes('Opentree') || p.includes('GRAITEC')

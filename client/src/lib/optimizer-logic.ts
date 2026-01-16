@@ -45,29 +45,39 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
 
   switch (sectionTitle) {
     case "Model Management":
-      if (_hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
+      if (_hasUsage(['model management bundle', 'model management'])) {
+          score = 5;
+          const days = _getDays(['model management bundle', 'model management']);
+          rationale = `Enterprise-grade Model Management Bundle detected with ${days} days of usage. This comprehensive solution includes Autodesk Docs, Model Coordination, Design Collaboration, Navisworks Manage, Assemble, Tandem, ReCap Pro, and Insight - providing unlimited access for the entire team. Your organization has achieved optimal model management maturity with automated clash detection, quantity takeoff, and digital twin capabilities.`;
+      }
+      else if (_hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
           score = 5;
           const days = _getDays(['vault professional', 'construction cloud', 'bim 360']);
           rationale = `Advanced CDE adoption detected with ${days} days of usage across the team. This indicates a high level of maturity in handling secure, centralized model management, ensuring data integrity and facilitating sophisticated cloud-based workflows. The organization is effectively leveraging premium data environments to mitigate risk and streamline project delivery.`;
       }
-      else if (_hasUsage(['vault', 'docs'])) {
+      else if (_hasUsage(['vault', 'docs', 'autodesk docs'])) {
           score = 3;
-          const days = _getDays(['vault', 'docs']);
-          rationale = `Basic data management tools are in use (${days} total usage days), providing a fundamental layer of security. However, there are significant opportunities to deepen cloud integration and automation. Moving beyond basic file storage to a fully managed Common Data Environment (CDE) would further reduce version control errors and enhance cross-team accessibility.`;
+          const days = _getDays(['vault', 'docs', 'autodesk docs']);
+          rationale = `Basic data management tools are in use (${days} total usage days), providing a fundamental layer of security. However, there are significant opportunities to deepen cloud integration and automation. Consider upgrading to the Autodesk Model Management Bundle for unlimited access to comprehensive CDE capabilities, automatic clash detection, and digital twin functionality.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
           score = 2;
           const days = _getDays(['revit', 'civil 3d']);
-          rationale = `Workflows appear primarily file-based despite ${days} days of complex design tool usage. This reliance on local or network-based file storage introduces high risks regarding data loss, version conflicts, and overwrites. Implementing a structured data management solution is a critical next step to secure intellectual property.`;
+          rationale = `Workflows appear primarily file-based despite ${days} days of complex design tool usage. This reliance on local or network-based file storage introduces high risks regarding data loss, version conflicts, and overwrites. The Autodesk Model Management Bundle would provide a structured Common Data Environment (CDE) with unlimited team access, automatic clash detection, and real-time collaboration.`;
       }
       else {
           score = 1;
-          rationale = "No centralized data management system was detected in the usage patterns. This presents a critical risk to data integrity and project continuity. Immediate action is recommended to establish a basic secure repository for all project data.";
+          rationale = "No centralized data management system was detected in the usage patterns. This presents a critical risk to data integrity and project continuity. The Autodesk Model Management Bundle offers a comprehensive solution with Autodesk Docs, Model Coordination, Navisworks Manage, and digital twin capabilities for enterprise-wide model management.";
       }
       break;
 
     case "Collaboration & Coordination":
-      if (_hasUsage(['collaborate pro', 'bim 360 design'])) {
+      if (_hasUsage(['model management bundle', 'model management'])) {
+          score = 5;
+          const days = _getDays(['model management bundle', 'model management']);
+          rationale = `Enterprise-grade collaboration with the Model Management Bundle (${days} days usage). This comprehensive solution includes Model Coordination for automatic clash detection, Design Collaboration for multi-discipline worksharing, and Navisworks Manage for advanced 5D analysis. Your team has unlimited access to real-time cloud coordination across all stakeholders.`;
+      }
+      else if (_hasUsage(['collaborate pro', 'bim 360 design'])) {
           score = 5;
           const days = _getDays(['collaborate pro', 'bim 360 design']);
           rationale = `Real-time cloud worksharing is actively used (${days} days), demonstrating a mature collaborative environment. The team is effectively breaking down silos between disciplines, enabling simultaneous co-authoring and reducing coordination latency. This high level of alignment minimizes rework and accelerates project timelines.`;
@@ -75,31 +85,31 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       else if (_hasUsage(['collaborate', 'bim 360 coordinate'])) {
           score = 4;
           const days = _getDays(['collaborate', 'bim 360 coordinate']);
-          rationale = `Cloud coordination is active with ${days} days of usage, showing a strong commitment to issue resolution. While the team is managing clashes effectively, there is potential to upgrade to full design collaboration (Pro) to enable real-time co-authoring, further closing the gap between design updates and coordination review.`;
+          rationale = `Cloud coordination is active with ${days} days of usage, showing a strong commitment to issue resolution. Consider upgrading to the Autodesk Model Management Bundle for unlimited team access to Design Collaboration, Model Coordination, and Navisworks Manage in one comprehensive package.`;
       }
       else if (_hasUsage(['navisworks manage'])) {
           score = 3;
           const days = _getDays(['navisworks manage']);
-          rationale = `Clash detection is being performed using Navisworks (${days} days), indicating a defined quality control process. However, this workflow appears disconnected from the real-time design environment, likely leading to longer iteration cycles between clash identification and resolution.`;
+          rationale = `Clash detection is being performed using Navisworks (${days} days), indicating a defined quality control process. The Model Management Bundle would add cloud-based Model Coordination for automated clash detection integrated with real-time Design Collaboration, shortening iteration cycles significantly.`;
       }
       else if (_hasUsage(['bluebeam'])) {
           score = 3;
           const days = _getDays(['bluebeam']);
-          rationale = `Digital markup and collaboration workflows are established using Bluebeam (${days} usage days). This enables document review and markup coordination across teams. Consider integrating with cloud-based BIM coordination tools for real-time clash detection and issue tracking.`;
+          rationale = `Digital markup and collaboration workflows are established using Bluebeam (${days} usage days). This enables document review and markup coordination across teams. The Autodesk Model Management Bundle would add automatic 3D clash detection and integrated issue tracking across disciplines.`;
       }
       else if (_hasUsage(['navisworks'])) {
           score = 2;
           const days = _getDays(['navisworks']);
-          rationale = `Basic model review tools are being used (${days} days), but multidisciplinary coordination appears limited. The absence of advanced clash detection or cloud-based issue tracking suggests that coordination is manual and reactive, increasing the risk of field conflicts.`;
+          rationale = `Basic model review tools are being used (${days} days), but multidisciplinary coordination appears limited. The Model Management Bundle provides automatic cloud clash detection, issue tracking, and unlimited team access - upgrading coordination from reactive to proactive.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
           score = 2;
           const days = _getDays(['revit', 'civil 3d']);
-          rationale = `Design work is happening in silos (${days} days detected) without evidence of integrated coordination tools. This lack of visibility between disciplines creates a high risk of significant rework and clashes being discovered late in the construction documentation phase or on-site.`;
+          rationale = `Design work is happening in silos (${days} days detected) without evidence of integrated coordination tools. The Autodesk Model Management Bundle would connect disciplines through Design Collaboration and automatic Model Coordination, significantly reducing late-stage rework.`;
       }
       else {
           score = 1;
-          rationale = "No specialized coordination tools were detected. The project is at high risk for inter-disciplinary errors and spatial conflicts, which can lead to costly change orders during construction.";
+          rationale = "No specialized coordination tools were detected. The Autodesk Model Management Bundle offers a comprehensive solution with automatic clash detection, Design Collaboration, Navisworks Manage, and unlimited team access to eliminate inter-disciplinary conflicts.";
       }
       break;
 
@@ -109,26 +119,35 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const bimDays = _getDays(['revit', 'civil 3d']);
       const cadDays = _getDays(['autocad']);
       const hasIDEATE = _hasUsage(['ideate', 'graitec']);
+      const hasModelMgmtBundle = _hasUsage(['model management bundle', 'model management']);
 
-      if (hasIDEATE) {
+      if (hasIDEATE && hasModelMgmtBundle) {
+          score = 5;
+          rationale = `Optimal standards maturity achieved. The team combines IDEATE productivity tools with the Autodesk Model Management Bundle, enabling automated workflows, consistent deliverables, and enterprise-wide BIM standards enforcement. Assemble provides quantity takeoff validation while Design Collaboration ensures standards are maintained across disciplines.`;
+      }
+      else if (hasIDEATE) {
           score = 5;
           rationale = `Excellent standards maturity detected. The team is actively using specialized productivity tools (IDEATE by GRAITEC) alongside core BIM platforms. This indicates a focus on automation, consistent deliverables, and efficiency beyond out-of-the-box capabilities.`;
       }
+      else if (hasModelMgmtBundle && bimLevel === 'High') {
+          score = 4;
+          rationale = `Strong BIM standards foundation with Model Management Bundle (${bimDays} days BIM usage). Design Collaboration and Model Coordination ensure cross-discipline consistency. Adding IDEATE productivity tools would automate repetitive tasks and further optimize deliverable quality.`;
+      }
       else if (bimLevel === 'High') {
           score = 3;
-          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. Implementing automation tools (like IDEATE) would elevate this to a refined, optimized workflow.`;
+          rationale = `High adoption of BIM authoring tools (${bimDays} days) suggests a defined environment. However, the absence of specialized productivity add-ons suggests the team may be performing repetitive tasks manually. The Autodesk Model Management Bundle with Assemble would provide quantity validation, and IDEATE tools would automate documentation tasks.`;
       }
       else if (bimLevel === 'Medium') {
           score = 3;
-          rationale = `The organization is in a transition phase, with ${bimDays} days of BIM usage versus ${cadDays} days of CAD. While BIM standards likely exist, mixed adoption suggests they may not be rigorously enforced. Focusing on standardization and 'Up & Ready' implementation services could accelerate the full transition.`;
+          rationale = `The organization is in a transition phase, with ${bimDays} days of BIM usage versus ${cadDays} days of CAD. While BIM standards likely exist, mixed adoption suggests they may not be rigorously enforced. The Model Management Bundle with Design Collaboration would enforce standards across teams.`;
       }
       else if (cadLevel === 'High') {
           score = 2;
-          rationale = `There is a heavy reliance on AutoCAD (${cadDays} days) compared to BIM tools. Standards are likely limited to visual layer and plot styles rather than data-centric BIM standards. This limits the ability to automate schedules, tagging, and other documentation tasks.`;
+          rationale = `There is a heavy reliance on AutoCAD (${cadDays} days) compared to BIM tools. Standards are likely limited to visual layer and plot styles rather than data-centric BIM standards. Transitioning to the Autodesk Model Management Bundle would enable automated validation and consistent deliverables.`;
       }
       else {
           score = 1;
-          rationale = "Low usage of standardized design tools was detected. Deliverables are likely inconsistent across projects and users, leading to brand dilution and inefficient production workflows.";
+          rationale = "Low usage of standardized design tools was detected. Deliverables are likely inconsistent across projects and users. The Autodesk Model Management Bundle provides enterprise-wide standards enforcement through Design Collaboration and Assemble for quantity validation.";
       }
       break;
 
