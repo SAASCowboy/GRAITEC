@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw } from "lucide-react";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -26,6 +27,9 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
+  const [showM2SForm, setShowM2SForm] = useState(false);
+  const [numCollections, setNumCollections] = useState<number>(1);
+  const [pricePerCollection, setPricePerCollection] = useState<number>(3675);
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
@@ -208,6 +212,63 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
             )}
 
             <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
+
+            <Popover open={showM2SForm} onOpenChange={setShowM2SForm}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" data-testid="button-m2s">
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  M2S
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80" align="end">
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">Move to Subscription (M2S)</h4>
+                    <p className="text-xs text-muted-foreground">Configure collection pricing for subscription conversion analysis.</p>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="num-collections" className="text-xs">Number of Collections</Label>
+                      <Input
+                        id="num-collections"
+                        type="number"
+                        min={1}
+                        value={numCollections}
+                        onChange={(e) => setNumCollections(parseInt(e.target.value) || 1)}
+                        className="h-8"
+                        data-testid="input-num-collections"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="price-per-collection" className="text-xs">Price per Collection ($)</Label>
+                      <Input
+                        id="price-per-collection"
+                        type="number"
+                        min={0}
+                        value={pricePerCollection}
+                        onChange={(e) => setPricePerCollection(parseInt(e.target.value) || 0)}
+                        className="h-8"
+                        data-testid="input-price-per-collection"
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">Total M2S Cost:</span>
+                      <span className="font-bold text-lg">${(numCollections * pricePerCollection).toLocaleString()}</span>
+                    </div>
+                  </div>
+                  <Button 
+                    size="sm" 
+                    className="w-full" 
+                    onClick={() => setShowM2SForm(false)}
+                    data-testid="button-m2s-apply"
+                  >
+                    Apply
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
 
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
