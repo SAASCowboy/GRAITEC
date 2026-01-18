@@ -28,6 +28,7 @@ const COLORS = [
 
 export function UsageCharts({ data: fullData }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   
   const data = fullData.usage.chartData;
 
@@ -408,6 +409,58 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   const totalCategoryDays = categoryData.reduce((sum, item) => sum + item.value, 0);
 
+  // Calculate Cloud sub-category breakdown based on Autodesk Cloud Solutions
+  // IMPORTANT: Only use keywords that are ALSO in the main productsCloud list to ensure alignment
+  const cloudSubCategoryData = useMemo(() => {
+    // Main Cloud products list (must match productsCloud in categoryData above)
+    const mainCloudProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    
+    // Category A: Cloud SaaS Platforms & Applications (End-User Tools)
+    // ACC ecosystem - Docs, Build, BIM Collaborate, Takeoff, etc.
+    const cloudSaasProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'construction cloud', 'acc', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'tandem', 'workshop xr', 'forma'];
+    
+    // Category B: Cloud Platforms & APIs (Developers & Integrations)
+    // Note: These are rarely in usage reports but included for completeness
+    const cloudApiProducts = ['aps', 'forge', 'platform services'];
+    
+    // Category C: Cloud Services for Desktop Products
+    const desktopCloudProducts = ['drive', 'rendering cloud', 'desktop connector', 'web', 'mobile'];
+
+    let daysSaas = 0;
+    let daysApi = 0;
+    let daysDesktop = 0;
+    
+    data.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      // Only count products that are in the main Cloud category
+      if (!mainCloudProducts.some(kw => name.includes(kw))) return;
+      
+      // Check SaaS products first
+      if (cloudSaasProducts.some(kw => name.includes(kw))) {
+        daysSaas += days;
+      }
+      // Check API products
+      else if (cloudApiProducts.some(kw => name.includes(kw))) {
+        daysApi += days;
+      }
+      // Check Desktop Cloud Services
+      else if (desktopCloudProducts.some(kw => name.includes(kw))) {
+        daysDesktop += days;
+      }
+    });
+
+    const result = [];
+    if (daysSaas > 0) result.push({ name: 'SaaS Platforms', value: daysSaas, color: '#8b5cf6', description: 'ACC, Docs, Build, BIM Collaborate, Takeoff, PlanGrid, Tandem' }); // Violet
+    if (daysApi > 0) result.push({ name: 'Cloud APIs', value: daysApi, color: '#a78bfa', description: 'APS/Forge, Platform Services' }); // Light Violet
+    if (daysDesktop > 0) result.push({ name: 'Desktop Cloud Services', value: daysDesktop, color: '#c4b5fd', description: 'Drive, Cloud Rendering, Desktop Connector, Web/Mobile' }); // Lighter Violet
+    
+    return result;
+  }, [data]);
+
+  const totalCloudSubDays = cloudSubCategoryData.reduce((sum, item) => sum + item.value, 0);
+
   // Custom tooltip for the pie chart
   const CustomPieTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -670,9 +723,17 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                             outerRadius={100}
                                             paddingAngle={2}
                                             dataKey="value"
+                                            onMouseEnter={(_, index) => setHoveredCategory(categoryData[index]?.name || null)}
+                                            onMouseLeave={() => setHoveredCategory(null)}
                                         >
                                             {categoryData.map((entry, index) => (
-                                                <Cell key={`cell-cat-${index}`} fill={entry.color} strokeWidth={2} stroke="#fff" />
+                                                <Cell 
+                                                    key={`cell-cat-${index}`} 
+                                                    fill={entry.color} 
+                                                    strokeWidth={hoveredCategory === entry.name ? 4 : 2} 
+                                                    stroke={hoveredCategory === entry.name ? '#1E0F69' : '#fff'}
+                                                    style={{ cursor: entry.name === 'Cloud' ? 'pointer' : 'default', transition: 'all 0.2s ease' }}
+                                                />
                                             ))}
                                         </Pie>
                                         <Tooltip content={({ active, payload }) => {
@@ -683,6 +744,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                                     <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
                                                         <p className="font-bold">{d.name}</p>
                                                         <p>{d.value.toLocaleString()} days ({pct}%)</p>
+                                                        {d.name === 'Cloud' && <p className="text-violet-600 mt-1 text-[10px]">Hover to see breakdown →</p>}
                                                     </div>
                                                 );
                                             }
@@ -705,7 +767,12 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                 {categoryData.map((item, i) => {
                                     const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
                                     return (
-                                        <div key={i} className="flex items-center gap-3 text-lg">
+                                        <div 
+                                            key={i} 
+                                            className={`flex items-center gap-3 text-lg transition-all duration-200 ${hoveredCategory === item.name ? 'scale-105' : ''}`}
+                                            onMouseEnter={() => setHoveredCategory(item.name)}
+                                            onMouseLeave={() => setHoveredCategory(null)}
+                                        >
                                             <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
                                             <span className="text-slate-700 font-medium">{item.name}</span>
                                             <span className="text-slate-400 text-base">({pct}%)</span>
@@ -714,6 +781,48 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                 })}
                             </div>
                         </div>
+                        
+                        {/* Cloud Sub-Category Drill-Down (shown on hover) */}
+                        {hoveredCategory === 'Cloud' && cloudSubCategoryData.length > 0 && (
+                            <div 
+                                className="mt-6 p-4 bg-violet-50 rounded-xl border border-violet-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                onMouseEnter={() => setHoveredCategory('Cloud')}
+                                onMouseLeave={() => setHoveredCategory(null)}
+                            >
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="w-3 h-3 rounded-full bg-violet-500"></div>
+                                    <h4 className="text-sm font-bold text-violet-900">Autodesk Cloud Solutions Breakdown</h4>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    {cloudSubCategoryData.map((item, i) => {
+                                        const pct = totalCloudSubDays > 0 ? ((item.value / totalCloudSubDays) * 100).toFixed(0) : 0;
+                                        return (
+                                            <div key={i} className="bg-white rounded-lg p-3 border border-violet-100 shadow-sm">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                    </div>
+                                                    <span className="text-xs font-mono text-violet-600 bg-violet-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                </div>
+                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400">days</span>
+                                                </div>
+                                                <div className="mt-2 h-1.5 bg-violet-100 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-500" 
+                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <p className="text-[10px] text-violet-500 mt-3 text-center">Based on Autodesk Cloud Solutions categorization: SaaS Platforms, Cloud APIs, Desktop Cloud Services</p>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="p-8 text-center bg-slate-50 rounded-lg">
