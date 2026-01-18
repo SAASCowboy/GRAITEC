@@ -229,7 +229,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                   </div>
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <Label htmlFor="m2s-product" className="text-xs">Autodesk Product</Label>
+                      <Label htmlFor="m2s-product" className="text-xs">Subscription</Label>
                       <Select value={selectedM2SProduct} onValueChange={setSelectedM2SProduct}>
                         <SelectTrigger className="h-8" data-testid="select-m2s-product">
                           <SelectValue placeholder="Select product" />
