@@ -14,6 +14,7 @@ export interface SubscriptionDetail {
   offeringName: string;
   startDate?: string;
   endDate?: string;
+  term?: string;
   quantity: number;
 }
 
@@ -118,10 +119,25 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const startDate = parseDate(getValue(row, ['Start Date', 'Term Start', 'Begin Date']));
             const endDate = parseDate(getValue(row, ['End Date', 'Term End', 'Expiration']));
 
+            // Calculate term from start and end dates
+            let term: string | undefined;
+            if (startDate && endDate) {
+              const start = new Date(startDate);
+              const end = new Date(endDate);
+              const months = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+              if (months >= 12) {
+                const years = Math.round(months / 12);
+                term = years === 1 ? '1 Year' : `${years} Years`;
+              } else if (months > 0) {
+                term = months === 1 ? '1 Month' : `${months} Months`;
+              }
+            }
+
             subscriptionsList.push({
                 offeringName: String(offeringName),
                 startDate,
                 endDate,
+                term,
                 quantity: validQty
             });
           });

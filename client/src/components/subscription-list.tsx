@@ -61,9 +61,10 @@ export function SubscriptionList({ subscriptions, hideFlex = false }: Subscripti
               <Table>
                 <TableHeader className="bg-muted/50 sticky top-0 z-10">
                   <TableRow>
-                    <TableHead className="w-[40%]">Offering Name</TableHead>
+                    <TableHead className="w-[35%]">Offering Name</TableHead>
                     <TableHead className="text-center">Start Date</TableHead>
                     <TableHead className="text-center">End Date</TableHead>
+                    <TableHead className="text-center">Term</TableHead>
                     <TableHead className="text-right">Quantity</TableHead>
                     <TableHead className="text-right">Status</TableHead>
                   </TableRow>
@@ -71,7 +72,7 @@ export function SubscriptionList({ subscriptions, hideFlex = false }: Subscripti
                 <TableBody>
                   {filteredSubscriptions.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="h-24 text-center">
+                      <TableCell colSpan={6} className="h-24 text-center">
                         No subscriptions found matching criteria.
                       </TableCell>
                     </TableRow>
@@ -106,6 +107,9 @@ export function SubscriptionList({ subscriptions, hideFlex = false }: Subscripti
                           </TableCell>
                           <TableCell className="text-center font-mono text-sm text-slate-600">
                             {sub.endDate || 'N/A'}
+                          </TableCell>
+                          <TableCell className="text-center text-sm text-slate-600">
+                            {sub.term || 'N/A'}
                           </TableCell>
                           <TableCell className="text-right font-mono">
                             {sub.quantity}
