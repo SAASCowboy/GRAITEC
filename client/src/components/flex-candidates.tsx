@@ -30,7 +30,7 @@ interface FlexCandidatesProps {
   m2sConfig: M2SConfig;
   onM2sConfigChange: (config: M2SConfig) => void;
   onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
-  highUsageCount: number; // Count of non-Flex users (>=84 days) who consume M2S seats first
+  totalAssets: number; // Total subscription assets - M2S seats are consumed by these first
 }
 
 export function FlexCandidates({ 
@@ -42,7 +42,7 @@ export function FlexCandidates({
   m2sConfig,
   onM2sConfigChange,
   onM2sAssignmentsChange,
-  highUsageCount
+  totalAssets
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
@@ -86,16 +86,16 @@ export function FlexCandidates({
     });
   }, [candidates, hideFlex, dateFilter]);
 
-  // Compute M2S assignments from filtered Flex candidates (only overflow seats after high-usage users consume their share)
+  // Compute M2S assignments from filtered Flex candidates (only overflow seats after total assets consume their share)
   const m2sAssignments = useMemo(() => {
     if (m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
     
-    // Phase 1: High-usage users (>=84 days, not in Flex candidates) consume M2S seats first
+    // Phase 1: Existing subscription assets consume M2S seats first
     // Phase 2: Only overflow seats go to Flex candidates
-    const overflowSeats = Math.max(0, m2sConfig.seats - highUsageCount);
+    const overflowSeats = Math.max(0, m2sConfig.seats - totalAssets);
     
     if (overflowSeats <= 0) {
-      // All M2S seats consumed by high-usage users, none for Flex candidates
+      // All M2S seats consumed by existing assets, none for Flex candidates
       return new Map<string, number>();
     }
     
@@ -109,7 +109,7 @@ export function FlexCandidates({
       assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
     }
     return assignments;
-  }, [filteredCandidates, m2sConfig, highUsageCount]);
+  }, [filteredCandidates, m2sConfig, totalAssets]);
 
   // Notify parent of M2S assignments changes
   useEffect(() => {

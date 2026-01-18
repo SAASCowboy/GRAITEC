@@ -288,7 +288,7 @@ export default function Dashboard() {
                         m2sConfig={m2sConfig}
                         onM2sConfigChange={setM2sConfig}
                         onM2sAssignmentsChange={setM2sAssignments}
-                        highUsageCount={data.usage.highUsageCount}
+                        totalAssets={data.subscriptions.totalAssets}
                     />
                     <OptimizerSection 
                         data={data} 
