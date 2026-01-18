@@ -15,22 +15,37 @@ import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 
+export interface M2SConfig {
+  subscription: string;
+  seats: number;
+  pricePerSeat: number;
+}
+
 interface FlexCandidatesProps {
   candidates: FlexCandidate[];
   selectedCandidates: Record<string, boolean>;
   onSelectionChange: (selected: Record<string, boolean>) => void;
   hideFlex?: boolean;
   onHideFlexChange?: (hide: boolean) => void;
+  m2sConfig: M2SConfig;
+  onM2sConfigChange: (config: M2SConfig) => void;
+  m2sAssignments: Map<string, number>;
 }
 
-export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false, onHideFlexChange }: FlexCandidatesProps) {
+export function FlexCandidates({ 
+  candidates, 
+  selectedCandidates, 
+  onSelectionChange, 
+  hideFlex = false, 
+  onHideFlexChange,
+  m2sConfig,
+  onM2sConfigChange,
+  m2sAssignments
+}: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
-  const [selectedM2SProduct, setSelectedM2SProduct] = useState<string>("AutoCAD");
-  const [numProducts, setNumProducts] = useState<number>(0);
-  const [pricePerProduct, setPricePerProduct] = useState<number>(0);
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
@@ -104,7 +119,11 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
 
   const handleDownload = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
-      const subCost = getSubscriptionCost(c.currentSubscription);
+      // Use M2S override price if assigned
+      const isM2SAssigned = m2sAssignments.has(c.email);
+      const subCost = isM2SAssigned 
+        ? m2sAssignments.get(c.email)! 
+        : getSubscriptionCost(c.currentSubscription);
       const flexCost = calculateFlexCost(c.product, c.daysUsed);
       const savings = subCost - flexCost;
       
@@ -112,7 +131,8 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
         ...c,
         subscriptionCost: subCost,
         estimatedFlexCost: flexCost,
-        potentialSavings: savings
+        potentialSavings: savings,
+        m2sAssigned: isM2SAssigned ? 'Yes' : 'No'
       };
     }));
     const wb = XLSX.utils.book_new();
@@ -120,7 +140,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
     XLSX.writeFile(wb, "flex_candidates_optimization.xlsx");
   };
 
-  // Calculate summary of savings for selected users
+  // Calculate summary of savings for selected users (using M2S override prices where applicable)
   const calculateTotalSavings = () => {
     let totalSavings = 0;
     let totalSubscriptionCost = 0;
@@ -128,7 +148,10 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
 
     filteredCandidates.forEach(c => {
       if (selectedCandidates[c.email]) {
-        const subCost = getSubscriptionCost(c.currentSubscription);
+        // Use M2S override price if assigned, otherwise standard subscription cost
+        const subCost = m2sAssignments.has(c.email) 
+          ? m2sAssignments.get(c.email)! 
+          : getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
         totalSubscriptionCost += subCost;
         totalFlexCost += flexCost;
@@ -230,7 +253,10 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <Label htmlFor="m2s-product" className="text-xs">Subscription</Label>
-                      <Select value={selectedM2SProduct} onValueChange={setSelectedM2SProduct}>
+                      <Select 
+                        value={m2sConfig.subscription} 
+                        onValueChange={(v) => onM2sConfigChange({ ...m2sConfig, subscription: v })}
+                      >
                         <SelectTrigger className="h-8" data-testid="select-m2s-product">
                           <SelectValue placeholder="Select product" />
                         </SelectTrigger>
@@ -250,9 +276,9 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                       <Input
                         id="num-products"
                         type="number"
-                        min={1}
-                        value={numProducts}
-                        onChange={(e) => setNumProducts(parseInt(e.target.value) || 1)}
+                        min={0}
+                        value={m2sConfig.seats}
+                        onChange={(e) => onM2sConfigChange({ ...m2sConfig, seats: parseInt(e.target.value) || 0 })}
                         className="h-8"
                         data-testid="input-num-products"
                       />
@@ -263,8 +289,8 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                         id="price-per-product"
                         type="number"
                         min={0}
-                        value={pricePerProduct}
-                        onChange={(e) => setPricePerProduct(parseInt(e.target.value) || 0)}
+                        value={m2sConfig.pricePerSeat}
+                        onChange={(e) => onM2sConfigChange({ ...m2sConfig, pricePerSeat: parseInt(e.target.value) || 0 })}
                         className="h-8"
                         data-testid="input-price-per-product"
                       />
@@ -273,7 +299,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                   <div className="pt-2 border-t">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-muted-foreground">Total M2S Cost:</span>
-                      <span className="font-bold text-lg">${(numProducts * pricePerProduct).toLocaleString()}</span>
+                      <span className="font-bold text-lg">${(m2sConfig.seats * m2sConfig.pricePerSeat).toLocaleString()}</span>
                     </div>
                   </div>
                   <Button 
@@ -367,7 +393,11 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                 </tr>
               ) : (
                 filteredCandidates.map((candidate, i) => {
-                  const subCost = getSubscriptionCost(candidate.currentSubscription);
+                  // Use M2S override price if this user is M2S-assigned
+                  const isM2SAssigned = m2sAssignments.has(candidate.email);
+                  const subCost = isM2SAssigned 
+                    ? m2sAssignments.get(candidate.email)! 
+                    : getSubscriptionCost(candidate.currentSubscription);
                   const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
                   const savings = subCost - flexCost;
                   const isSelected = !!selectedCandidates[candidate.email];
@@ -380,7 +410,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                   const showDetailed = productsList.length > 1;
 
                   return (
-                    <tr key={i} className={`border-b transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted/30" : ""}`}>
+                    <tr key={i} className={`border-b transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted/30" : ""} ${isM2SAssigned ? "bg-blue-50/50 dark:bg-blue-900/10" : ""}`}>
                       <td className="p-2 align-middle">
                         <Checkbox 
                           checked={isSelected}
@@ -388,14 +418,23 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                         />
                       </td>
                       <td className="p-2 align-middle font-medium">
-                        {candidate.firstName} {candidate.lastName}
+                        <div className="flex items-center gap-2">
+                          {candidate.firstName} {candidate.lastName}
+                          {isM2SAssigned && (
+                            <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300 text-[10px] px-1.5 py-0">
+                              M2S
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className="p-2 align-middle text-muted-foreground text-xs">{candidate.email}</td>
                       <td className="p-2 align-middle">
                         <Badge variant="outline" className="font-normal text-xs whitespace-nowrap">
                           {candidate.currentSubscription || 'Unknown'}
                         </Badge>
-                        <div className="text-[10px] text-muted-foreground mt-1">Est. ${subCost}/yr</div>
+                        <div className={`text-[10px] mt-1 ${isM2SAssigned ? 'text-blue-600 font-medium' : 'text-muted-foreground'}`}>
+                          {isM2SAssigned ? `M2S: $${subCost.toLocaleString()}/yr` : `Est. $${subCost.toLocaleString()}/yr`}
+                        </div>
                       </td>
                       <td className="p-2 align-middle">
                         {showDetailed ? (

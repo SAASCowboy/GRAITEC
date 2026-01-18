@@ -25,6 +25,12 @@ export default function Dashboard() {
   const [viewMode, setViewMode] = useState<'dashboard' | 'successplan' | 'report'>('dashboard');
   const [isOptimizerOpen, setIsOptimizerOpen] = useState(false);
   const [hideFlex, setHideFlex] = useState(false);
+  // M2S (Move to Subscription) state
+  const [m2sConfig, setM2sConfig] = useState<{
+    subscription: string;
+    seats: number;
+    pricePerSeat: number;
+  }>({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 });
   const [userScores, setUserScores] = useState<Record<string, number>>({
     "Model Management": 1,
     "Collaboration & Coordination": 1,
@@ -61,6 +67,7 @@ export default function Dashboard() {
       setServicesCost(0); // Reset service cost
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
+      setM2sConfig({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 }); // Reset M2S config
       setTouchedSliders(new Set()); // Reset touched sliders
       setUserScores({
         "Model Management": 1,
@@ -91,6 +98,29 @@ export default function Dashboard() {
     }
   };
 
+  // Compute M2S assignments: top N users by usage days for the selected subscription get M2S pricing
+  const m2sAssignments = useMemo(() => {
+    if (!data || m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
+    
+    // Filter valid candidates that match the selected M2S subscription and sort by daysUsed descending
+    const matchingCandidates = data.usage.flexCandidates
+      .filter(c => {
+        if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
+        // Check if current subscription contains the M2S subscription name (case-insensitive)
+        const subLower = c.currentSubscription.toLowerCase();
+        const m2sSubLower = m2sConfig.subscription.toLowerCase();
+        return subLower.includes(m2sSubLower) || m2sSubLower.includes(subLower);
+      })
+      .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
+    
+    // Assign M2S to top N users of this subscription type
+    const assignments = new Map<string, number>();
+    for (let i = 0; i < Math.min(m2sConfig.seats, matchingCandidates.length); i++) {
+      assignments.set(matchingCandidates[i].email, m2sConfig.pricePerSeat);
+    }
+    return assignments;
+  }, [data, m2sConfig]);
+
   // Calculate optimized budget (Flex Savings)
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
@@ -104,7 +134,10 @@ export default function Dashboard() {
     validCandidates.forEach(c => {
       // Only count if selected
       if (selectedCandidates[c.email]) {
-        const subCost = getSubscriptionCost(c.currentSubscription);
+        // Use M2S override price if this user is M2S-assigned, otherwise use standard subscription cost
+        const subCost = m2sAssignments.has(c.email) 
+          ? m2sAssignments.get(c.email)! 
+          : getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
         const savings = subCost - flexCost;
         if (savings > 0) {
@@ -114,7 +147,7 @@ export default function Dashboard() {
     });
     
     return totalSavings;
-  }, [data, selectedCandidates]);
+  }, [data, selectedCandidates, m2sAssignments]);
 
   // Calculate Services Cost
   useEffect(() => {
@@ -273,6 +306,9 @@ export default function Dashboard() {
                         onSelectionChange={setSelectedCandidates}
                         hideFlex={hideFlex}
                         onHideFlexChange={setHideFlex}
+                        m2sConfig={m2sConfig}
+                        onM2sConfigChange={setM2sConfig}
+                        m2sAssignments={m2sAssignments}
                     />
                     <OptimizerSection 
                         data={data} 
