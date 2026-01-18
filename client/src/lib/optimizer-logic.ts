@@ -33,6 +33,35 @@ export const getLowUsageOnComplexProductsCount = (data: AnalysisResult) => {
   }).length;
 };
 
+// Count unique users who have used products matching keywords
+export const getUniqueUserCount = (data: AnalysisResult, keywords: string[]): number => {
+  const userProductMap = data.usage.totalDaysByUserProduct;
+  let count = 0;
+  
+  Object.entries(userProductMap).forEach(([_user, products]) => {
+    const hasMatchingProduct = Object.keys(products).some(product => 
+      keywords.some(kw => product.toLowerCase().includes(kw.toLowerCase()))
+    );
+    if (hasMatchingProduct) count++;
+  });
+  
+  return count;
+};
+
+// Mapping from GRAITEC products to their associated Autodesk product keywords
+export const GRAITEC_PRODUCT_USER_MAPPING: Record<string, string[]> = {
+  "GRAITEC PowerPack for Advance Steel": ["advance steel"],
+  "GRAITEC PowerPack for Revit": ["revit"],
+  "GRAITEC PowerPack for Inventor": ["inventor"],
+  "GRAITEC Advance Design": ["revit", "advance steel", "civil"],
+  "Strucsoft MWF Pro Metal by GRAITEC": ["revit"],
+  "Strucsoft MWF Pro Wood by GRAITEC": ["revit"],
+  "IDEATE Software Bundle by GRAITEC": ["revit"],
+  "GRAITEC BIM Designers for Revit": ["revit"],
+  "GRAITEC Opentree by GRAITEC": ["revit"],
+  "GRAITEC Fabrication Suite": ["advance steel", "revit"]
+};
+
 export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult) => {
   const usageMap = data.usage.totalDaysByProduct;
   const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);

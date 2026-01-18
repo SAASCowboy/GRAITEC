@@ -15,7 +15,7 @@ import {
   UserCheck
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, GRAITEC_PRODUCT_USER_MAPPING } from "@/lib/optimizer-logic";
 
 const CATEGORIES = [
   { key: "Model Management", icon: Database },
@@ -43,6 +43,13 @@ interface OptimizerSectionProps {
 
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange }: OptimizerSectionProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
+
+  // Helper to get unique user count for a GRAITEC product
+  const getProductUserCount = (productName: string): number | null => {
+    const keywords = GRAITEC_PRODUCT_USER_MAPPING[productName];
+    if (!keywords) return null;
+    return getUniqueUserCount(data, keywords);
+  };
 
   const handleUserScoreChange = (category: string, value: number[]) => {
     onTouchedSlidersChange(new Set(touchedSliders).add(category));
@@ -286,10 +293,19 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                            {(rec.shortDescription || rec.description) && (
                              <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
                            )}
-                           <div className="flex items-center gap-2">
+                           <div className="flex items-center gap-2 flex-wrap">
                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
                                ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
                              </span>
+                             {rec.type === 'product' && (() => {
+                               const userCount = getProductUserCount(rec.text);
+                               return userCount !== null && userCount > 0 ? (
+                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-600 flex items-center gap-1">
+                                   <UserCheck className="w-3 h-3" />
+                                   {userCount} user{userCount !== 1 ? 's' : ''}
+                                 </span>
+                               ) : null;
+                             })()}
                              {(rec.type === 'autodesk' || rec.type === 'product') && (
                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                  <span className="text-[10px] text-slate-500">×</span>
