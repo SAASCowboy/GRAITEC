@@ -3,9 +3,10 @@ import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutc
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer, Trophy, BarChart3, Clock, Flag, Award, Layers, Calendar, Lightbulb, ClipboardList, Settings, FileCheck, Rocket, Shield, Database, Users, GraduationCap, Briefcase } from "lucide-react";
+import { CheckCircle2, AlertTriangle, TrendingUp, Zap, Target, ArrowRight, Printer, Trophy, BarChart3, Clock, Flag, Award, Layers, Calendar, Lightbulb, ClipboardList, Settings, FileCheck, Rocket, Shield, Database, Users, GraduationCap, Briefcase, PieChart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useMemo } from "react";
 
 interface ReportViewProps {
   data: AnalysisResult;
@@ -210,6 +211,132 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
   const selectedCandidatesList = validCandidates.filter(c => selectedCandidates[c.email]);
 
+  // Version Year Analysis
+  const versionData = useMemo(() => {
+    const productVersions = data.usage.productVersions || {};
+    const versionSummary: Record<string, number> = {};
+
+    Object.values(productVersions).forEach(versions => {
+      Object.entries(versions).forEach(([version, days]) => {
+        const mainVersion = version.split('.')[0];
+        if (mainVersion.toLowerCase().includes('cloud') || mainVersion.toLowerCase().includes('vcloud')) return;
+        versionSummary[mainVersion] = (versionSummary[mainVersion] || 0) + (days as number);
+      });
+    });
+
+    return Object.entries(versionSummary)
+      .map(([name, value]) => ({ name: `v${name}`, value }))
+      .sort((a, b) => b.name.localeCompare(a.name));
+  }, [data]);
+
+  const totalUsageDays = versionData.reduce((sum, item) => sum + item.value, 0);
+
+  // Category Breakdown Analysis
+  const categoryAnalysis = useMemo(() => {
+    const usageData = Object.entries(data.usage.totalDaysByProduct).map(([name, value]) => ({ name, value }));
+    
+    // 2D Products - Core drafting tools only
+    const products2D = ['autocad lt', 'dwg trueview', 'sketchbook'];
+    
+    // 3D Products - All 3D modeling tools including AutoCAD 3D toolsets
+    const products3D = [
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
+    
+    // Cloud Products
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+
+    let days2D = 0, days3D = 0, daysCloud = 0, daysOther = 0;
+    const found2D: string[] = [], found3D: string[] = [], foundCloud: string[] = [], foundOther: string[] = [];
+    
+    usageData.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      if (productsCloud.some(kw => name.includes(kw))) {
+        daysCloud += days;
+        foundCloud.push(product.name);
+      } else if (products2D.some(kw => name.includes(kw))) {
+        days2D += days;
+        found2D.push(product.name);
+      } else if (products3D.some(kw => name.includes(kw))) {
+        days3D += days;
+        found3D.push(product.name);
+      } else if (name.includes('autocad')) {
+        days2D += days;
+        found2D.push(product.name);
+      } else {
+        daysOther += days;
+        foundOther.push(product.name);
+      }
+    });
+
+    const totalDays = days2D + days3D + daysCloud + daysOther;
+    
+    return {
+      categories: [
+        { name: '2D CAD', days: days2D, pct: totalDays > 0 ? ((days2D / totalDays) * 100).toFixed(1) : '0', products: found2D, color: '#3b82f6' },
+        { name: '3D BIM/MFG', days: days3D, pct: totalDays > 0 ? ((days3D / totalDays) * 100).toFixed(1) : '0', products: found3D, color: '#10b981' },
+        { name: 'Cloud', days: daysCloud, pct: totalDays > 0 ? ((daysCloud / totalDays) * 100).toFixed(1) : '0', products: foundCloud, color: '#8b5cf6' },
+        { name: 'Other', days: daysOther, pct: totalDays > 0 ? ((daysOther / totalDays) * 100).toFixed(1) : '0', products: foundOther, color: '#94a3b8' }
+      ].filter(c => c.days > 0),
+      totalDays
+    };
+  }, [data]);
+
+  // 3D Sub-category breakdown
+  const subCategory3D = useMemo(() => {
+    const usageData = Object.entries(data.usage.totalDaysByProduct).map(([name, value]) => ({ name, value }));
+    
+    const main3DProducts = [
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
+    
+    const aecConstruction = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit'];
+    const manufacturing = ['inventor', 'fusion', 'alias', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd', 'powerinspect', 'featurecam', 'nastran', 'robot structural'];
+    const mediaEntertainment = ['maya', '3ds max', 'arnold', 'motionbuilder', 'vred', 'twinmotion'];
+    const autocad3DToolsets = ['autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d'];
+
+    let daysAEC = 0, daysMFG = 0, daysMedia = 0, daysAutoCAD3D = 0;
+    const foundAEC: string[] = [], foundMFG: string[] = [], foundMedia: string[] = [], foundAutoCAD3D: string[] = [];
+    
+    usageData.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      if (!main3DProducts.some(kw => name.includes(kw))) return;
+      
+      if (autocad3DToolsets.some(kw => name.includes(kw))) {
+        daysAutoCAD3D += days;
+        foundAutoCAD3D.push(product.name);
+      } else if (aecConstruction.some(kw => name.includes(kw))) {
+        daysAEC += days;
+        foundAEC.push(product.name);
+      } else if (manufacturing.some(kw => name.includes(kw))) {
+        daysMFG += days;
+        foundMFG.push(product.name);
+      } else if (mediaEntertainment.some(kw => name.includes(kw))) {
+        daysMedia += days;
+        foundMedia.push(product.name);
+      }
+    });
+
+    return [
+      { name: 'AEC/Construction', days: daysAEC, products: foundAEC, color: '#10b981' },
+      { name: 'Manufacturing', days: daysMFG, products: foundMFG, color: '#34d399' },
+      { name: 'Media & Entertainment', days: daysMedia, products: foundMedia, color: '#6ee7b7' },
+      { name: 'AutoCAD 3D Toolsets', days: daysAutoCAD3D, products: foundAutoCAD3D, color: '#a7f3d0' }
+    ].filter(c => c.days > 0);
+  }, [data]);
+
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 bg-white min-h-screen print:max-w-none print:space-y-0">
       
@@ -303,11 +430,114 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 1 / 4</span>
+            <span>Page 1 / 5</span>
         </div>
       </div>
 
-      {/* Page 2: FLEX Analysis */}
+      {/* Page 2: Usage Analysis */}
+      <div className="report-page print-page p-12 print:p-6 relative bg-white shadow-sm mt-8 print:mt-0">
+        <div className="border-b border-slate-200 pb-4 mb-6 print:pb-2 print:mb-4">
+            <h2 className="text-3xl print:text-xl font-bold text-slate-900 flex items-center gap-3">
+                <PieChart className="w-8 h-8 print:w-5 print:h-5 text-[#EB9105]" />
+                Usage Analysis
+            </h2>
+            <p className="text-slate-500 mt-2 print:text-sm">Software version distribution and product category breakdown</p>
+        </div>
+
+        {/* Version Year Analysis */}
+        <div className="report-section print-section mb-8 print:mb-4">
+            <h3 className="text-xl print:text-base font-bold text-slate-800 mb-4 print:mb-2 flex items-center gap-2">
+                <Clock className="w-5 h-5 print:w-4 print:h-4 text-slate-500" />
+                Version Year Distribution
+            </h3>
+            <div className="grid grid-cols-2 gap-4 print:gap-2">
+                {versionData.slice(0, 6).map((v, i) => {
+                    const pct = totalUsageDays > 0 ? ((v.value / totalUsageDays) * 100).toFixed(1) : '0';
+                    const isLatest = i === 0;
+                    return (
+                        <div key={v.name} className={`flex items-center justify-between p-3 print:p-2 rounded-lg border ${isLatest ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
+                            <div className="flex items-center gap-2">
+                                <span className={`text-lg print:text-base font-bold ${isLatest ? 'text-emerald-700' : 'text-slate-700'}`}>{v.name}</span>
+                                {isLatest && <Badge className="bg-emerald-100 text-emerald-700 border-emerald-300 print:text-[10px]">Latest</Badge>}
+                            </div>
+                            <div className="text-right">
+                                <span className={`text-lg print:text-base font-bold ${isLatest ? 'text-emerald-600' : 'text-slate-600'}`}>{pct}%</span>
+                                <span className="text-sm print:text-xs text-slate-400 ml-2">({v.value.toLocaleString()} days)</span>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            {versionData.length > 6 && (
+                <p className="text-sm print:text-xs text-slate-400 mt-2">+ {versionData.length - 6} older versions</p>
+            )}
+        </div>
+
+        {/* Category Breakdown */}
+        <div className="report-section print-section mb-8 print:mb-4">
+            <h3 className="text-xl print:text-base font-bold text-slate-800 mb-4 print:mb-2 flex items-center gap-2">
+                <Layers className="w-5 h-5 print:w-4 print:h-4 text-slate-500" />
+                Product Category Breakdown
+            </h3>
+            <div className="grid grid-cols-2 gap-4 print:gap-2">
+                {categoryAnalysis.categories.map((cat) => (
+                    <div key={cat.name} className="p-4 print:p-3 rounded-lg border bg-slate-50 border-slate-200">
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: cat.color }}></div>
+                                <span className="font-bold text-slate-800 print:text-sm">{cat.name}</span>
+                            </div>
+                            <span className="text-lg print:text-base font-bold" style={{ color: cat.color }}>{cat.pct}%</span>
+                        </div>
+                        <div className="text-sm print:text-xs text-slate-500 mb-1">{cat.days.toLocaleString()} usage days</div>
+                        <div className="text-xs print:text-[10px] text-slate-400 line-clamp-2">
+                            {cat.products.slice(0, 3).join(', ')}{cat.products.length > 3 ? ` +${cat.products.length - 3} more` : ''}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        {/* 3D Sub-Categories */}
+        {subCategory3D.length > 0 && (
+            <div className="report-section print-section">
+                <h3 className="text-xl print:text-base font-bold text-slate-800 mb-4 print:mb-2 flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 print:w-4 print:h-4 text-emerald-500" />
+                    3D Product Industries
+                </h3>
+                <div className="space-y-3 print:space-y-2">
+                    {subCategory3D.map((sub) => {
+                        const total3DDays = subCategory3D.reduce((sum, s) => sum + s.days, 0);
+                        const pct = total3DDays > 0 ? ((sub.days / total3DDays) * 100).toFixed(1) : '0';
+                        return (
+                            <div key={sub.name} className="p-3 print:p-2 rounded-lg border bg-slate-50 border-slate-200">
+                                <div className="flex items-center justify-between mb-1">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: sub.color }}></div>
+                                        <span className="font-semibold text-slate-700 print:text-sm">{sub.name}</span>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-sm print:text-xs text-slate-500">{sub.days.toLocaleString()} days</span>
+                                        <span className="text-base print:text-sm font-bold text-emerald-600">{pct}%</span>
+                                    </div>
+                                </div>
+                                <div className="text-xs print:text-[10px] text-slate-400">
+                                    {sub.products.slice(0, 4).join(', ')}{sub.products.length > 4 ? ` +${sub.products.length - 4} more` : ''}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        )}
+
+        <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
+            <span>GRAITEC Usage Optimizer</span>
+            <span>Page 2 / 5</span>
+        </div>
+      </div>
+
+      {/* Page 3: FLEX Analysis */}
       <div className="report-page print-page p-12 relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
@@ -399,11 +629,11 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 2 / 4</span>
+            <span>Page 3 / 5</span>
         </div>
       </div>
 
-      {/* Page 3: Optimizer Options */}
+      {/* Page 4: Optimizer Options */}
       <div className="report-page print-page p-12 relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-4 mb-8">
             <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
@@ -528,11 +758,11 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 3 / 4</span>
+            <span>Page 4 / 5</span>
         </div>
       </div>
 
-      {/* Page 4: Success Plan */}
+      {/* Page 5: Success Plan */}
       <div className="report-page print-page p-12 print:p-6 relative bg-white shadow-sm mt-8 print:mt-0">
         <div className="border-b border-slate-200 pb-3 print:pb-2 mb-4 print:mb-3">
             <h2 className="text-3xl print:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -761,7 +991,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
         <div className="pt-6 mt-8 border-t border-slate-200 flex justify-between items-center text-sm text-slate-400 print:hidden">
             <span>GRAITEC Usage Optimizer</span>
-            <span>Page 4 / 4</span>
+            <span>Page 5 / 5</span>
         </div>
       </div>
     </div>
