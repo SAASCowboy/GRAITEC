@@ -1007,3 +1007,80 @@ export const generateSuccessOutcomes = (
 
   return outcomes.slice(0, 2);
 };
+
+export interface M2SAssignment {
+  user: string;
+  email: string;
+  daysUsed: number;
+  costShare: number;
+  isFlexCandidate: boolean;
+}
+
+const M2S_PRODUCT_MATCHERS: Record<string, (productName: string) => boolean> = {
+  "AutoCAD": (p) => {
+    const lower = p.toLowerCase();
+    return lower.includes('autocad') && !lower.includes('civil') && !lower.includes('map 3d') && !lower.includes('architecture') && !lower.includes('electrical') && !lower.includes('mechanical');
+  },
+  "Civil 3D": (p) => p.toLowerCase().includes('civil 3d') || p.toLowerCase().includes('civil3d'),
+  "Map 3D": (p) => p.toLowerCase().includes('map 3d') || p.toLowerCase().includes('map3d'),
+  "Revit": (p) => p.toLowerCase().includes('revit'),
+  "Inventor": (p) => p.toLowerCase().includes('inventor'),
+  "AEC Collection": (p) => {
+    const lower = p.toLowerCase();
+    return lower.includes('aec') && lower.includes('collection');
+  },
+  "PDMC Collection": (p) => {
+    const lower = p.toLowerCase();
+    return (lower.includes('pdmc') || lower.includes('product design') || lower.includes('manufacturing')) && lower.includes('collection');
+  }
+};
+
+export function buildM2SAssignments(
+  totalDaysByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>>,
+  flexCandidates: { email: string }[],
+  selectedProduct: string,
+  numSeats: number,
+  pricePerProduct: number
+): M2SAssignment[] {
+  if (numSeats <= 0 || !selectedProduct) return [];
+
+  const flexEmails = new Set(flexCandidates.map(c => c.email.toLowerCase()));
+  
+  const matcher = M2S_PRODUCT_MATCHERS[selectedProduct];
+  if (!matcher) return [];
+  
+  const usersForProduct: { user: string; email: string; days: number }[] = [];
+  
+  Object.entries(totalDaysByUserProduct).forEach(([userEmail, products]) => {
+    Object.entries(products).forEach(([productName, usage]) => {
+      if (matcher(productName)) {
+        const existing = usersForProduct.find(u => u.email === userEmail);
+        if (existing) {
+          existing.days += usage.days;
+        } else {
+          const userName = userEmail.split('@')[0];
+          usersForProduct.push({
+            user: userName.charAt(0).toUpperCase() + userName.slice(1),
+            email: userEmail,
+            days: usage.days
+          });
+        }
+      }
+    });
+  });
+  
+  usersForProduct.sort((a, b) => b.days - a.days);
+  
+  const topUsers = usersForProduct.slice(0, numSeats);
+  
+  const totalCost = numSeats * pricePerProduct;
+  const costPerSeat = numSeats > 0 ? totalCost / numSeats : 0;
+  
+  return topUsers.map(u => ({
+    user: u.user,
+    email: u.email,
+    daysUsed: u.days,
+    costShare: costPerSeat,
+    isFlexCandidate: flexEmails.has(u.email.toLowerCase())
+  }));
+}
