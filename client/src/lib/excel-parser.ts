@@ -121,8 +121,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Extract subscription details
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
-            const startDate = parseDate(getValue(row, ['Start Date', 'Term Start', 'Begin Date', 'Start', 'Contract Start', 'Subscription Start']));
-            const endDate = parseDate(getValue(row, ['End Date', 'Term End', 'Expiration', 'End', 'Contract End', 'Subscription End', 'Expiry', 'Renewal Date']));
+            const startDate = parseDate(getValue(row, ['start_date', 'Start Date', 'Term Start', 'Begin Date', 'Start', 'Contract Start', 'Subscription Start', 'StartDate']));
+            const endDate = parseDate(getValue(row, ['end_date', 'End Date', 'Term End', 'Expiration', 'End', 'Contract End', 'Subscription End', 'Expiry', 'Renewal Date', 'EndDate']));
             
             // Try to get term directly from the data if available
             let termFromData = getValue(row, ['Term', 'Contract Term', 'Subscription Term', 'Duration', 'Period', 'Term Length']);
