@@ -100,60 +100,23 @@ export default function Dashboard() {
     }
   };
 
-  // Compute M2S assignments from ALL users sorted by total usage days (highest first)
-  // M2S goes to power users first, not Flex candidates
-  const computedM2sAssignments = useMemo(() => {
-    if (!data || m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
-    
-    // Build list of ALL users with their total usage days from totalDaysByUserProduct
-    // Structure is: User (email) -> Product -> { days, lastDate }
-    // Normalize emails to lowercase for consistent matching
-    const allUsersUsage: { email: string; totalDays: number }[] = [];
-    const userProductData = data.usage.totalDaysByUserProduct;
-    
-    for (const rawEmail of Object.keys(userProductData)) {
-      const email = rawEmail.toLowerCase().trim();
-      // Skip non-email entries
-      if (!email.includes('@')) continue;
-      
-      const products = userProductData[rawEmail];
-      let totalDays = 0;
-      for (const product of Object.keys(products)) {
-        totalDays += products[product].days;
-      }
-      allUsersUsage.push({ email, totalDays });
-    }
-    
-    // Sort ALL users by totalDays descending (highest usage first) - these are power users who get M2S
-    allUsersUsage.sort((a, b) => b.totalDays - a.totalDays || a.email.localeCompare(b.email));
-    
-    // Assign M2S to top N users by usage (power users get subscriptions)
-    const assignments = new Map<string, number>();
-    for (let i = 0; i < Math.min(m2sConfig.seats, allUsersUsage.length); i++) {
-      assignments.set(allUsersUsage[i].email, m2sConfig.pricePerSeat);
-    }
-    return assignments;
-  }, [data, m2sConfig]);
-
-  // Sync computed assignments to state for child components
-  useEffect(() => {
-    setM2sAssignments(computedM2sAssignments);
-  }, [computedM2sAssignments]);
-
-  // Calculate optimized budget (Flex Savings) - excludes M2S users since they're not Flex candidates
+  // Calculate optimized budget (Flex Savings) - uses m2sAssignments from FlexCandidates
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
     
-    // Filter candidates same way as FlexCandidates component (ignore unknown subs AND M2S users)
+    // Filter candidates same way as FlexCandidates component (ignore unknown subs)
     const validCandidates = data.usage.flexCandidates.filter(c => 
-      c.currentSubscription && c.currentSubscription !== 'Unknown' && !m2sAssignments.has(c.email.toLowerCase().trim())
+      c.currentSubscription && c.currentSubscription !== 'Unknown'
     );
 
     let totalSavings = 0;
     validCandidates.forEach(c => {
-      // Only count if selected (M2S users are already excluded above)
+      // Only count if selected
       if (selectedCandidates[c.email]) {
-        const subCost = getSubscriptionCost(c.currentSubscription);
+        // Use M2S override price if this user is M2S-assigned, otherwise use standard subscription cost
+        const subCost = m2sAssignments.has(c.email) 
+          ? m2sAssignments.get(c.email)! 
+          : getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
         const savings = subCost - flexCost;
         if (savings > 0) {
@@ -324,7 +287,7 @@ export default function Dashboard() {
                         onHideFlexChange={setHideFlex}
                         m2sConfig={m2sConfig}
                         onM2sConfigChange={setM2sConfig}
-                        m2sAssignments={m2sAssignments}
+                        onM2sAssignmentsChange={setM2sAssignments}
                     />
                     <OptimizerSection 
                         data={data} 
