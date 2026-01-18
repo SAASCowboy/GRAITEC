@@ -380,6 +380,7 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Current Subscription</th>
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Products Used</th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Usage</th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Flex Cost</th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Last Active</th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Optimization</th>
                 </tr>
@@ -387,7 +388,7 @@ export function FlexCandidates({
               <tbody className="[&_tr:last-child]:border-0">
               {filteredCandidates.length === 0 ? (
                 <tr className="border-b">
-                  <td colSpan={8} className="h-24 text-center p-2">
+                  <td colSpan={9} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
@@ -467,18 +468,16 @@ export function FlexCandidates({
                       <td className="p-2 align-middle text-right font-mono text-sm">
                         {candidate.daysUsed}d
                       </td>
+                      <td className="p-2 align-middle text-right font-mono text-sm text-amber-600">
+                        ${flexCost.toLocaleString()}
+                      </td>
                       <td className="p-2 align-middle text-right font-mono text-xs text-muted-foreground">
                         {candidate.lastUsageDate || '-'}
                       </td>
                       <td className="p-2 align-middle text-right">
-                        <div className="flex flex-col items-end gap-1">
-                          <div className="flex items-center gap-1 text-emerald-600 font-medium text-sm">
-                            <DollarSign className="w-3 h-3" />
-                            {savings > 0 ? savings.toLocaleString() : 0} savings
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">
-                            Est. cost: ${flexCost.toLocaleString()}
-                          </div>
+                        <div className="flex items-center justify-end gap-1 text-emerald-600 font-medium text-sm">
+                          <DollarSign className="w-3 h-3" />
+                          {savings > 0 ? savings.toLocaleString() : 0} savings
                         </div>
                       </td>
                     </tr>
