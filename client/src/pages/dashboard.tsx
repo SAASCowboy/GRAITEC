@@ -98,25 +98,19 @@ export default function Dashboard() {
     }
   };
 
-  // Compute M2S assignments: top N users by usage days for the selected subscription get M2S pricing
+  // Compute M2S assignments: top N users by usage days get M2S pricing (regardless of their current subscription)
   const m2sAssignments = useMemo(() => {
     if (!data || m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
     
-    // Filter valid candidates that match the selected M2S subscription and sort by daysUsed descending
-    const matchingCandidates = data.usage.flexCandidates
-      .filter(c => {
-        if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
-        // Check if current subscription contains the M2S subscription name (case-insensitive)
-        const subLower = c.currentSubscription.toLowerCase();
-        const m2sSubLower = m2sConfig.subscription.toLowerCase();
-        return subLower.includes(m2sSubLower) || m2sSubLower.includes(subLower);
-      })
+    // Sort all valid candidates by daysUsed descending (highest usage first)
+    const sortedCandidates = data.usage.flexCandidates
+      .filter(c => c.currentSubscription && c.currentSubscription !== 'Unknown')
       .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
     
-    // Assign M2S to top N users of this subscription type
+    // Assign M2S to top N users by usage
     const assignments = new Map<string, number>();
-    for (let i = 0; i < Math.min(m2sConfig.seats, matchingCandidates.length); i++) {
-      assignments.set(matchingCandidates[i].email, m2sConfig.pricePerSeat);
+    for (let i = 0; i < Math.min(m2sConfig.seats, sortedCandidates.length); i++) {
+      assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
     }
     return assignments;
   }, [data, m2sConfig]);
