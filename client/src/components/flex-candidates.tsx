@@ -240,6 +240,8 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                           <SelectItem value="Map 3D">Map 3D</SelectItem>
                           <SelectItem value="Revit">Revit</SelectItem>
                           <SelectItem value="Inventor">Inventor</SelectItem>
+                          <SelectItem value="AEC Collection">AEC Collection</SelectItem>
+                          <SelectItem value="PDMC Collection">PDMC Collection</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
