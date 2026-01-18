@@ -248,7 +248,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
     ];
     
     // Cloud Products
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
     let days2D = 0, days3D = 0, daysCloud = 0, daysOther = 0;
     const found2D: string[] = [], found3D: string[] = [], foundCloud: string[] = [], foundOther: string[] = [];

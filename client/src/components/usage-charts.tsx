@@ -376,7 +376,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     ];
     
     // Cloud Products - ACC, BIM 360, and cloud collaboration tools
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
     let days2D = 0;
     let days3D = 0;
@@ -425,10 +425,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   // IMPORTANT: Only use keywords that are ALSO in the main productsCloud list to ensure alignment
   const cloudSubCategoryData = useMemo(() => {
     // Main Cloud products list (must match productsCloud in categoryData above)
-    const mainCloudProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    const mainCloudProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
     
     // Category A: Cloud SaaS Platforms & Applications (End-User Tools)
-    const cloudSaasProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'construction cloud', 'acc', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'tandem', 'workshop xr', 'forma'];
+    const cloudSaasProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'construction cloud', 'acc', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'tandem', 'workshop xr', 'forma', 'cloud models'];
     
     // Category B: Cloud Platforms & APIs (Developers & Integrations)
     const cloudApiProducts = ['aps', 'forge', 'platform services'];
@@ -491,7 +491,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     ];
     
     // Cloud products that should NOT be counted
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
     
     // AutoCAD LT - Lightweight 2D drafting
     const autocadLT = ['autocad lt'];
