@@ -28,8 +28,9 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
-  const [numCollections, setNumCollections] = useState<number>(1);
-  const [pricePerCollection, setPricePerCollection] = useState<number>(3675);
+  const [selectedM2SProduct, setSelectedM2SProduct] = useState<string>("AutoCAD");
+  const [numProducts, setNumProducts] = useState<number>(1);
+  const [pricePerProduct, setPricePerProduct] = useState<number>(3675);
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
@@ -224,38 +225,53 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                 <div className="space-y-4">
                   <div>
                     <h4 className="font-semibold text-sm mb-1">Move to Subscription (M2S)</h4>
-                    <p className="text-xs text-muted-foreground">Configure collection pricing for subscription conversion analysis.</p>
+                    <p className="text-xs text-muted-foreground">Configure product pricing for subscription conversion analysis.</p>
                   </div>
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <Label htmlFor="num-collections" className="text-xs">Number of Collections</Label>
+                      <Label htmlFor="m2s-product" className="text-xs">Autodesk Product</Label>
+                      <Select value={selectedM2SProduct} onValueChange={setSelectedM2SProduct}>
+                        <SelectTrigger className="h-8" data-testid="select-m2s-product">
+                          <SelectValue placeholder="Select product" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="AutoCAD">AutoCAD</SelectItem>
+                          <SelectItem value="Civil 3D">Civil 3D</SelectItem>
+                          <SelectItem value="Map 3D">Map 3D</SelectItem>
+                          <SelectItem value="Revit">Revit</SelectItem>
+                          <SelectItem value="Inventor">Inventor</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="num-products" className="text-xs">Number of Products</Label>
                       <Input
-                        id="num-collections"
+                        id="num-products"
                         type="number"
                         min={1}
-                        value={numCollections}
-                        onChange={(e) => setNumCollections(parseInt(e.target.value) || 1)}
+                        value={numProducts}
+                        onChange={(e) => setNumProducts(parseInt(e.target.value) || 1)}
                         className="h-8"
-                        data-testid="input-num-collections"
+                        data-testid="input-num-products"
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="price-per-collection" className="text-xs">Price per Collection ($)</Label>
+                      <Label htmlFor="price-per-product" className="text-xs">Price per Product ($)</Label>
                       <Input
-                        id="price-per-collection"
+                        id="price-per-product"
                         type="number"
                         min={0}
-                        value={pricePerCollection}
-                        onChange={(e) => setPricePerCollection(parseInt(e.target.value) || 0)}
+                        value={pricePerProduct}
+                        onChange={(e) => setPricePerProduct(parseInt(e.target.value) || 0)}
                         className="h-8"
-                        data-testid="input-price-per-collection"
+                        data-testid="input-price-per-product"
                       />
                     </div>
                   </div>
                   <div className="pt-2 border-t">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-muted-foreground">Total M2S Cost:</span>
-                      <span className="font-bold text-lg">${(numCollections * pricePerCollection).toLocaleString()}</span>
+                      <span className="font-bold text-lg">${(numProducts * pricePerProduct).toLocaleString()}</span>
                     </div>
                   </div>
                   <Button 
