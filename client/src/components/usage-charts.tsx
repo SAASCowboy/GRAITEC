@@ -890,7 +890,9 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                                 );
                                             })}
                                         </Pie>
-                                        <Tooltip content={({ active, payload }) => {
+                                        <Tooltip 
+                                            wrapperStyle={{ zIndex: 50 }}
+                                            content={({ active, payload }) => {
                                             if (active && payload && payload.length) {
                                                 const d = payload[0].payload;
                                                 const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
@@ -909,15 +911,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     </PieChart>
                                 </ResponsiveContainer>
                                 
-                                {/* Center Stat - hidden when popup is visible */}
-                                {!hoveredCategory && (
-                                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                        <div className="text-center">
-                                            <div className="text-lg font-bold text-slate-800">Category</div>
-                                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
-                                        </div>
+                                {/* Center Stat - z-index lower than tooltip */}
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 1 }}>
+                                    <div className="text-center">
+                                        <div className="text-lg font-bold text-slate-800">Category</div>
+                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
                                     </div>
-                                )}
+                                </div>
                             </div>
                             
                             {/* Legend */}
