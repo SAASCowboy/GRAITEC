@@ -246,7 +246,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="num-products" className="text-xs">Number of Products</Label>
+                      <Label htmlFor="num-products" className="text-xs">Number of M2S Seats</Label>
                       <Input
                         id="num-products"
                         type="number"
