@@ -276,7 +276,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Autodesk Docs Quick Start",
-          description: "Foundational implementation service to establish your Common Data Environment (CDE). Includes folder structure setup, permission configuration, and basic training to move from file-based workflows to secure cloud storage.",
+          description: "Foundational implementation service to establish your Common Data Environment (CDE). Our certified consultants work with your team to design an optimal folder structure aligned with your project phases and disciplines, configure granular permission levels for internal and external stakeholders, and set up automated notifications for document updates. The engagement includes hands-on training sessions covering file uploads, version history, markup tools, and mobile access. We ensure your team transitions smoothly from traditional file servers to secure cloud storage with clear governance policies and documented workflows.",
           shortDescription: "Establish secure cloud document management",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud']) || _hasUsage(['revit', 'civil']),
           type: "service",
@@ -285,7 +285,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Professional Up & Ready",
-          description: "Expert-led implementation service designed to deploy Vault Professional quickly. Includes server configuration, lifecycle states, revision control, and user training for manufacturing and design teams.",
+          description: "Expert-led implementation service designed to deploy Vault Professional quickly and correctly. Our engineers configure your server environment for optimal performance, design custom lifecycle states matching your ECO/ECN processes, set up revision schemes aligned to industry standards (ASME Y14.35M), and establish category-based property definitions. The engagement includes integration with Inventor/AutoCAD, automated file naming conventions, BOM management setup, and comprehensive user training. We document all configurations and provide admin training to ensure your team can maintain the system independently.",
           shortDescription: "Complete Vault deployment and configuration",
           condition: _hasUsage(['inventor', 'autocad']),
           type: "service",
@@ -294,7 +294,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC FileSync",
-          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. Automated backups, real-time bidirectional updates, and scheduled syncing eliminate version conflicts and ensure teams always work on current data.",
+          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. Our solution provides automated backups with configurable retention policies, real-time bidirectional updates triggered by file changes, and scheduled syncing for bandwidth optimization during off-hours. Advanced conflict resolution handles simultaneous edits gracefully, while detailed audit logs track all file movements for compliance. The platform includes a web dashboard for monitoring sync status, email alerts for failures, and REST API for custom integrations. Eliminate version conflicts and ensure teams always work on current data regardless of which platform they prefer.",
           shortDescription: "Multi-platform file synchronization",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil']),
           type: "product",
@@ -303,7 +303,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Optimization Workshop",
-          description: "A consultative review of your existing Vault implementation to identify workflow bottlenecks, optimize lifecycle states, and improve search/retrieval performance for faster project access.",
+          description: "A consultative deep-dive into your existing Vault implementation to identify workflow bottlenecks and unlock productivity gains. Our experts analyze your lifecycle states for redundant transitions, review category properties for inconsistencies, audit search configurations for performance issues, and examine file-naming conventions for standardization opportunities. We deliver a prioritized action plan with quick wins and long-term improvements, including specific recommendations for lifecycle simplification, property cleanup scripts, and search optimization. Follow-up implementation support ensures recommendations translate into measurable time savings for your engineering team.",
           shortDescription: "Optimize existing Vault workflows",
           condition: _hasUsage(['vault']),
           type: "service",
@@ -312,7 +312,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Vault",
-          description: "20+ productivity tools including file/folder property sync, automated job processing (IDW→PDF/DWG), custom watermarking, status change controls, and configuration reports. Automates repetitive admin tasks and improves data governance across engineering teams.",
+          description: "20+ productivity tools that transform Vault administration and user experience. File/folder property sync ensures metadata consistency across entire project hierarchies with one click. Automated job processing converts IDW/DWG files to PDF/DWF on check-in, with configurable output paths and watermarking. Batch property editing updates thousands of files in seconds rather than hours. Status change controls enforce approval workflows and prevent unauthorized state transitions. Configuration reports export complete Vault settings for documentation and disaster recovery. Advanced BOM comparison highlights changes between revisions for ECO reviews. Automates the repetitive admin tasks that consume hours each week while improving data governance across engineering teams.",
           shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
           type: "product",
@@ -321,7 +321,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "ACC Advanced Administration",
-          description: "Training for BIM managers on advanced ACC features: custom attributes, automated workflows, API integrations, and enterprise-level permission management.",
+          description: "Training for BIM managers on advanced ACC features that unlock enterprise-level control. Learn to create custom attributes for project-specific metadata, build automated workflows using ACC Bridge that trigger actions based on document events, leverage API integrations to connect ACC with your ERP, CRM, or BI systems, and configure enterprise permission templates for rapid project setup. The course covers member management strategies for large organizations, cross-project reporting using Data Connector, and governance best practices for multi-region deployments. Participants receive hands-on exercises with their own data and a reference guide for ongoing administration.",
           shortDescription: "Master advanced cloud administration",
           condition: _hasUsage(['construction cloud', 'bim 360']),
           type: "training",
@@ -353,7 +353,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Navisworks Essentials Training",
-          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation. Essential for teams beginning their coordination journey.",
+          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation designed for teams beginning their coordination journey. The course covers importing models from Revit, Civil 3D, IFC, and other formats, organizing project files using selection sets and search criteria, running your first clash tests with appropriate tolerances, and creating viewpoints with redlines for team communication. Participants learn to generate clash reports for distribution and establish a sustainable weekly coordination cadence. Includes hands-on exercises with real project data and best practices from experienced coordinators.",
           shortDescription: "Foundation for model coordination",
           condition: _hasUsage(['revit', 'civil']) && !_hasUsage(['navisworks']),
           type: "training",
@@ -362,7 +362,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "BIM Coordination Services",
-          description: "GRAITEC provides dedicated BIM coordinators for your projects. Weekly clash detection, coordination meeting management, and issue tracking using Navisworks and ACC Build.",
+          description: "GRAITEC provides dedicated BIM coordinators for your projects, bringing experienced professionals into your workflow without the overhead of full-time hires. Services include weekly clash detection runs using standardized tolerance matrices, preparation and facilitation of coordination meetings with documented action items, issue tracking through ACC Build or your preferred platform, and trend reporting to identify repeat offenders and systemic issues. Our coordinators integrate with your project team, attending design reviews and milestone meetings to ensure coordination stays aligned with project schedules. Ideal for peak workload periods or projects requiring specialized expertise.",
           shortDescription: "Outsourced coordination expertise",
           condition: _hasUsage(['navisworks']) || _hasUsage(['revit', 'civil']),
           type: "service",
@@ -371,7 +371,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Navisworks Manage Advanced",
-          description: "Advanced training covering 4D simulation, Clash Detective automation, search sets, and integration with issue tracking. For coordinators ready to optimize their workflow.",
+          description: "Advanced training covering 4D simulation, Clash Detective automation, search sets, and integration with issue tracking for coordinators ready to optimize their workflow. Master the art of clash grouping to reduce noise from thousands of clashes to actionable items, create automated clash tests that run on schedule, build smart search sets using object properties for precise selections, and link clashes directly to ACC Issues for seamless tracking. The course includes 4D scheduling with Timeliner, connecting project schedules to model objects for construction sequence visualization. Participants work through real coordination scenarios and leave with templates they can apply immediately.",
           shortDescription: "Advanced clash detection techniques",
           condition: _hasUsage(['navisworks']),
           type: "training",
@@ -380,7 +380,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "BIM Collaborate Pro Essentials",
-          description: "In-depth training on real-time Revit cloud worksharing. Master central model management, package consumption, and communication workflows for multi-office collaboration.",
+          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in ACC, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
           shortDescription: "Enable real-time cloud worksharing",
           condition: _hasUsage(['revit', 'civil 3d']),
           type: "training",
@@ -389,7 +389,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Coordination Workflow Optimization",
-          description: "Consultancy to streamline your existing coordination process. Includes clash grouping strategies, automated reporting, and integration with design authoring tools.",
+          description: "Consultancy engagement to streamline your existing coordination process and eliminate wasted effort. Our experts review your current clash detection workflows, analyze report metrics to identify bottlenecks, and recommend improvements based on industry benchmarks. Deliverables include optimized clash grouping strategies that reduce review time by 40-60%, automated reporting templates with executive summaries and discipline-specific details, integration configurations connecting Navisworks to ACC Issues or other tracking systems, and documented standard operating procedures for your coordination team. We benchmark your process against industry standards and provide a roadmap for continuous improvement.",
           shortDescription: "Optimize coordination efficiency",
           condition: _hasUsage(['navisworks', 'collaborate']),
           type: "service",
@@ -398,7 +398,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Bluebeam Essentials Training",
-          description: "Training on digital markup, document comparison, and collaborative review workflows. Move from paper-based processes to efficient digital documentation and team coordination.",
+          description: "Training on digital markup, document comparison, and collaborative review workflows that move your team from paper-based processes to efficient digital documentation. Learn to create custom tool sets tailored to your discipline, use layers and statuses for organized markup management, compare drawing versions with overlay and alignment tools to quickly identify changes, and run Studio sessions for real-time collaborative reviews with distributed teams. The course covers PDF creation best practices from CAD sources, batch processing for large drawing sets, and integration with document management systems. Participants receive a custom tool chest aligned to their typical review workflows.",
           shortDescription: "Digital markup & collaboration fundamentals",
           condition: _hasUsage(['revit', 'civil', 'autocad']) && !_hasUsage(['bluebeam']),
           type: "training",
@@ -407,7 +407,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "ACC Build Implementation",
-          description: "Implementation of Autodesk Build for field collaboration, RFI management, and quality workflows. Connects design coordination directly to construction activities.",
+          description: "Full implementation of Autodesk Build for field collaboration that connects design coordination directly to construction activities. Our consultants configure project templates including custom RFI forms, submittal workflows, and quality checklists aligned to your standards. The engagement covers mobile deployment for field teams with offline capabilities, issue type configuration with automated routing rules, integration with design review workflows in Docs, and training for both office and field personnel. We establish reporting dashboards tracking RFI cycle times, issue resolution rates, and quality trends. Your team leaves with a fully configured platform and the knowledge to onboard future projects independently.",
           shortDescription: "Extend coordination to the field",
           condition: _hasUsage(['collaborate', 'bim 360']),
           type: "service",
@@ -448,7 +448,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "BIMUp 'Up & Ready' Implementation",
-          description: "Comprehensive BIM implementation based on GRAITEC's BIMUp methodology. Configure templates, families, standards, and provide role-based training for production-ready environments.",
+          description: "Comprehensive BIM implementation based on GRAITEC's proven BIMUp methodology, designed to establish production-ready environments in weeks rather than months. Our consultants configure Revit/Civil 3D templates with your branding and standards, create custom family libraries tailored to your project types, establish naming conventions and parameter schemas, and document standard operating procedures. The engagement includes role-based training ensuring each team member understands their specific workflows—from modelers to project managers. We establish quality control checkpoints, model review protocols, and deliverable automation to maximize consistency and efficiency across all projects.",
           shortDescription: "Complete BIM standards setup",
           condition: _hasUsage(['revit', 'civil']),
           type: "service",
@@ -457,7 +457,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "CAD Standards Development",
-          description: "Creation of standardized AutoCAD templates, layer schemes, and plot styles. Includes documentation and training to ensure consistent deliverables across all projects.",
+          description: "Creation of standardized AutoCAD templates, layer schemes, and plot styles that ensure consistent deliverables across all projects and disciplines. Our CAD specialists work with your team leads to document existing best practices, reconcile variations between offices or teams, and create a unified standard. Deliverables include DWT template files with pre-configured layers, styles, and blocks; CTB/STB plot styles matching your brand guidelines; a layer standards matrix with color, linetype, and lineweight assignments; and a CAD standards manual your team can reference. Training sessions cover template usage, layer management, and quality checking procedures.",
           shortDescription: "Establish CAD standards library",
           condition: _hasUsage(['autocad']),
           type: "service",
@@ -466,7 +466,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Revit Template Development",
-          description: "Custom Revit template creation with project parameters, view templates, schedules, and annotation families aligned to your company standards and deliverable requirements.",
+          description: "Custom Revit template creation with project parameters, view templates, schedules, and annotation families precisely aligned to your company standards and deliverable requirements. Our template specialists analyze your typical projects to identify common elements, create shared parameter files ensuring data consistency, build view templates for each drawing type (plans, sections, elevations, details), and develop schedules with proper formatting and filters. We include starter views, scope boxes, reference planes, and workset structures for multi-user projects. The engagement produces templates for each project type you deliver, with documentation and training to ensure proper adoption across your team.",
           shortDescription: "Custom Revit template creation",
           condition: _hasUsage(['revit']),
           type: "service",
@@ -579,7 +579,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Comprehensive Skills Assessment",
-          description: "Evaluate your team's current software proficiency levels with structured assessments. Identify knowledge gaps and create personalized learning paths for each user.",
+          description: "Evaluate your team's current software proficiency levels with structured assessments designed by industry experts. Each team member completes role-specific evaluations covering core competencies, advanced techniques, and workflow efficiency. Our analysis identifies knowledge gaps by discipline and seniority level, benchmarks performance against industry standards, and creates personalized learning paths prioritized by business impact. Deliverables include individual skill profiles, team heat maps showing strengths and weaknesses, and a recommended training investment plan with ROI projections. Perfect for organizations planning technology upgrades or expanding into new service areas.",
           shortDescription: "Identify training needs across team",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "service",
@@ -588,7 +588,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Essentials Training Bundle",
-          description: "Foundational training package covering core Autodesk applications (AutoCAD, Revit, or Inventor). Half-day sessions with certified instructors and hands-on exercises.",
+          description: "Foundational training package covering core Autodesk applications tailored to your team's primary workflows. Choose from AutoCAD, Revit, Inventor, Civil 3D, or custom combinations. Each half-day session is led by Autodesk Certified Instructors who bring real project experience to the classroom. Curriculum covers interface navigation, drawing/modeling fundamentals, annotation and documentation, and basic customization. Hands-on exercises use sample projects relevant to your industry, and participants receive reference materials for ongoing learning. Optional follow-up sessions available to reinforce concepts and address questions that arise during application.",
           shortDescription: "Core software fundamentals training",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil']),
           type: "training",
@@ -597,7 +597,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Custom Onboarding Program",
-          description: "Structured onboarding for new hires covering company standards, file management, and software best practices. Reduce ramp-up time and ensure productivity from week one.",
+          description: "Structured onboarding program for new hires that dramatically reduces ramp-up time and ensures productivity from the first week. We work with your team leads to document company standards, file management conventions, and software best practices specific to your organization. The program includes templated training schedules by role, mentor pairing recommendations, checkpoint assessments to verify competency, and reference guides new employees can use independently. Covers everything from network drive structures and naming conventions to CAD/BIM standards and project setup procedures. Organizations typically see 50% faster time-to-productivity for new team members.",
           shortDescription: "Tailored new hire training",
           condition: _getLowUsage() > 5,
           type: "service",
@@ -606,7 +606,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Role-Based Advanced Training",
-          description: "Specialized training tracks for different roles: BIM Coordinators, Project Managers, Designers. Content tailored to actual job responsibilities and workflows.",
+          description: "Specialized training tracks designed for different roles within your organization: BIM Coordinators learn advanced clash detection and model management; Project Managers master resource planning and progress tracking using design data; Designers focus on productivity techniques and advanced modeling; CAD Managers receive template development and standards enforcement training. Each track is tailored to actual job responsibilities and daily workflows, ensuring relevance and immediate applicability. Training includes role-specific exercises, peer collaboration sessions, and take-home resources aligned to your company's technology stack and project types.",
           shortDescription: "Training aligned to job roles",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "training",
@@ -615,7 +615,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC ASA Premium Support",
-          description: "Priority access to GRAITEC's expert application engineers. Includes case management, remote assistance, proactive health checks, guaranteed response times, and real-time training up to 15 minutes with an industry expert.",
+          description: "Priority access to GRAITEC's expert application engineers who understand both the software and industry workflows. Premium support includes dedicated case management with named contacts who know your environment, remote assistance sessions for complex issues, proactive health checks that identify potential problems before they impact projects, and guaranteed response times with escalation paths. The unique 'Ask an Expert' feature provides real-time training up to 15 minutes with an industry specialist—perfect for quick how-to questions that don't warrant a full support ticket. Coverage spans Autodesk products, GRAITEC solutions, and workflow optimization.",
           shortDescription: "Priority technical support",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks', 'vault', 'advance']),
           type: "service",
@@ -624,7 +624,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Certification Prep",
-          description: "Preparation courses for Autodesk Certified Professional (ACP) exams. Includes practice tests, study materials, and instructor-led review sessions.",
+          description: "Comprehensive preparation courses for Autodesk Certified Professional (ACP) exams that validate expertise to clients and employers. Each certification track includes practice tests that mirror actual exam format and difficulty, study materials covering all exam objectives with visual guides and tutorials, and instructor-led review sessions where experienced professionals share exam strategies and clarify complex topics. Participants receive access to hands-on lab environments for practice and a study schedule optimized for working professionals. Certification credentials differentiate your team in competitive markets and demonstrate commitment to technical excellence.",
           shortDescription: "Prepare for professional certification",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil']),
           type: "training",
@@ -633,7 +633,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Continuous Learning Program",
-          description: "Annual training subscription with quarterly sessions, new feature updates, and access to GRAITEC's learning management system with on-demand content.",
+          description: "Annual training subscription that keeps your team current with evolving technology and best practices. The program includes quarterly live sessions covering new software features and workflow improvements, immediate access to update training when new versions release, and full access to GRAITEC's learning management system with 200+ hours of on-demand content organized by skill level and topic. Managers receive usage reports showing team engagement and skill development progress. The LMS includes bookmarking, certificates of completion, and custom playlists for role-based learning paths. Ideal for organizations committed to continuous improvement and employee development.",
           shortDescription: "Ongoing education subscription",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "service",
@@ -647,7 +647,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Digital Delivery Assessment",
-          description: "Review your current project delivery workflows to identify digitization opportunities. Includes recommendations for tools, processes, and training investments.",
+          description: "Comprehensive review of your current project delivery workflows to identify digitization opportunities and technology gaps. Our consultants interview key stakeholders across disciplines, observe actual work processes, and analyze document flows from design through construction handover. The assessment evaluates your current technology stack utilization, identifies manual processes ripe for automation, benchmarks your digital maturity against industry leaders, and provides a prioritized roadmap for improvement. Deliverables include a current-state process map, gap analysis against best practices, recommended tool and process investments with ROI projections, and a phased implementation timeline.",
           shortDescription: "Evaluate delivery modernization",
           condition: _hasUsage(['revit', 'civil', 'autocad', 'navisworks']),
           type: "service",
@@ -656,7 +656,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC Advance Workshop",
-          description: "Manufacturing execution system (MES) for rebar, steel, and precast fabrication. BIM import, production monitoring, CNC output, and stock optimization.",
+          description: "Manufacturing execution system (MES) for rebar, steel, and precast fabrication that bridges the gap between BIM design and shop floor production. Import models directly from Revit, Advance Steel, or Tekla; generate optimized cutting lists and CNC files; track production progress in real-time with barcode scanning; and manage stock inventory across multiple locations. The system includes production scheduling with resource leveling, waste tracking and optimization algorithms, quality control checkpoints, and shipment tracking through delivery. Integration with ERP systems ensures accurate job costing and inventory valuation. Customers report 25-40% reduction in material waste and 30% improvement in production throughput.",
           shortDescription: "Fabrication workflow automation",
           condition: _hasUsage(['advance steel', 'revit']),
           type: "product",
@@ -665,7 +665,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "BIM Execution Plan Workshop",
-          description: "Collaborative workshop to define BIM standards and project delivery requirements. Create a robust BEP with roles, LOD requirements, and exchange formats.",
+          description: "Collaborative workshop to define BIM standards and project delivery requirements that align all stakeholders from day one. Our facilitators guide your team through establishing project roles and responsibilities using a RACI matrix, defining Level of Development (LOD) requirements by discipline and project phase, specifying model element authoring responsibilities, and documenting file naming conventions and exchange formats. The workshop produces a comprehensive BIM Execution Plan document tailored to your project or organizational standards, including model coordination procedures, quality assurance checkpoints, and deliverable specifications. Essential for complex projects with multiple consultants or organizations pursuing ISO 19650 compliance.",
           shortDescription: "Define project BIM standards",
           condition: _hasUsage(['revit', 'civil 3d']),
           type: "service",
@@ -674,7 +674,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "ACC Build Field Deployment",
-          description: "Full implementation of Autodesk Build for field teams. Includes mobile setup, RFI workflows, quality checklists, and safety management configuration.",
+          description: "Full implementation of Autodesk Build for field teams that connects your office design and coordination workflows directly to jobsite activities. Our deployment includes mobile device configuration with offline capabilities for areas with limited connectivity, custom RFI forms with automated routing and escalation rules, quality inspection checklists linked to model elements for visual context, safety management modules with incident tracking and OSHA compliance reporting, and daily log templates tailored to your documentation requirements. We configure integration with your existing Docs workflows so field issues flow seamlessly back to the design team. Training covers both office administrators and field personnel to ensure adoption.",
           shortDescription: "Connected field operations",
           condition: _hasUsage(['construction cloud', 'bim 360']),
           type: "service",
@@ -683,7 +683,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Digital Twin Strategy",
-          description: "Consultancy to develop your digital twin roadmap. Connect design data to operations, facilities management, and asset lifecycle tracking.",
+          description: "Strategic consultancy to develop your organization's digital twin roadmap, connecting design data to operations, facilities management, and asset lifecycle tracking. We assess your current data architecture, identify high-value use cases specific to your asset types, and design integration pathways between design authoring tools, IoT sensors, CMMS/CAFM systems, and analytics platforms. Deliverables include a technology architecture diagram, vendor evaluation criteria, pilot project scope definition, and a multi-year implementation roadmap with resource requirements and expected ROI. The engagement addresses data governance, change management, and skill development needed to operationalize digital twins across your portfolio.",
           shortDescription: "Plan for operational digital twins",
           condition: _hasUsage(['build', 'construction cloud']),
           type: "service",
