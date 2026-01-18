@@ -909,13 +909,15 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     </PieChart>
                                 </ResponsiveContainer>
                                 
-                                {/* Center Stat - z-0 to stay below drill-down popups */}
-                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                                    <div className="text-center">
-                                        <div className="text-lg font-bold text-slate-800">Category</div>
-                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
+                                {/* Center Stat - hidden when popup is visible */}
+                                {!hoveredCategory && (
+                                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                        <div className="text-center">
+                                            <div className="text-lg font-bold text-slate-800">Category</div>
+                                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                             </div>
                             
                             {/* Legend */}
