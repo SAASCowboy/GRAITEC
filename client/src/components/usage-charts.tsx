@@ -357,11 +357,23 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   // Calculate 2D / 3D / Cloud category breakdown
   const categoryData = useMemo(() => {
-    // 2D Products - AutoCAD variants and 2D drafting tools
-    const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'dwg trueview', 'sketchbook'];
+    // 2D Products - Core drafting tools only (AutoCAD LT, DWG TrueView, SketchBook)
+    const products2D = ['autocad lt', 'dwg trueview', 'sketchbook'];
     
-    // 3D Products - BIM, Manufacturing, and 3D modeling tools (includes Plant 3D)
-    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
+    // 3D Products - All 3D modeling tools including AutoCAD 3D toolsets
+    // Based on Autodesk 3D Products by Industry document
+    const products3D = [
+      // AEC / Construction / Infrastructure
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      // Manufacturing / Product Design & Engineering
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      // Media & Entertainment
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      // AutoCAD-based 3D Toolsets
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      // Other 3D tools
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
     
     // Cloud Products - ACC, BIM 360, and cloud collaboration tools
     const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
@@ -465,37 +477,33 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   const totalCloudSubDays = cloudSubCategoryData.reduce((sum, item) => sum + item.value, 0);
 
-  // Calculate 2D CAD sub-category breakdown based on AutoCAD product lineup
-  // Categories: Core Drafting (LT, basic AutoCAD) vs Industry Toolsets (specialized verticals)
-  // IMPORTANT: Only use keywords that match products in the main 2D category
+  // Calculate 2D CAD sub-category breakdown
+  // Now simplified since AutoCAD toolsets (Architecture, MEP, etc.) are categorized as 3D
+  // 2D category only contains: AutoCAD LT, DWG TrueView, SketchBook, and plain AutoCAD
   const cadSubCategoryData = useMemo(() => {
     // 3D products that should NOT be counted (for exclusion check)
-    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
+    const products3D = [
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
     
     // Cloud products that should NOT be counted
     const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
     
-    // Core Drafting - Basic 2D drafting without specialized toolsets
-    const coreDrafting = ['autocad lt', 'dwg trueview', 'sketchbook'];
+    // AutoCAD LT - Lightweight 2D drafting
+    const autocadLT = ['autocad lt'];
     
-    // Architecture Toolset - Building design verticals
-    const architectureToolset = ['autocad architecture', 'autocad mep'];
-    
-    // Mechanical/Electrical Toolset - Engineering verticals  
-    const engineeringToolset = ['autocad mechanical', 'autocad electrical'];
-    
-    // Infrastructure Toolset - AutoCAD Map (NOT Civil 3D or Plant 3D which are 3D)
-    const infraToolset = ['autocad map'];
+    // Utilities - DWG viewing and sketching
+    const utilities = ['dwg trueview', 'sketchbook'];
 
-    let daysCoreCAD = 0;
-    let daysArch = 0;
-    let daysEng = 0;
-    let daysInfra = 0;
+    let daysLT = 0;
+    let daysUtils = 0;
     let daysPlainAutoCAD = 0;
-    const foundCore: string[] = [];
-    const foundArch: string[] = [];
-    const foundEng: string[] = [];
-    const foundInfra: string[] = [];
+    const foundLT: string[] = [];
+    const foundUtils: string[] = [];
     const foundPlain: string[] = [];
     
     data.forEach(product => {
@@ -507,21 +515,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       if (products3D.some(kw => name.includes(kw))) return;
       
       // Now check 2D sub-categories
-      if (coreDrafting.some(kw => name.includes(kw))) {
-        daysCoreCAD += days;
-        foundCore.push(product.name);
+      if (autocadLT.some(kw => name.includes(kw))) {
+        daysLT += days;
+        foundLT.push(product.name);
       }
-      else if (architectureToolset.some(kw => name.includes(kw))) {
-        daysArch += days;
-        foundArch.push(product.name);
-      }
-      else if (engineeringToolset.some(kw => name.includes(kw))) {
-        daysEng += days;
-        foundEng.push(product.name);
-      }
-      else if (infraToolset.some(kw => name.includes(kw))) {
-        daysInfra += days;
-        foundInfra.push(product.name);
+      else if (utilities.some(kw => name.includes(kw))) {
+        daysUtils += days;
+        foundUtils.push(product.name);
       }
       // Plain AutoCAD (no specific toolset qualifier) - must contain 'autocad'
       else if (name.includes('autocad')) {
@@ -531,13 +531,9 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     });
 
     const result = [];
-    // Combine Core + Plain AutoCAD as "Core Drafting"
-    const totalCore = daysCoreCAD + daysPlainAutoCAD;
-    const allCoreProducts = [...foundCore, ...foundPlain];
-    if (totalCore > 0) result.push({ name: 'Core Drafting', value: totalCore, color: '#3b82f6', description: allCoreProducts.slice(0, 4).join(', ') + (allCoreProducts.length > 4 ? ` +${allCoreProducts.length - 4} more` : '') });
-    if (daysArch > 0) result.push({ name: 'Architecture', value: daysArch, color: '#60a5fa', description: foundArch.slice(0, 4).join(', ') + (foundArch.length > 4 ? ` +${foundArch.length - 4} more` : '') });
-    if (daysEng > 0) result.push({ name: 'Engineering', value: daysEng, color: '#93c5fd', description: foundEng.slice(0, 4).join(', ') + (foundEng.length > 4 ? ` +${foundEng.length - 4} more` : '') });
-    if (daysInfra > 0) result.push({ name: 'Infrastructure', value: daysInfra, color: '#bfdbfe', description: foundInfra.slice(0, 4).join(', ') + (foundInfra.length > 4 ? ` +${foundInfra.length - 4} more` : '') });
+    if (daysLT > 0) result.push({ name: 'AutoCAD LT', value: daysLT, color: '#3b82f6', description: foundLT.slice(0, 4).join(', ') + (foundLT.length > 4 ? ` +${foundLT.length - 4} more` : '') });
+    if (daysPlainAutoCAD > 0) result.push({ name: 'AutoCAD', value: daysPlainAutoCAD, color: '#60a5fa', description: foundPlain.slice(0, 4).join(', ') + (foundPlain.length > 4 ? ` +${foundPlain.length - 4} more` : '') });
+    if (daysUtils > 0) result.push({ name: 'Utilities', value: daysUtils, color: '#93c5fd', description: foundUtils.slice(0, 4).join(', ') + (foundUtils.length > 4 ? ` +${foundUtils.length - 4} more` : '') });
     
     return result;
   }, [data]);
@@ -545,31 +541,37 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   const totalCADSubDays = cadSubCategoryData.reduce((sum, item) => sum + item.value, 0);
 
   // Calculate 3D BIM/MFG sub-category breakdown
-  // Categories: AEC/BIM, Manufacturing, Visualization, Simulation
+  // Based on Autodesk 3D Products by Industry document
   const bimSubCategoryData = useMemo(() => {
     // Main 3D products list (must match products3D in categoryData above)
-    const main3DProducts = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
+    const main3DProducts = [
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
     
-    // AEC/BIM - Architecture, Engineering, Construction (includes Plant 3D for process plant design)
-    const aecBim = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'formit', 'advance steel', 'navisworks', 'recap', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
+    // AEC / Construction / Infrastructure (3D BIM & Design)
+    const aecConstruction = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit'];
     
-    // Manufacturing - Product design and fabrication
-    const manufacturing = ['inventor', 'fusion', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'moldflow'];
+    // Manufacturing / Product Design & Engineering (3D CAD / CAE / CAM)
+    const manufacturing = ['inventor', 'fusion', 'alias', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd', 'powerinspect', 'featurecam', 'nastran', 'robot structural'];
     
-    // Visualization - Rendering and visual design
-    const visualization = ['3ds max', 'maya', 'twinmotion', 'vred', 'alias'];
+    // Media & Entertainment (3D Content Creation)
+    const mediaEntertainment = ['maya', '3ds max', 'arnold', 'motionbuilder', 'vred', 'twinmotion'];
     
-    // Simulation - Analysis and simulation tools
-    const simulation = ['nastran', 'cfd', 'robot structural', 'moldflow'];
+    // AutoCAD-based 3D Toolsets
+    const autocad3DToolsets = ['autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d'];
 
     let daysAEC = 0;
     let daysMFG = 0;
-    let daysViz = 0;
-    let daysSim = 0;
+    let daysMedia = 0;
+    let daysAutoCAD3D = 0;
     const foundAEC: string[] = [];
     const foundMFG: string[] = [];
-    const foundViz: string[] = [];
-    const foundSim: string[] = [];
+    const foundMedia: string[] = [];
+    const foundAutoCAD3D: string[] = [];
     
     data.forEach(product => {
       const name = product.name.toLowerCase();
@@ -578,12 +580,12 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       // Only count products that are in the main 3D category
       if (!main3DProducts.some(kw => name.includes(kw))) return;
       
-      // Check simulation first (some products like Moldflow could be in multiple)
-      if (simulation.some(kw => name.includes(kw))) {
-        daysSim += days;
-        foundSim.push(product.name);
+      // Check AutoCAD 3D toolsets first (most specific match)
+      if (autocad3DToolsets.some(kw => name.includes(kw))) {
+        daysAutoCAD3D += days;
+        foundAutoCAD3D.push(product.name);
       }
-      else if (aecBim.some(kw => name.includes(kw))) {
+      else if (aecConstruction.some(kw => name.includes(kw))) {
         daysAEC += days;
         foundAEC.push(product.name);
       }
@@ -591,17 +593,17 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
         daysMFG += days;
         foundMFG.push(product.name);
       }
-      else if (visualization.some(kw => name.includes(kw))) {
-        daysViz += days;
-        foundViz.push(product.name);
+      else if (mediaEntertainment.some(kw => name.includes(kw))) {
+        daysMedia += days;
+        foundMedia.push(product.name);
       }
     });
 
     const result = [];
-    if (daysAEC > 0) result.push({ name: 'AEC/BIM', value: daysAEC, color: '#10b981', description: foundAEC.slice(0, 4).join(', ') + (foundAEC.length > 4 ? ` +${foundAEC.length - 4} more` : '') });
+    if (daysAEC > 0) result.push({ name: 'AEC/Construction', value: daysAEC, color: '#10b981', description: foundAEC.slice(0, 4).join(', ') + (foundAEC.length > 4 ? ` +${foundAEC.length - 4} more` : '') });
     if (daysMFG > 0) result.push({ name: 'Manufacturing', value: daysMFG, color: '#34d399', description: foundMFG.slice(0, 4).join(', ') + (foundMFG.length > 4 ? ` +${foundMFG.length - 4} more` : '') });
-    if (daysViz > 0) result.push({ name: 'Visualization', value: daysViz, color: '#6ee7b7', description: foundViz.slice(0, 4).join(', ') + (foundViz.length > 4 ? ` +${foundViz.length - 4} more` : '') });
-    if (daysSim > 0) result.push({ name: 'Simulation', value: daysSim, color: '#a7f3d0', description: foundSim.slice(0, 4).join(', ') + (foundSim.length > 4 ? ` +${foundSim.length - 4} more` : '') });
+    if (daysMedia > 0) result.push({ name: 'Media & Entertainment', value: daysMedia, color: '#6ee7b7', description: foundMedia.slice(0, 4).join(', ') + (foundMedia.length > 4 ? ` +${foundMedia.length - 4} more` : '') });
+    if (daysAutoCAD3D > 0) result.push({ name: 'AutoCAD 3D Toolsets', value: daysAutoCAD3D, color: '#a7f3d0', description: foundAutoCAD3D.slice(0, 4).join(', ') + (foundAutoCAD3D.length > 4 ? ` +${foundAutoCAD3D.length - 4} more` : '') });
     
     return result;
   }, [data]);
