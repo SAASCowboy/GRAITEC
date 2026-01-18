@@ -12,9 +12,8 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw } from "lucide-react";
 import * as XLSX from 'xlsx';
-import type { FlexCandidate, AnalysisResult } from "@/lib/excel-parser";
+import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
-import { buildM2SAssignments } from "@/lib/optimizer-logic";
 
 interface FlexCandidatesProps {
   candidates: FlexCandidate[];
@@ -22,10 +21,9 @@ interface FlexCandidatesProps {
   onSelectionChange: (selected: Record<string, boolean>) => void;
   hideFlex?: boolean;
   onHideFlexChange?: (hide: boolean) => void;
-  usageData?: AnalysisResult['usage'];
 }
 
-export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false, onHideFlexChange, usageData }: FlexCandidatesProps) {
+export function FlexCandidates({ candidates, selectedCandidates, onSelectionChange, hideFlex = false, onHideFlexChange }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
@@ -33,18 +31,6 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const [selectedM2SProduct, setSelectedM2SProduct] = useState<string>("AutoCAD");
   const [numProducts, setNumProducts] = useState<number>(0);
   const [pricePerProduct, setPricePerProduct] = useState<number>(0);
-
-  // Compute M2S assignments based on form inputs and usage data
-  const m2sAssignments = useMemo(() => {
-    if (!usageData?.totalDaysByUserProduct || numProducts <= 0) return [];
-    return buildM2SAssignments(
-      usageData.totalDaysByUserProduct,
-      candidates,
-      selectedM2SProduct,
-      numProducts,
-      pricePerProduct
-    );
-  }, [usageData, candidates, selectedM2SProduct, numProducts, pricePerProduct]);
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
@@ -290,48 +276,6 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
                       <span className="font-bold text-lg">${(numProducts * pricePerProduct).toLocaleString()}</span>
                     </div>
                   </div>
-                  
-                  {m2sAssignments.length > 0 && (
-                    <div className="pt-2 border-t space-y-2">
-                      <Label className="text-xs font-semibold">Seat Allocation (Top Users by {selectedM2SProduct} Usage)</Label>
-                      <div className="max-h-40 overflow-y-auto rounded border bg-muted/30">
-                        <table className="w-full text-xs" data-testid="table-m2s-allocations">
-                          <thead className="bg-muted/50 sticky top-0">
-                            <tr>
-                              <th className="text-left px-2 py-1 font-medium">User</th>
-                              <th className="text-right px-2 py-1 font-medium">Days</th>
-                              <th className="text-right px-2 py-1 font-medium">Cost</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {m2sAssignments.map((assignment, idx) => (
-                              <tr key={idx} className="border-t border-muted/50" data-testid={`row-m2s-user-${idx}`}>
-                                <td className="px-2 py-1.5 flex items-center gap-1">
-                                  <span className="truncate max-w-[100px]" title={assignment.email}>{assignment.user}</span>
-                                  {assignment.isFlexCandidate && (
-                                    <Badge variant="secondary" className="text-[10px] px-1 py-0 bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
-                                      Flex
-                                    </Badge>
-                                  )}
-                                </td>
-                                <td className="text-right px-2 py-1.5 font-mono">{assignment.daysUsed}</td>
-                                <td className="text-right px-2 py-1.5 font-mono">${assignment.costShare.toLocaleString()}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      {m2sAssignments.some(a => a.isFlexCandidate) && (
-                        <p className="text-[10px] text-muted-foreground">
-                          <span className="inline-flex items-center gap-1">
-                            <Badge variant="secondary" className="text-[10px] px-1 py-0 bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">Flex</Badge>
-                            = User also identified as Flex candidate
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  
                   <Button 
                     size="sm" 
                     className="w-full" 
