@@ -461,6 +461,134 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   const totalCloudSubDays = cloudSubCategoryData.reduce((sum, item) => sum + item.value, 0);
 
+  // Calculate 2D CAD sub-category breakdown based on AutoCAD product lineup
+  // Categories: Core Drafting (LT, basic AutoCAD) vs Industry Toolsets (specialized verticals)
+  // IMPORTANT: Only use keywords that match products in the main 2D category
+  const cadSubCategoryData = useMemo(() => {
+    // Main 2D products list (must match products2D in categoryData above)
+    // Note: Plain 'autocad' (without specific toolset) is counted as 2D when it doesn't match 3D products
+    const main2DProducts = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
+    
+    // 3D products that should NOT be counted (for exclusion check)
+    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    
+    // Cloud products that should NOT be counted
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
+    
+    // Core Drafting - Basic 2D drafting without specialized toolsets
+    const coreDrafting = ['autocad lt', 'dwg trueview', 'sketchbook'];
+    
+    // Architecture Toolset - Building design verticals
+    const architectureToolset = ['autocad architecture', 'autocad mep'];
+    
+    // Mechanical/Electrical Toolset - Engineering verticals  
+    const engineeringToolset = ['autocad mechanical', 'autocad electrical'];
+    
+    // Infrastructure Toolset - AutoCAD Map and Plant (NOT Civil 3D which is 3D)
+    const infraToolset = ['autocad map', 'autocad plant'];
+
+    let daysCoreCAD = 0;
+    let daysArch = 0;
+    let daysEng = 0;
+    let daysInfra = 0;
+    let daysPlainAutoCAD = 0;
+    
+    data.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      // First, check if this is a Cloud or 3D product - skip if so
+      if (productsCloud.some(kw => name.includes(kw))) return;
+      if (products3D.some(kw => name.includes(kw))) return;
+      
+      // Now check 2D sub-categories
+      if (coreDrafting.some(kw => name.includes(kw))) {
+        daysCoreCAD += days;
+      }
+      else if (architectureToolset.some(kw => name.includes(kw))) {
+        daysArch += days;
+      }
+      else if (engineeringToolset.some(kw => name.includes(kw))) {
+        daysEng += days;
+      }
+      else if (infraToolset.some(kw => name.includes(kw))) {
+        daysInfra += days;
+      }
+      // Plain AutoCAD (no specific toolset qualifier) - must contain 'autocad'
+      else if (name.includes('autocad')) {
+        daysPlainAutoCAD += days;
+      }
+    });
+
+    const result = [];
+    // Combine Core + Plain AutoCAD as "Core Drafting"
+    const totalCore = daysCoreCAD + daysPlainAutoCAD;
+    if (totalCore > 0) result.push({ name: 'Core Drafting', value: totalCore, color: '#3b82f6', description: 'AutoCAD, AutoCAD LT, DWG TrueView - General 2D drafting' }); // Blue
+    if (daysArch > 0) result.push({ name: 'Architecture', value: daysArch, color: '#60a5fa', description: 'AutoCAD Architecture, AutoCAD MEP - Building design' }); // Light Blue
+    if (daysEng > 0) result.push({ name: 'Engineering', value: daysEng, color: '#93c5fd', description: 'AutoCAD Mechanical, AutoCAD Electrical - Manufacturing' }); // Lighter Blue
+    if (daysInfra > 0) result.push({ name: 'Infrastructure', value: daysInfra, color: '#bfdbfe', description: 'AutoCAD Map 3D, AutoCAD Plant 3D - GIS & plant design' }); // Lightest Blue
+    
+    return result;
+  }, [data]);
+
+  const totalCADSubDays = cadSubCategoryData.reduce((sum, item) => sum + item.value, 0);
+
+  // Calculate 3D BIM/MFG sub-category breakdown
+  // Categories: AEC/BIM, Manufacturing, Visualization, Simulation
+  const bimSubCategoryData = useMemo(() => {
+    // Main 3D products list (must match products3D in categoryData above)
+    const main3DProducts = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    
+    // AEC/BIM - Architecture, Engineering, Construction
+    const aecBim = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'formit', 'advance steel', 'navisworks', 'recap', 'fabrication', 'structural bridge'];
+    
+    // Manufacturing - Product design and fabrication
+    const manufacturing = ['inventor', 'fusion', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'moldflow'];
+    
+    // Visualization - Rendering and visual design
+    const visualization = ['3ds max', 'maya', 'twinmotion', 'vred', 'alias'];
+    
+    // Simulation - Analysis and simulation tools
+    const simulation = ['nastran', 'cfd', 'robot structural', 'moldflow'];
+
+    let daysAEC = 0;
+    let daysMFG = 0;
+    let daysViz = 0;
+    let daysSim = 0;
+    
+    data.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      // Only count products that are in the main 3D category
+      if (!main3DProducts.some(kw => name.includes(kw))) return;
+      
+      // Check simulation first (some products like Moldflow could be in multiple)
+      if (simulation.some(kw => name.includes(kw))) {
+        daysSim += days;
+      }
+      else if (aecBim.some(kw => name.includes(kw))) {
+        daysAEC += days;
+      }
+      else if (manufacturing.some(kw => name.includes(kw))) {
+        daysMFG += days;
+      }
+      else if (visualization.some(kw => name.includes(kw))) {
+        daysViz += days;
+      }
+    });
+
+    const result = [];
+    if (daysAEC > 0) result.push({ name: 'AEC/BIM', value: daysAEC, color: '#10b981', description: 'Revit, Civil 3D, InfraWorks, Navisworks, Advance Steel' }); // Emerald
+    if (daysMFG > 0) result.push({ name: 'Manufacturing', value: daysMFG, color: '#34d399', description: 'Inventor, Fusion, PowerMill, FeatureCAM, Netfabb' }); // Light Emerald
+    if (daysViz > 0) result.push({ name: 'Visualization', value: daysViz, color: '#6ee7b7', description: '3ds Max, Maya, Twinmotion, VRED, Alias' }); // Lighter Emerald
+    if (daysSim > 0) result.push({ name: 'Simulation', value: daysSim, color: '#a7f3d0', description: 'Nastran, CFD, Robot Structural Analysis' }); // Lightest Emerald
+    
+    return result;
+  }, [data]);
+
+  const totalBIMSubDays = bimSubCategoryData.reduce((sum, item) => sum + item.value, 0);
+
   // Custom tooltip for the pie chart
   const CustomPieTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -726,25 +854,30 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                             onMouseEnter={(_, index) => setHoveredCategory(categoryData[index]?.name || null)}
                                             onMouseLeave={() => setHoveredCategory(null)}
                                         >
-                                            {categoryData.map((entry, index) => (
-                                                <Cell 
-                                                    key={`cell-cat-${index}`} 
-                                                    fill={entry.color} 
-                                                    strokeWidth={hoveredCategory === entry.name ? 4 : 2} 
-                                                    stroke={hoveredCategory === entry.name ? '#1E0F69' : '#fff'}
-                                                    style={{ cursor: entry.name === 'Cloud' ? 'pointer' : 'default', transition: 'all 0.2s ease' }}
-                                                />
-                                            ))}
+                                            {categoryData.map((entry, index) => {
+                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(entry.name);
+                                                return (
+                                                    <Cell 
+                                                        key={`cell-cat-${index}`} 
+                                                        fill={entry.color} 
+                                                        strokeWidth={hoveredCategory === entry.name ? 4 : 2} 
+                                                        stroke={hoveredCategory === entry.name ? '#1E0F69' : '#fff'}
+                                                        style={{ cursor: hasDrillDown ? 'pointer' : 'default', transition: 'all 0.2s ease' }}
+                                                    />
+                                                );
+                                            })}
                                         </Pie>
                                         <Tooltip content={({ active, payload }) => {
                                             if (active && payload && payload.length) {
                                                 const d = payload[0].payload;
                                                 const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
+                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(d.name);
+                                                const hintColor = d.name === 'Cloud' ? 'text-violet-600' : d.name === '3D BIM/MFG' ? 'text-emerald-600' : 'text-blue-600';
                                                 return (
                                                     <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
                                                         <p className="font-bold">{d.name}</p>
                                                         <p>{d.value.toLocaleString()} days ({pct}%)</p>
-                                                        {d.name === 'Cloud' && <p className="text-violet-600 mt-1 text-[10px]">Hover to see breakdown →</p>}
+                                                        {hasDrillDown && <p className={`${hintColor} mt-1 text-[10px]`}>Hover to see breakdown →</p>}
                                                     </div>
                                                 );
                                             }
@@ -821,6 +954,90 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     })}
                                 </div>
                                 <p className="text-[10px] text-violet-500 mt-3 text-center">Based on Autodesk Cloud Solutions categorization: SaaS Platforms, Cloud APIs, Desktop Cloud Services</p>
+                            </div>
+                        )}
+                        
+                        {/* 2D CAD Sub-Category Drill-Down (shown on hover) */}
+                        {hoveredCategory === '2D CAD' && cadSubCategoryData.length > 0 && (
+                            <div 
+                                className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                onMouseEnter={() => setHoveredCategory('2D CAD')}
+                                onMouseLeave={() => setHoveredCategory(null)}
+                            >
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                                    <h4 className="text-sm font-bold text-blue-900">AutoCAD Product Family Breakdown</h4>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    {cadSubCategoryData.map((item, i) => {
+                                        const pct = totalCADSubDays > 0 ? ((item.value / totalCADSubDays) * 100).toFixed(0) : 0;
+                                        return (
+                                            <div key={i} className="bg-white rounded-lg p-3 border border-blue-100 shadow-sm">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                    </div>
+                                                    <span className="text-xs font-mono text-blue-600 bg-blue-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                </div>
+                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400">days</span>
+                                                </div>
+                                                <div className="mt-2 h-1.5 bg-blue-100 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-500" 
+                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <p className="text-[10px] text-blue-500 mt-3 text-center">Core Drafting (AutoCAD/LT), Architecture (AutoCAD Arch/MEP), Engineering (Mechanical/Electrical), Infrastructure (Map/Plant)</p>
+                            </div>
+                        )}
+                        
+                        {/* 3D BIM/MFG Sub-Category Drill-Down (shown on hover) */}
+                        {hoveredCategory === '3D BIM/MFG' && bimSubCategoryData.length > 0 && (
+                            <div 
+                                className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                onMouseEnter={() => setHoveredCategory('3D BIM/MFG')}
+                                onMouseLeave={() => setHoveredCategory(null)}
+                            >
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                    <h4 className="text-sm font-bold text-emerald-900">3D Design & Engineering Breakdown</h4>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    {bimSubCategoryData.map((item, i) => {
+                                        const pct = totalBIMSubDays > 0 ? ((item.value / totalBIMSubDays) * 100).toFixed(0) : 0;
+                                        return (
+                                            <div key={i} className="bg-white rounded-lg p-3 border border-emerald-100 shadow-sm">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                    </div>
+                                                    <span className="text-xs font-mono text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                </div>
+                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400">days</span>
+                                                </div>
+                                                <div className="mt-2 h-1.5 bg-emerald-100 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-500" 
+                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <p className="text-[10px] text-emerald-500 mt-3 text-center">AEC/BIM (Revit, Civil 3D), Manufacturing (Inventor, Fusion), Visualization (3ds Max, Maya), Simulation (Nastran, CFD)</p>
                             </div>
                         )}
                     </div>
