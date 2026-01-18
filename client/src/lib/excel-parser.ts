@@ -78,6 +78,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const subData = utils.sheet_to_json(workbook.Sheets[subSheetName]);
           result.subscriptions.details = subData;
           
+          // Debug: Log first row columns to help identify correct column names
+          if (subData.length > 0) {
+            console.log('Subscription columns found:', Object.keys(subData[0]));
+          }
+          
           let totalAssets = 0;
           const subscriptionsList: SubscriptionDetail[] = [];
 
@@ -116,12 +121,17 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Extract subscription details
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
-            const startDate = parseDate(getValue(row, ['Start Date', 'Term Start', 'Begin Date']));
-            const endDate = parseDate(getValue(row, ['End Date', 'Term End', 'Expiration']));
+            const startDate = parseDate(getValue(row, ['Start Date', 'Term Start', 'Begin Date', 'Start', 'Contract Start', 'Subscription Start']));
+            const endDate = parseDate(getValue(row, ['End Date', 'Term End', 'Expiration', 'End', 'Contract End', 'Subscription End', 'Expiry', 'Renewal Date']));
+            
+            // Try to get term directly from the data if available
+            let termFromData = getValue(row, ['Term', 'Contract Term', 'Subscription Term', 'Duration', 'Period', 'Term Length']);
 
-            // Calculate term from start and end dates
+            // Use term from data if available, otherwise calculate from dates
             let term: string | undefined;
-            if (startDate && endDate) {
+            if (termFromData) {
+              term = String(termFromData);
+            } else if (startDate && endDate) {
               const start = new Date(startDate);
               const end = new Date(endDate);
               const months = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 30.44));
