@@ -1138,30 +1138,38 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             <div 
                                 className="mt-6 p-4 bg-slate-100 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                             >
-                                <div className="flex items-center gap-2 mb-3">
+                                <div className="flex items-center gap-2 mb-4">
                                     <div className="w-3 h-3 rounded-full bg-slate-500"></div>
                                     <h4 className="text-sm font-bold text-slate-900">Other Products Breakdown</h4>
                                 </div>
-                                <div className="flex flex-wrap gap-3">
+                                <div className={`grid grid-cols-1 gap-4 ${otherSubCategoryData.length >= 4 ? 'md:grid-cols-4' : otherSubCategoryData.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
                                     {otherSubCategoryData.map((item, i) => {
                                         const pct = totalOtherSubDays > 0 ? ((item.value / totalOtherSubDays) * 100).toFixed(0) : 0;
                                         return (
-                                            <div key={i} className="bg-white rounded-lg p-2.5 border border-slate-200 shadow-sm flex-1 min-w-[140px] max-w-[200px]">
-                                                <div className="flex items-center gap-1.5 mb-1">
-                                                    <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
-                                                    <span className="font-semibold text-xs text-slate-800 truncate">{item.name}</span>
-                                                    <span className="text-[10px] font-mono text-slate-500 ml-auto">{pct}%</span>
+                                            <div key={i} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                    </div>
+                                                    <span className="text-xs font-mono text-slate-600 bg-slate-200 px-2 py-0.5 rounded">{pct}%</span>
                                                 </div>
-                                                <p className="text-[10px] text-slate-400 mb-1 line-clamp-1">{item.description}</p>
-                                                <div className="flex items-baseline gap-1">
-                                                    <span className="text-sm font-bold text-slate-700">{item.value.toLocaleString()}</span>
-                                                    <span className="text-[10px] text-slate-400">days</span>
+                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400">days</span>
+                                                </div>
+                                                <div className="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-500" 
+                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                    />
                                                 </div>
                                             </div>
                                         );
                                     })}
                                 </div>
-                                <p className="text-[10px] text-slate-500 mt-2 text-center">Utilities, Analysis, Collaboration, Legacy & Uncategorized Products</p>
+                                <p className="text-[10px] text-slate-500 mt-3 text-center">Utilities (Vault, Viewer), Analysis (Simulation, CFD), Collaboration (Buzzsaw, Glue), Legacy & Uncategorized Products</p>
                             </div>
                         )}
                     </div>
