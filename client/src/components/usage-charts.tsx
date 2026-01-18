@@ -358,10 +358,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   // Calculate 2D / 3D / Cloud category breakdown
   const categoryData = useMemo(() => {
     // 2D Products - AutoCAD variants and 2D drafting tools
-    const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
+    const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'dwg trueview', 'sketchbook'];
     
-    // 3D Products - BIM, Manufacturing, and 3D modeling tools  
-    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    // 3D Products - BIM, Manufacturing, and 3D modeling tools (includes Plant 3D)
+    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
     
     // Cloud Products - ACC, BIM 360, and cloud collaboration tools
     const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
@@ -470,7 +470,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   // IMPORTANT: Only use keywords that match products in the main 2D category
   const cadSubCategoryData = useMemo(() => {
     // 3D products that should NOT be counted (for exclusion check)
-    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
     
     // Cloud products that should NOT be counted
     const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma'];
@@ -484,8 +484,8 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     // Mechanical/Electrical Toolset - Engineering verticals  
     const engineeringToolset = ['autocad mechanical', 'autocad electrical'];
     
-    // Infrastructure Toolset - AutoCAD Map and Plant (NOT Civil 3D which is 3D)
-    const infraToolset = ['autocad map', 'autocad plant'];
+    // Infrastructure Toolset - AutoCAD Map (NOT Civil 3D or Plant 3D which are 3D)
+    const infraToolset = ['autocad map'];
 
     let daysCoreCAD = 0;
     let daysArch = 0;
@@ -548,10 +548,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   // Categories: AEC/BIM, Manufacturing, Visualization, Simulation
   const bimSubCategoryData = useMemo(() => {
     // Main 3D products list (must match products3D in categoryData above)
-    const main3DProducts = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
+    const main3DProducts = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
     
-    // AEC/BIM - Architecture, Engineering, Construction
-    const aecBim = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'formit', 'advance steel', 'navisworks', 'recap', 'fabrication', 'structural bridge'];
+    // AEC/BIM - Architecture, Engineering, Construction (includes Plant 3D for process plant design)
+    const aecBim = ['revit', 'civil 3d', 'civil3d', 'infraworks', 'formit', 'advance steel', 'navisworks', 'recap', 'fabrication', 'structural bridge', 'autocad plant', 'plant 3d'];
     
     // Manufacturing - Product design and fabrication
     const manufacturing = ['inventor', 'fusion', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'moldflow'];
