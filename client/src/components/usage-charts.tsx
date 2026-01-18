@@ -937,7 +937,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                         {/* Cloud Sub-Category Drill-Down (shown on hover) */}
                         {hoveredCategory === 'Cloud' && cloudSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-violet-50 rounded-xl border border-violet-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                className="mt-6 p-4 bg-violet-50 rounded-xl border border-violet-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                                 onMouseEnter={() => setHoveredCategory('Cloud')}
                                 onMouseLeave={() => setHoveredCategory(null)}
                             >
@@ -979,7 +979,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                         {/* 2D CAD Sub-Category Drill-Down (shown on hover) */}
                         {hoveredCategory === '2D CAD' && cadSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                                 onMouseEnter={() => setHoveredCategory('2D CAD')}
                                 onMouseLeave={() => setHoveredCategory(null)}
                             >
@@ -1021,7 +1021,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                         {/* 3D BIM/MFG Sub-Category Drill-Down (shown on hover) */}
                         {hoveredCategory === '3D BIM/MFG' && bimSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 animate-in fade-in slide-in-from-top-2 duration-300"
+                                className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                                 onMouseEnter={() => setHoveredCategory('3D BIM/MFG')}
                                 onMouseLeave={() => setHoveredCategory(null)}
                             >
