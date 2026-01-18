@@ -870,8 +870,12 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                             outerRadius={100}
                                             paddingAngle={2}
                                             dataKey="value"
-                                            onMouseEnter={(_, index) => setHoveredCategory(categoryData[index]?.name || null)}
-                                            onMouseLeave={() => setHoveredCategory(null)}
+                                            onClick={(_, index) => {
+                                                const name = categoryData[index]?.name;
+                                                if (['2D CAD', '3D BIM/MFG', 'Cloud'].includes(name || '')) {
+                                                    setHoveredCategory(hoveredCategory === name ? null : name);
+                                                }
+                                            }}
                                         >
                                             {categoryData.map((entry, index) => {
                                                 const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(entry.name);
@@ -896,7 +900,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                                     <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
                                                         <p className="font-bold">{d.name}</p>
                                                         <p>{d.value.toLocaleString()} days ({pct}%)</p>
-                                                        {hasDrillDown && <p className={`${hintColor} mt-1 text-[10px]`}>Hover to see breakdown →</p>}
+                                                        {hasDrillDown && <p className={`${hintColor} mt-1 text-[10px]`}>Click to see breakdown →</p>}
                                                     </div>
                                                 );
                                             }
@@ -918,12 +922,12 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             <div className="flex flex-col gap-3">
                                 {categoryData.map((item, i) => {
                                     const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
+                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(item.name);
                                     return (
                                         <div 
                                             key={i} 
-                                            className={`flex items-center gap-3 text-lg transition-all duration-200 ${hoveredCategory === item.name ? 'scale-105' : ''}`}
-                                            onMouseEnter={() => setHoveredCategory(item.name)}
-                                            onMouseLeave={() => setHoveredCategory(null)}
+                                            className={`flex items-center gap-3 text-lg transition-all duration-200 ${hoveredCategory === item.name ? 'scale-105 font-bold' : ''} ${hasDrillDown ? 'cursor-pointer hover:scale-105' : ''}`}
+                                            onClick={() => hasDrillDown && setHoveredCategory(hoveredCategory === item.name ? null : item.name)}
                                         >
                                             <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
                                             <span className="text-slate-700 font-medium">{item.name}</span>
@@ -934,12 +938,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </div>
                         </div>
                         
-                        {/* Cloud Sub-Category Drill-Down (shown on hover) */}
+                        {/* Cloud Sub-Category Drill-Down (shown on click) */}
                         {hoveredCategory === 'Cloud' && cloudSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-violet-50 rounded-xl border border-violet-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                                onMouseEnter={() => setHoveredCategory('Cloud')}
-                                onMouseLeave={() => setHoveredCategory(null)}
+                                className="mt-6 p-4 bg-violet-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                             >
                                 <div className="flex items-center gap-2 mb-4">
                                     <div className="w-3 h-3 rounded-full bg-violet-500"></div>
@@ -976,12 +978,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </div>
                         )}
                         
-                        {/* 2D CAD Sub-Category Drill-Down (shown on hover) */}
+                        {/* 2D CAD Sub-Category Drill-Down (shown on click) */}
                         {hoveredCategory === '2D CAD' && cadSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                                onMouseEnter={() => setHoveredCategory('2D CAD')}
-                                onMouseLeave={() => setHoveredCategory(null)}
+                                className="mt-6 p-4 bg-blue-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                             >
                                 <div className="flex items-center gap-2 mb-4">
                                     <div className="w-3 h-3 rounded-full bg-blue-500"></div>
@@ -1018,12 +1018,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             </div>
                         )}
                         
-                        {/* 3D BIM/MFG Sub-Category Drill-Down (shown on hover) */}
+                        {/* 3D BIM/MFG Sub-Category Drill-Down (shown on click) */}
                         {hoveredCategory === '3D BIM/MFG' && bimSubCategoryData.length > 0 && (
                             <div 
-                                className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200 animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                                onMouseEnter={() => setHoveredCategory('3D BIM/MFG')}
-                                onMouseLeave={() => setHoveredCategory(null)}
+                                className="mt-6 p-4 bg-emerald-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
                             >
                                 <div className="flex items-center gap-2 mb-4">
                                     <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
