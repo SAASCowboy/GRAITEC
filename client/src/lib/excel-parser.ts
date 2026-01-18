@@ -36,6 +36,7 @@ export interface AnalysisResult {
     productVersions: Record<string, Record<string, number>>; // Product -> Version -> Days
     totalUsageDays: number;
     flexCandidates: FlexCandidate[];
+    highUsageCount: number; // Count of users with >= 84 days usage (non-Flex candidates)
     chartData: Array<{ name: string; value: number }>;
     usageByDate: Record<string, number>; // Date (YYYY-MM-DD) -> Total usage days
     timeline: Array<{ date: string; value: number; cad2d?: number; bim3d?: number; cloud?: number }>; // Sorted array for charting with category breakdown
@@ -60,6 +61,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             productVersions: {},
             totalUsageDays: 0,
             flexCandidates: [],
+            highUsageCount: 0,
             chartData: [],
             usageByDate: {},
             timeline: []
@@ -353,8 +355,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           result.usage.chartData = sortedProducts;
 
-          // Identify Flex Candidates (< 84 days TOTAL)
+          // Identify Flex Candidates (< 84 days TOTAL) and count high-usage users (>= 84 days)
           const flexCandidates: FlexCandidate[] = [];
+          let highUsageCount = 0;
           
           // Strict Allowlist for Flex Candidates (AutoCAD excluded)
           const ALLOWED_PRODUCTS = [
@@ -465,10 +468,14 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   lastUsageDate: latestDate || undefined,
                   currentSubscription
                 });
+            } else {
+                // User has >= 84 days usage - high usage, not a Flex candidate
+                highUsageCount++;
             }
           });
           
           result.usage.flexCandidates = flexCandidates.sort((a, b) => a.daysUsed - b.daysUsed);
+          result.usage.highUsageCount = highUsageCount;
         }
 
         // Set total unique users from combined Users and Usage tabs
