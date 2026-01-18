@@ -233,6 +233,7 @@ export function FlexCandidates({
                 onValueChange={handleSliderChange}
                 className="w-[80px]"
               />
+              <span className="text-xs text-muted-foreground">84d</span>
             </div>
 
             {/* Date Filter - Compact */}
