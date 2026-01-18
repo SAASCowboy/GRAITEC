@@ -219,12 +219,11 @@ export function FlexCandidates({
             </CardDescription>
           </div>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
-          <div className="flex gap-4 items-center flex-wrap">
-            {/* Slider Control */}
-            <div className="flex items-center gap-4 border rounded-md px-3 py-2 bg-muted/20">
-              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-                Max Usage: <span className="text-foreground font-bold tabular-nums">{threshold}d</span>
+        <div className="flex items-center gap-2 flex-wrap">
+            {/* Slider Control - Compact */}
+            <div className="flex items-center gap-2 border rounded px-2 py-1 bg-muted/20">
+              <span className="text-xs text-muted-foreground whitespace-nowrap">
+                <span className="text-foreground font-bold tabular-nums">{threshold}d</span>
               </span>
               <Slider
                 value={[threshold]}
@@ -232,51 +231,46 @@ export function FlexCandidates({
                 max={84}
                 step={1}
                 onValueChange={handleSliderChange}
-                className="w-[120px]"
+                className="w-[80px]"
               />
             </div>
 
-            {/* Date Filter */}
-            <div className="flex items-center gap-2 border rounded-md px-3 py-1.5 bg-muted/20">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <Select value={dateFilter} onValueChange={setDateFilter}>
-                <SelectTrigger className="w-[130px] border-0 bg-transparent h-7 text-sm">
-                  <SelectValue placeholder="Last Active" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Time</SelectItem>
-                  <SelectItem value="30">Last 30 Days</SelectItem>
-                  <SelectItem value="60">Last 60 Days</SelectItem>
-                  <SelectItem value="90">Last 90 Days</SelectItem>
-                  <SelectItem value="180">Last 6 Months</SelectItem>
-                  <SelectItem value="365">Last Year</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Date Filter - Compact */}
+            <Select value={dateFilter} onValueChange={setDateFilter}>
+              <SelectTrigger className="w-[100px] h-7 text-xs px-2">
+                <Calendar className="h-3 w-3 mr-1" />
+                <SelectValue placeholder="Active" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Time</SelectItem>
+                <SelectItem value="30">30 Days</SelectItem>
+                <SelectItem value="60">60 Days</SelectItem>
+                <SelectItem value="90">90 Days</SelectItem>
+                <SelectItem value="180">6 Months</SelectItem>
+                <SelectItem value="365">1 Year</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
-
-            {/* Omit Flex Toggle */}
+            {/* Omit Flex Toggle - Compact */}
             {onHideFlexChange && (
-              <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-lg border border-slate-200">
+              <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded border border-slate-200">
                 <Switch 
                     id="omit-flex-candidates" 
                     checked={hideFlex} 
                     onCheckedChange={onHideFlexChange}
-                    className="data-[state=checked]:bg-slate-900" 
+                    className="data-[state=checked]:bg-slate-900 scale-75" 
                 />
-                <Label htmlFor="omit-flex-candidates" className="text-sm font-medium text-slate-700 cursor-pointer">
+                <Label htmlFor="omit-flex-candidates" className="text-xs font-medium text-slate-700 cursor-pointer">
                     Omit Flex
                 </Label>
               </div>
             )}
 
-            <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
-
+            {/* M2S Button - Compact */}
             <Popover open={showM2SForm} onOpenChange={setShowM2SForm}>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" data-testid="button-m2s">
-                  <RefreshCw className="mr-2 h-4 w-4" />
+                <Button variant="outline" size="sm" className="h-7 px-2 text-xs" data-testid="button-m2s">
+                  <RefreshCw className="h-3 w-3 mr-1" />
                   M2S
                 </Button>
               </PopoverTrigger>
@@ -350,11 +344,11 @@ export function FlexCandidates({
               </PopoverContent>
             </Popover>
 
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="mr-2 h-4 w-4" />
+            {/* Export Button - Compact */}
+            <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={handleDownload}>
+              <Download className="h-3 w-3 mr-1" />
               Export
             </Button>
-          </div>
         </div>
       </div>
       
