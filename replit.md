@@ -67,3 +67,27 @@ Preferred communication style: Simple, everyday language.
 
 ### Environment Variables
 - `DATABASE_URL` - PostgreSQL connection string (required for database features)
+
+## Pricing Data
+
+### Sources (January 2025)
+- **Subscriptions**: autodesk.com/products, G2.com pricing pages, authorized resellers
+- **Flex Tokens**: Official Autodesk Flex Rate Sheet (damassets.autodesk.net)
+- **Token Price**: $3 USD per token (global SRP)
+
+### Key Pricing (Annual USD)
+- AutoCAD: $2,030 | AutoCAD LT: $515
+- Revit: $2,765 | Civil 3D: $2,640
+- Inventor: $2,585 | 3ds Max: $1,875 | Maya: $1,690
+- AEC Collection: $3,675 | PDMC Collection: $3,265
+- Fusion 360: $680
+
+### Flex Token Rates (tokens/day)
+- AutoCAD/Toolsets: 7 | Revit: 10 | Civil 3D: 4
+- Inventor: 8 | 3ds Max/Maya: 6 | Fusion 360: 2
+- InfraWorks: 16 | Navisworks: 9 | PowerMill: 47
+
+### Product Categorization
+- **3D Products**: Revit, Civil 3D, Inventor, Maya, 3ds Max, AutoCAD Architecture/MEP/Electrical/Map 3D, Plant 3D, InfraWorks, Navisworks, etc.
+- **2D Products**: AutoCAD LT, DWG TrueView, SketchBook, basic AutoCAD
+- **Cloud Products**: Autodesk Docs, BIM 360, ACC, Cloud Models for Revit, Desktop Connector, Drive
