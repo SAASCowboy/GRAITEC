@@ -489,15 +489,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 5] as [number, number]
         },
         {
-          text: "GRAITEC PowerPack for AutoCAD",
-          description: "Productivity tools for AutoCAD workflows. • Enhanced batch plotting with preselection • Advanced file naming and output control • Improved connectivity with Inventor, SolidWorks, CATIA • Automated file reloading on external changes • Streamlined drawing production • Cross-platform collaboration tools",
-          shortDescription: "AutoCAD productivity & batch tools",
-          condition: _hasUsage(['autocad']),
-          type: "product",
-          price: 1200,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
           text: "Autodesk Revit",
           description: "Industry-standard BIM authoring software for architectural, structural, and MEP design. Parametric modeling, documentation, and collaboration in a single platform.",
           shortDescription: "BIM authoring for AEC projects",
