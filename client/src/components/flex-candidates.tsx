@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ interface FlexCandidatesProps {
   onHideFlexChange?: (hide: boolean) => void;
   m2sConfig: M2SConfig;
   onM2sConfigChange: (config: M2SConfig) => void;
-  m2sAssignments: Map<string, number>;
+  onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
 }
 
 export function FlexCandidates({ 
@@ -40,7 +40,7 @@ export function FlexCandidates({
   onHideFlexChange,
   m2sConfig,
   onM2sConfigChange,
-  m2sAssignments
+  onM2sAssignmentsChange
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
@@ -83,6 +83,29 @@ export function FlexCandidates({
       return true;
     });
   }, [candidates, hideFlex, dateFilter]);
+
+  // Compute M2S assignments from filtered Flex candidates (highest usage first)
+  const m2sAssignments = useMemo(() => {
+    if (m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
+    
+    // Sort filtered candidates by daysUsed descending (highest usage first)
+    const sortedCandidates = [...filteredCandidates]
+      .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
+    
+    // Assign M2S to top N users by usage within Flex candidates
+    const assignments = new Map<string, number>();
+    for (let i = 0; i < Math.min(m2sConfig.seats, sortedCandidates.length); i++) {
+      assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
+    }
+    return assignments;
+  }, [filteredCandidates, m2sConfig]);
+
+  // Notify parent of M2S assignments changes
+  useEffect(() => {
+    if (onM2sAssignmentsChange) {
+      onM2sAssignmentsChange(m2sAssignments);
+    }
+  }, [m2sAssignments, onM2sAssignmentsChange]);
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {

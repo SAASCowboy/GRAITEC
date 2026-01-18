@@ -31,6 +31,7 @@ export default function Dashboard() {
     seats: number;
     pricePerSeat: number;
   }>({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 });
+  const [m2sAssignments, setM2sAssignments] = useState<Map<string, number>>(new Map());
   const [userScores, setUserScores] = useState<Record<string, number>>({
     "Model Management": 1,
     "Collaboration & Coordination": 1,
@@ -68,6 +69,7 @@ export default function Dashboard() {
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
       setM2sConfig({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 }); // Reset M2S config
+      setM2sAssignments(new Map()); // Reset M2S assignments
       setTouchedSliders(new Set()); // Reset touched sliders
       setUserScores({
         "Model Management": 1,
@@ -98,24 +100,7 @@ export default function Dashboard() {
     }
   };
 
-  // Compute M2S assignments: top N users by usage days get M2S pricing (regardless of their current subscription)
-  const m2sAssignments = useMemo(() => {
-    if (!data || m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
-    
-    // Sort all valid candidates by daysUsed descending (highest usage first)
-    const sortedCandidates = data.usage.flexCandidates
-      .filter(c => c.currentSubscription && c.currentSubscription !== 'Unknown')
-      .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
-    
-    // Assign M2S to top N users by usage
-    const assignments = new Map<string, number>();
-    for (let i = 0; i < Math.min(m2sConfig.seats, sortedCandidates.length); i++) {
-      assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
-    }
-    return assignments;
-  }, [data, m2sConfig]);
-
-  // Calculate optimized budget (Flex Savings)
+  // Calculate optimized budget (Flex Savings) - uses m2sAssignments from FlexCandidates
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
     
@@ -302,7 +287,7 @@ export default function Dashboard() {
                         onHideFlexChange={setHideFlex}
                         m2sConfig={m2sConfig}
                         onM2sConfigChange={setM2sConfig}
-                        m2sAssignments={m2sAssignments}
+                        onM2sAssignmentsChange={setM2sAssignments}
                     />
                     <OptimizerSection 
                         data={data} 
