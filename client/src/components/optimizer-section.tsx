@@ -227,7 +227,12 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                     />
                   </div>
                   <p className="text-xs text-slate-600 leading-tight">
-                    {rationale}
+                    {rationale.split(/(\*\*[^*]+\*\*)/).map((part, i) => {
+                      if (part.startsWith('**') && part.endsWith('**')) {
+                        return <strong key={i} className="font-semibold text-slate-800">{part.slice(2, -2)}</strong>;
+                      }
+                      return part;
+                    })}
                   </p>
                 </div>
               </CardHeader>
