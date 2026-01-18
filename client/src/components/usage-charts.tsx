@@ -610,6 +610,77 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
   const totalBIMSubDays = bimSubCategoryData.reduce((sum, item) => sum + item.value, 0);
 
+  // Calculate "Other" category breakdown - products that don't fit 2D/3D/Cloud
+  const otherSubCategoryData = useMemo(() => {
+    // Define all known product categories to exclude
+    const products2D = ['autocad lt', 'dwg trueview', 'sketchbook'];
+    const products3D = [
+      'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit', 'alias',
+      'inventor', 'fusion', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd',
+      'maya', '3ds max', 'arnold', 'motionbuilder',
+      'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
+      'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
+    ];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+
+    // Sub-categories for "Other"
+    const utilityProducts = ['vault', 'a360', 'viewer', 'design review', 'configurator', 'fbx review', 'stingray'];
+    const analysisProducts = ['simulation', 'cfd', 'insight', 'green building', 'spacemaker'];
+    const collaborationProducts = ['buzzsaw', 'constructware', 'glue', 'live', 'shared views'];
+    const legacyProducts = ['softimage', 'toxik', 'smoke', 'flame', 'lustre', 'inferno', 'flare', 'matchmover', 'composite'];
+
+    let daysUtility = 0;
+    let daysAnalysis = 0;
+    let daysCollaboration = 0;
+    let daysLegacy = 0;
+    let daysUnknown = 0;
+    const foundUtility: string[] = [];
+    const foundAnalysis: string[] = [];
+    const foundCollaboration: string[] = [];
+    const foundLegacy: string[] = [];
+    const foundUnknown: string[] = [];
+    
+    data.forEach(product => {
+      const name = product.name.toLowerCase();
+      const days = product.value;
+      
+      // Skip products already in main categories
+      if (productsCloud.some(kw => name.includes(kw))) return;
+      if (products2D.some(kw => name.includes(kw))) return;
+      if (products3D.some(kw => name.includes(kw))) return;
+      if (name.includes('autocad')) return; // Plain AutoCAD goes to 2D
+      
+      // Now categorize "Other" products
+      if (utilityProducts.some(kw => name.includes(kw))) {
+        daysUtility += days;
+        foundUtility.push(product.name);
+      } else if (analysisProducts.some(kw => name.includes(kw))) {
+        daysAnalysis += days;
+        foundAnalysis.push(product.name);
+      } else if (collaborationProducts.some(kw => name.includes(kw))) {
+        daysCollaboration += days;
+        foundCollaboration.push(product.name);
+      } else if (legacyProducts.some(kw => name.includes(kw))) {
+        daysLegacy += days;
+        foundLegacy.push(product.name);
+      } else {
+        daysUnknown += days;
+        foundUnknown.push(product.name);
+      }
+    });
+
+    const result = [];
+    if (daysUtility > 0) result.push({ name: 'Utilities', value: daysUtility, color: '#64748b', description: foundUtility.slice(0, 3).join(', ') + (foundUtility.length > 3 ? ` +${foundUtility.length - 3} more` : '') });
+    if (daysAnalysis > 0) result.push({ name: 'Analysis Tools', value: daysAnalysis, color: '#475569', description: foundAnalysis.slice(0, 3).join(', ') + (foundAnalysis.length > 3 ? ` +${foundAnalysis.length - 3} more` : '') });
+    if (daysCollaboration > 0) result.push({ name: 'Collaboration', value: daysCollaboration, color: '#334155', description: foundCollaboration.slice(0, 3).join(', ') + (foundCollaboration.length > 3 ? ` +${foundCollaboration.length - 3} more` : '') });
+    if (daysLegacy > 0) result.push({ name: 'Legacy Products', value: daysLegacy, color: '#1e293b', description: foundLegacy.slice(0, 3).join(', ') + (foundLegacy.length > 3 ? ` +${foundLegacy.length - 3} more` : '') });
+    if (daysUnknown > 0) result.push({ name: 'Uncategorized', value: daysUnknown, color: '#94a3b8', description: foundUnknown.slice(0, 3).join(', ') + (foundUnknown.length > 3 ? ` +${foundUnknown.length - 3} more` : '') });
+    
+    return result;
+  }, [data]);
+
+  const totalOtherSubDays = otherSubCategoryData.reduce((sum, item) => sum + item.value, 0);
+
   // Custom tooltip for the pie chart
   const CustomPieTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -874,13 +945,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                             dataKey="value"
                                             onClick={(_, index) => {
                                                 const name = categoryData[index]?.name;
-                                                if (['2D CAD', '3D BIM/MFG', 'Cloud'].includes(name || '')) {
+                                                if (['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(name || '')) {
                                                     setHoveredCategory(hoveredCategory === name ? null : name);
                                                 }
                                             }}
                                         >
                                             {categoryData.map((entry, index) => {
-                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(entry.name);
+                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(entry.name);
                                                 return (
                                                     <Cell 
                                                         key={`cell-cat-${index}`} 
@@ -898,8 +969,8 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                             if (active && payload && payload.length) {
                                                 const d = payload[0].payload;
                                                 const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
-                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(d.name);
-                                                const hintColor = d.name === 'Cloud' ? 'text-violet-600' : d.name === '3D BIM/MFG' ? 'text-emerald-600' : 'text-blue-600';
+                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(d.name);
+                                                const hintColor = d.name === 'Cloud' ? 'text-violet-600' : d.name === '3D BIM/MFG' ? 'text-emerald-600' : d.name === 'Other' ? 'text-slate-600' : 'text-blue-600';
                                                 return (
                                                     <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
                                                         <p className="font-bold">{d.name}</p>
@@ -926,7 +997,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                             <div className="flex flex-col gap-3">
                                 {categoryData.map((item, i) => {
                                     const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
-                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud'].includes(item.name);
+                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(item.name);
                                     return (
                                         <div 
                                             key={i} 
@@ -1059,6 +1130,46 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     })}
                                 </div>
                                 <p className="text-[10px] text-emerald-500 mt-3 text-center">AEC/BIM (Revit, Civil 3D), Manufacturing (Inventor, Fusion), Visualization (3ds Max, Maya), Simulation (Nastran, CFD)</p>
+                            </div>
+                        )}
+                        
+                        {/* Other Sub-Category Drill-Down (shown on click) */}
+                        {hoveredCategory === 'Other' && otherSubCategoryData.length > 0 && (
+                            <div 
+                                className="mt-6 p-4 bg-slate-100 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
+                            >
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="w-3 h-3 rounded-full bg-slate-500"></div>
+                                    <h4 className="text-sm font-bold text-slate-900">Other Products Breakdown</h4>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                                    {otherSubCategoryData.map((item, i) => {
+                                        const pct = totalOtherSubDays > 0 ? ((item.value / totalOtherSubDays) * 100).toFixed(0) : 0;
+                                        return (
+                                            <div key={i} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                    </div>
+                                                    <span className="text-xs font-mono text-slate-600 bg-slate-200 px-2 py-0.5 rounded">{pct}%</span>
+                                                </div>
+                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400">days</span>
+                                                </div>
+                                                <div className="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full rounded-full transition-all duration-500" 
+                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <p className="text-[10px] text-slate-500 mt-3 text-center">Utilities (Vault, Viewer), Analysis (Simulation, CFD), Collaboration (Buzzsaw, Glue), Legacy & Uncategorized Products</p>
                             </div>
                         )}
                     </div>
