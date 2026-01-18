@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ interface FlexCandidatesProps {
   onHideFlexChange?: (hide: boolean) => void;
   m2sConfig: M2SConfig;
   onM2sConfigChange: (config: M2SConfig) => void;
-  onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
+  m2sAssignments: Map<string, number>;
 }
 
 export function FlexCandidates({ 
@@ -40,7 +40,7 @@ export function FlexCandidates({
   onHideFlexChange,
   m2sConfig,
   onM2sConfigChange,
-  onM2sAssignmentsChange
+  m2sAssignments
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
@@ -62,11 +62,14 @@ export function FlexCandidates({
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
   // When hideFlex is on, hide users who are already on Flex (check subscription AND product)
+  // ALSO exclude M2S-assigned users (they're power users, not Flex candidates)
   const filteredCandidates = useMemo(() => {
     const dateCutoff = getDateCutoff(dateFilter);
     
     return candidates.filter(c => {
       if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
+      // Exclude M2S-assigned users from Flex candidates list (normalize email for matching)
+      if (m2sAssignments.has(c.email.toLowerCase().trim())) return false;
       if (hideFlex) {
         const subLower = c.currentSubscription.toLowerCase();
         const productLower = c.product.toLowerCase();
@@ -82,30 +85,7 @@ export function FlexCandidates({
       }
       return true;
     });
-  }, [candidates, hideFlex, dateFilter]);
-
-  // Compute M2S assignments from filtered Flex candidates (highest usage first)
-  const m2sAssignments = useMemo(() => {
-    if (m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
-    
-    // Sort filtered candidates by daysUsed descending (highest usage first)
-    const sortedCandidates = [...filteredCandidates]
-      .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
-    
-    // Assign M2S to top N users by usage within Flex candidates
-    const assignments = new Map<string, number>();
-    for (let i = 0; i < Math.min(m2sConfig.seats, sortedCandidates.length); i++) {
-      assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
-    }
-    return assignments;
-  }, [filteredCandidates, m2sConfig]);
-
-  // Notify parent of M2S assignments changes
-  useEffect(() => {
-    if (onM2sAssignmentsChange) {
-      onM2sAssignmentsChange(m2sAssignments);
-    }
-  }, [m2sAssignments, onM2sAssignmentsChange]);
+  }, [candidates, hideFlex, dateFilter, m2sAssignments]);
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
@@ -142,11 +122,7 @@ export function FlexCandidates({
 
   const handleDownload = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
-      // Use M2S override price if assigned
-      const isM2SAssigned = m2sAssignments.has(c.email);
-      const subCost = isM2SAssigned 
-        ? m2sAssignments.get(c.email)! 
-        : getSubscriptionCost(c.currentSubscription);
+      const subCost = getSubscriptionCost(c.currentSubscription);
       const flexCost = calculateFlexCost(c.product, c.daysUsed);
       const savings = subCost - flexCost;
       
@@ -154,8 +130,7 @@ export function FlexCandidates({
         ...c,
         subscriptionCost: subCost,
         estimatedFlexCost: flexCost,
-        potentialSavings: savings,
-        m2sAssigned: isM2SAssigned ? 'Yes' : 'No'
+        potentialSavings: savings
       };
     }));
     const wb = XLSX.utils.book_new();
@@ -163,7 +138,7 @@ export function FlexCandidates({
     XLSX.writeFile(wb, "flex_candidates_optimization.xlsx");
   };
 
-  // Calculate summary of savings for selected users (using M2S override prices where applicable)
+  // Calculate summary of savings for selected users (M2S users are excluded from this list)
   const calculateTotalSavings = () => {
     let totalSavings = 0;
     let totalSubscriptionCost = 0;
@@ -171,10 +146,7 @@ export function FlexCandidates({
 
     filteredCandidates.forEach(c => {
       if (selectedCandidates[c.email]) {
-        // Use M2S override price if assigned, otherwise standard subscription cost
-        const subCost = m2sAssignments.has(c.email) 
-          ? m2sAssignments.get(c.email)! 
-          : getSubscriptionCost(c.currentSubscription);
+        const subCost = getSubscriptionCost(c.currentSubscription);
         const flexCost = calculateFlexCost(c.product, c.daysUsed);
         totalSubscriptionCost += subCost;
         totalFlexCost += flexCost;
@@ -417,11 +389,8 @@ export function FlexCandidates({
                 </tr>
               ) : (
                 filteredCandidates.map((candidate, i) => {
-                  // Use M2S override price if this user is M2S-assigned
-                  const isM2SAssigned = m2sAssignments.has(candidate.email);
-                  const subCost = isM2SAssigned 
-                    ? m2sAssignments.get(candidate.email)! 
-                    : getSubscriptionCost(candidate.currentSubscription);
+                  // M2S users are filtered out, so all candidates here are Flex-eligible
+                  const subCost = getSubscriptionCost(candidate.currentSubscription);
                   const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
                   const savings = subCost - flexCost;
                   const isSelected = !!selectedCandidates[candidate.email];
@@ -434,7 +403,7 @@ export function FlexCandidates({
                   const showDetailed = productsList.length > 1;
 
                   return (
-                    <tr key={i} className={`border-b transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted/30" : ""} ${isM2SAssigned ? "bg-blue-50/50 dark:bg-blue-900/10" : ""}`}>
+                    <tr key={i} className={`border-b transition-colors hover:bg-muted/50 ${isSelected ? "bg-muted/30" : ""}`}>
                       <td className="p-2 align-middle">
                         <Checkbox 
                           checked={isSelected}
@@ -442,22 +411,15 @@ export function FlexCandidates({
                         />
                       </td>
                       <td className="p-2 align-middle font-medium">
-                        <div className="flex items-center gap-2">
-                          {candidate.firstName} {candidate.lastName}
-                          {isM2SAssigned && (
-                            <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300 text-[10px] px-1.5 py-0">
-                              M2S
-                            </Badge>
-                          )}
-                        </div>
+                        {candidate.firstName} {candidate.lastName}
                       </td>
                       <td className="p-2 align-middle text-muted-foreground text-xs">{candidate.email}</td>
                       <td className="p-2 align-middle">
                         <Badge variant="outline" className="font-normal text-xs whitespace-nowrap">
                           {candidate.currentSubscription || 'Unknown'}
                         </Badge>
-                        <div className={`text-[10px] mt-1 ${isM2SAssigned ? 'text-blue-600 font-medium' : 'text-muted-foreground'}`}>
-                          {isM2SAssigned ? `M2S: $${subCost.toLocaleString()}/yr` : `Est. $${subCost.toLocaleString()}/yr`}
+                        <div className="text-[10px] mt-1 text-muted-foreground">
+                          Est. ${subCost.toLocaleString()}/yr
                         </div>
                       </td>
                       <td className="p-2 align-middle">

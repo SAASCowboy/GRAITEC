@@ -293,9 +293,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const isTarget = targetProducts.some(t => String(product).toLowerCase().includes(t.toLowerCase()));
 
             if (isTarget || true) { // Analyzing all for now, filter later if strictly needed
-              if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
+              // Normalize user email to lowercase for consistent matching
+              const normalizedUser = user.toLowerCase().trim();
+              if (!usageByUserProduct[normalizedUser]) usageByUserProduct[normalizedUser] = {};
               
-              const current = usageByUserProduct[user][product] || { days: 0, lastDate: null };
+              const current = usageByUserProduct[normalizedUser][product] || { days: 0, lastDate: null };
               
               // Update last date if current row date is newer
               let newLastDate = current.lastDate;
@@ -305,7 +307,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   }
               }
 
-              usageByUserProduct[user][product] = {
+              usageByUserProduct[normalizedUser][product] = {
                   days: current.days + days,
                   lastDate: newLastDate
               };
@@ -420,7 +422,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 // Try to parse First/Last name
                 let firstName = '';
                 let lastName = '';
-                let email = user;
+                // Normalize email to lowercase for consistent matching across data sources
+                let email = user.toLowerCase().trim();
 
                 if (user.includes('@')) {
                   // Email format: first.last@domain.com
