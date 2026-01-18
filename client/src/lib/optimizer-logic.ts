@@ -25,7 +25,17 @@ export const hasUsage = (usageMap: Record<string, number>, keywords: string[]) =
 };
 
 export const getLowUsageOnComplexProductsCount = (data: AnalysisResult) => {
-  const complexKeywords = ['revit', 'civil 3d', 'inventor', 'infraworks', 'navisworks', '3ds max'];
+  // All 3D products based on Autodesk 3D Products by Industry document
+  const complexKeywords = [
+    // AEC / Construction / Infrastructure
+    'revit', 'civil 3d', 'civil3d', 'infraworks', 'advance steel', 'plant 3d', 'autocad plant', 'recap', 'navisworks', 'formit',
+    // Manufacturing / Product Design & Engineering
+    'inventor', 'fusion', 'alias', 'powermill', 'powershape', 'netfabb', 'moldflow', 'cfd', 'powerinspect', 'featurecam', 'nastran', 'robot structural',
+    // Media & Entertainment
+    'maya', '3ds max', 'arnold', 'motionbuilder', 'vred', 'twinmotion',
+    // AutoCAD-based 3D Toolsets
+    'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d'
+  ];
   
   return data.usage.flexCandidates.filter(candidate => {
     const productLower = candidate.product.toLowerCase();
