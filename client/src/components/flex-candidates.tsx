@@ -30,7 +30,7 @@ export function FlexCandidates({ candidates, selectedCandidates, onSelectionChan
   const [showM2SForm, setShowM2SForm] = useState(false);
   const [selectedM2SProduct, setSelectedM2SProduct] = useState<string>("AutoCAD");
   const [numProducts, setNumProducts] = useState<number>(1);
-  const [pricePerProduct, setPricePerProduct] = useState<number>(3675);
+  const [pricePerProduct, setPricePerProduct] = useState<number>(0);
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
