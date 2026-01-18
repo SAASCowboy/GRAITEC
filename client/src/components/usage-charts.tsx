@@ -905,8 +905,8 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     </PieChart>
                                 </ResponsiveContainer>
                                 
-                                {/* Center Stat */}
-                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                {/* Center Stat - z-0 to stay below drill-down popups */}
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
                                     <div className="text-center">
                                         <div className="text-lg font-bold text-slate-800">Category</div>
                                         <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
