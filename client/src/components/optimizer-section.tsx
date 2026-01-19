@@ -12,7 +12,8 @@ import {
   AlertCircle,
   GraduationCap,
   ChevronDown,
-  UserCheck
+  UserCheck,
+  ExternalLink
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
 import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING } from "@/lib/optimizer-logic";
@@ -24,6 +25,20 @@ const CATEGORIES = [
   { key: "Support and Training", icon: GraduationCap },
   { key: "Project Delivery", icon: Briefcase }
 ];
+
+const AUTODESK_PRODUCT_URLS: Record<string, string> = {
+  "Autodesk Vault Professional": "https://www.autodesk.com/products/vault",
+  "Autodesk Docs": "https://www.autodesk.com/products/autodesk-docs",
+  "Autodesk Navisworks Manage": "https://www.autodesk.com/products/navisworks",
+  "Autodesk BIM Collaborate Pro": "https://www.autodesk.com/products/bim-collaborate",
+  "Autodesk Build": "https://www.autodesk.com/products/autodesk-build",
+  "Autodesk Revit": "https://www.autodesk.com/products/revit",
+  "Autodesk AutoCAD": "https://www.autodesk.com/products/autocad",
+  "Autodesk Inventor Professional": "https://www.autodesk.com/products/inventor",
+  "AEC Collection": "https://www.autodesk.com/collections/architecture-engineering-construction",
+  "Product Design & Manufacturing Collection": "https://www.autodesk.com/collections/product-design-manufacturing",
+  "Autodesk ACC Build": "https://www.autodesk.com/products/autodesk-build"
+};
 
 interface OptimizerSectionProps {
   data: AnalysisResult;
@@ -296,6 +311,18 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                       );
                                     })}
                                   </ul>
+                                )}
+                                {rec.type === 'autodesk' && AUTODESK_PRODUCT_URLS[rec.text] && (
+                                  <a 
+                                    href={AUTODESK_PRODUCT_URLS[rec.text]} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="mt-3 flex items-center gap-1.5 text-xs text-[#0696D7] hover:text-[#5BC3F5] transition-colors"
+                                  >
+                                    <ExternalLink className="w-3 h-3" />
+                                    Learn more on autodesk.com
+                                  </a>
                                 )}
                               </TooltipContent>
                             </Tooltip>
