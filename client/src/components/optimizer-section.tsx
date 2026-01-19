@@ -15,7 +15,7 @@ import {
   UserCheck
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, GRAITEC_PRODUCT_USER_MAPPING } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING } from "@/lib/optimizer-logic";
 
 const CATEGORIES = [
   { key: "Model Management", icon: Database },
@@ -44,11 +44,12 @@ interface OptimizerSectionProps {
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange }: OptimizerSectionProps) {
   const recommendations = getOptimizerRecommendations(data, userScores);
 
-  // Helper to get unique user count for a GRAITEC product
-  const getProductUserCount = (productName: string): number | null => {
-    const keywords = GRAITEC_PRODUCT_USER_MAPPING[productName];
-    if (!keywords) return null;
-    return getUniqueUserCount(data, keywords);
+  // Helper to get unique user count and product abbreviation
+  const getProductUserInfo = (productName: string): { count: number, abbrev: string } | null => {
+    const mapping = PRODUCT_USER_MAPPING[productName];
+    if (!mapping) return null;
+    const count = getUniqueUserCount(data, mapping.keywords);
+    return { count, abbrev: mapping.abbrev };
   };
 
   const handleUserScoreChange = (category: string, value: number[]) => {
@@ -302,12 +303,12 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
                                ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
                              </span>
-                             {rec.type === 'product' && (() => {
-                               const userCount = getProductUserCount(rec.text);
-                               return userCount !== null && userCount > 0 ? (
+                             {(rec.type === 'product' || rec.type === 'autodesk') && (() => {
+                               const userInfo = getProductUserInfo(rec.text);
+                               return userInfo !== null && userInfo.count > 0 ? (
                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-600 flex items-center gap-1">
                                    <UserCheck className="w-3 h-3" />
-                                   {userCount} user{userCount !== 1 ? 's' : ''}
+                                   {userInfo.count} ({userInfo.abbrev})
                                  </span>
                                ) : null;
                              })()}

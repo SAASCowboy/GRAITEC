@@ -58,19 +58,44 @@ export const getUniqueUserCount = (data: AnalysisResult, keywords: string[]): nu
   return count;
 };
 
-// Mapping from GRAITEC products to their associated Autodesk product keywords
-export const GRAITEC_PRODUCT_USER_MAPPING: Record<string, string[]> = {
-  "GRAITEC PowerPack for Advance Steel": ["advance steel"],
-  "GRAITEC PowerPack for Revit": ["revit"],
-  "GRAITEC PowerPack for Inventor": ["inventor"],
-  "GRAITEC Advance Design": ["revit", "advance steel", "civil"],
-  "Strucsoft MWF Pro Metal by GRAITEC": ["revit"],
-  "Strucsoft MWF Pro Wood by GRAITEC": ["revit"],
-  "IDEATE Software Bundle by GRAITEC": ["revit"],
-  "GRAITEC BIM Designers for Revit": ["revit"],
-  "GRAITEC Opentree by GRAITEC": ["revit"],
-  "GRAITEC Fabrication Suite": ["advance steel", "revit"]
+// Mapping from products to their associated Autodesk product keywords and abbreviations
+export const PRODUCT_USER_MAPPING: Record<string, { keywords: string[], abbrev: string }> = {
+  // GRAITEC Products
+  "GRAITEC PowerPack for Advance Steel": { keywords: ["advance steel"], abbrev: "AS" },
+  "GRAITEC PowerPack for Revit": { keywords: ["revit"], abbrev: "RVT" },
+  "GRAITEC PowerPack for Inventor": { keywords: ["inventor"], abbrev: "INV" },
+  "GRAITEC PowerPack for Vault": { keywords: ["vault", "inventor", "autocad"], abbrev: "VLT" },
+  "GRAITEC Advance Design": { keywords: ["revit", "advance steel", "civil"], abbrev: "RVT/AS" },
+  "Strucsoft MWF Pro Metal by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
+  "Strucsoft MWF Pro Wood by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
+  "IDEATE Software Bundle by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
+  "GRAITEC BIM Designers for Revit": { keywords: ["revit"], abbrev: "RVT" },
+  "GRAITEC Opentree by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
+  "GRAITEC Fabrication Suite": { keywords: ["advance steel", "revit"], abbrev: "AS/RVT" },
+  "GRAITEC FileSync": { keywords: ["docs", "bim 360", "construction cloud", "revit", "civil"], abbrev: "ACC" },
+  "GRAITEC Advance Workshop": { keywords: ["advance steel", "revit"], abbrev: "AS/RVT" },
+  
+  // Autodesk Products
+  "Autodesk Vault Professional": { keywords: ["inventor", "autocad"], abbrev: "INV/ACAD" },
+  "Autodesk Docs": { keywords: ["revit", "civil", "autocad"], abbrev: "RVT/C3D" },
+  "Autodesk Navisworks Manage": { keywords: ["revit", "civil", "navisworks"], abbrev: "RVT/C3D" },
+  "Autodesk BIM Collaborate Pro": { keywords: ["revit", "civil 3d"], abbrev: "RVT/C3D" },
+  "Autodesk ACC Build": { keywords: ["construction cloud", "bim 360", "docs"], abbrev: "ACC" },
+  "Autodesk Build": { keywords: ["construction cloud", "bim 360", "revit"], abbrev: "ACC" },
+  "Autodesk Revit": { keywords: ["autocad", "civil"], abbrev: "ACAD/C3D" },
+  "Autodesk AutoCAD": { keywords: ["autocad lt", "dwg"], abbrev: "ACAD-LT" },
+  "Autodesk Inventor Professional": { keywords: ["autocad", "fusion"], abbrev: "ACAD" },
+  "Autodesk Civil 3D": { keywords: ["autocad", "infraworks"], abbrev: "ACAD" },
+  "Autodesk InfraWorks": { keywords: ["civil 3d", "civil3d", "autocad"], abbrev: "C3D" },
+  "Autodesk Takeoff": { keywords: ["docs", "bim 360", "revit"], abbrev: "ACC" },
+  "AEC Collection": { keywords: ["revit", "autocad", "civil", "navisworks"], abbrev: "RVT/ACAD" },
+  "Product Design & Manufacturing Collection": { keywords: ["inventor", "autocad", "fusion"], abbrev: "INV/ACAD" }
 };
+
+// Legacy mapping for backwards compatibility
+export const GRAITEC_PRODUCT_USER_MAPPING: Record<string, string[]> = Object.fromEntries(
+  Object.entries(PRODUCT_USER_MAPPING).map(([key, value]) => [key, value.keywords])
+);
 
 export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult) => {
   const usageMap = data.usage.totalDaysByProduct;
