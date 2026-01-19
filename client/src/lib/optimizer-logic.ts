@@ -301,7 +301,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Autodesk Docs Quick Start",
-          description: "Foundational implementation service to establish your Common Data Environment (CDE). Our certified consultants work with your team to design an optimal folder structure aligned with your project phases and disciplines, configure granular permission levels for internal and external stakeholders, and set up automated notifications for document updates. The engagement includes hands-on training sessions covering file uploads, version history, markup tools, and mobile access. We ensure your team transitions smoothly from traditional file servers to secure cloud storage with clear governance policies and documented workflows.",
+          description: "Foundational implementation service to establish your Common Data Environment (CDE). • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Our certified consultants design optimal folder structures, configure granular permissions, and set up automated notifications. Training covers file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
           shortDescription: "Establish secure cloud document management",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud']) || _hasUsage(['revit', 'civil']),
           type: "service",
@@ -310,7 +310,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Professional Up & Ready",
-          description: "Expert-led implementation service designed to deploy Vault Professional quickly and correctly. Our engineers configure your server environment for optimal performance, design custom lifecycle states matching your ECO/ECN processes, set up revision schemes aligned to industry standards (ASME Y14.35M), and establish category-based property definitions. The engagement includes integration with Inventor/AutoCAD, automated file naming conventions, BOM management setup, and comprehensive user training. We document all configurations and provide admin training to ensure your team can maintain the system independently.",
+          description: "Expert-led implementation service designed to deploy Vault Professional quickly and correctly. • 1,700 engineering hours saved per month through automated BOM transfers • 54% of work week typically wasted searching files—PDM eliminates this • 2-6 month typical payback period • Our engineers configure lifecycle states matching ECO/ECN processes, set up ASME Y14.35M-aligned revision schemes, and establish category-based properties. Includes Inventor/AutoCAD integration, automated file naming, BOM management, and comprehensive training.",
           shortDescription: "Complete Vault deployment and configuration",
           condition: _hasUsage(['inventor', 'autocad']),
           type: "service",
@@ -319,7 +319,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC FileSync",
-          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. Our solution provides automated backups with configurable retention policies, real-time bidirectional updates triggered by file changes, and scheduled syncing for bandwidth optimization during off-hours. Advanced conflict resolution handles simultaneous edits gracefully, while detailed audit logs track all file movements for compliance. The platform includes a web dashboard for monitoring sync status, email alerts for failures, and REST API for custom integrations. Eliminate version conflicts and ensure teams always work on current data regardless of which platform they prefer.",
+          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. • Eliminates 35% non-productive time spent on file management • 95% reduction in file access delays (hours to minutes for large project files) • Real-time bidirectional updates with advanced conflict resolution • Automated backups with configurable retention policies, detailed audit logs for compliance, web dashboard for monitoring, and REST API for custom integrations. Ensure teams always work on current data.",
           shortDescription: "Multi-platform file synchronization",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil']),
           type: "product",
@@ -355,7 +355,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Vault Professional",
-          description: "Enterprise-grade data management for CAD/engineering files. Revision control, lifecycle management, Bill of Materials (BOM), and secure access across distributed teams.",
+          description: "Enterprise-grade data management for CAD/engineering files. • 1,700 hours/month saved through automated BOM transfers • 54% of engineer time typically wasted on file searches—PDM eliminates this waste • 90% reduction in manufacturing errors from outdated drawings • Revision control, lifecycle management, Bill of Materials (BOM), and secure access across distributed teams with multi-site synchronization.",
           shortDescription: "Enterprise PDM for engineering data",
           condition: !_hasUsage(['vault']),
           type: "autodesk",
@@ -364,7 +364,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Docs",
-          description: "Cloud-based document management for AEC projects. Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud.",
+          description: "Cloud-based document management for AEC projects. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
           shortDescription: "Cloud document management platform",
           condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
           type: "autodesk",
@@ -378,7 +378,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Navisworks Essentials Training",
-          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation designed for teams beginning their coordination journey. The course covers importing models from Revit, Civil 3D, IFC, and other formats, organizing project files using selection sets and search criteria, running your first clash tests with appropriate tolerances, and creating viewpoints with redlines for team communication. Participants learn to generate clash reports for distribution and establish a sustainable weekly coordination cadence. Includes hands-on exercises with real project data and best practices from experienced coordinators.",
+          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation. • 10x ROI documented: $200K investment → $2.76M savings on single project • 20% construction time reduction through simulated schedules • 38% fewer change orders with early clash detection • Covers importing models from Revit/Civil 3D/IFC, running clash tests with appropriate tolerances, and creating viewpoints for team communication. Establish a sustainable weekly coordination cadence with real project exercises.",
           shortDescription: "Foundation for model coordination",
           condition: _hasUsage(['revit', 'civil']) && !_hasUsage(['navisworks']),
           type: "training",
@@ -387,7 +387,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "BIM Coordination Services",
-          description: "GRAITEC provides dedicated BIM coordinators for your projects, bringing experienced professionals into your workflow without the overhead of full-time hires. Services include weekly clash detection runs using standardized tolerance matrices, preparation and facilitation of coordination meetings with documented action items, issue tracking through ACC Build or your preferred platform, and trend reporting to identify repeat offenders and systemic issues. Our coordinators integrate with your project team, attending design reviews and milestone meetings to ensure coordination stays aligned with project schedules. Ideal for peak workload periods or projects requiring specialized expertise.",
+          description: "GRAITEC provides dedicated BIM coordinators for your projects. • $7M savings achieved in 6 months on MEP coordination project • Rework reduced from industry average 8-10% to under 1% • 5-15% of project costs typically lost to rework—coordination prevents this • Weekly clash detection runs, coordination meeting facilitation with documented action items, issue tracking through ACC Build, and trend reporting. Our coordinators integrate with your team for design reviews and milestone meetings.",
           shortDescription: "Outsourced coordination expertise",
           condition: _hasUsage(['navisworks']) || _hasUsage(['revit', 'civil']),
           type: "service",
@@ -441,7 +441,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Navisworks Manage",
-          description: "Industry-leading clash detection and model coordination software. Aggregate models from multiple disciplines, run automated clash tests, and create 4D simulations.",
+          description: "Industry-leading clash detection and model coordination software. • 10x ROI documented: $200K VDC investment → $2.76M savings • 23% reduction in rework costs through virtual conflict resolution • $420K-$7M savings documented on individual projects • Aggregate models from multiple disciplines, run automated clash tests, and create 4D simulations for construction sequence visualization.",
           shortDescription: "Advanced clash detection & 4D simulation",
           condition: !_hasUsage(['navisworks']),
           type: "autodesk",
@@ -450,7 +450,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk BIM Collaborate Pro",
-          description: "Real-time cloud worksharing for Revit and Civil 3D. Co-author models simultaneously across offices with automatic synchronization and design review tools.",
+          description: "Real-time cloud worksharing for Revit and Civil 3D. • 83% faster model syncing (Designer Group case study) • 30% improvement in project coordination (Jacobs Engineering) • 79% of BIM users report improved project outcomes • Co-author models simultaneously across offices with automatic synchronization, design review tools, and package publishing for consultant coordination.",
           shortDescription: "Real-time cloud design collaboration",
           condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
@@ -473,7 +473,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "BIMUp 'Up & Ready' Implementation",
-          description: "Comprehensive BIM implementation based on GRAITEC's proven BIMUp methodology, designed to establish production-ready environments in weeks rather than months. Our consultants configure Revit/Civil 3D templates with your branding and standards, create custom family libraries tailored to your project types, establish naming conventions and parameter schemas, and document standard operating procedures. The engagement includes role-based training ensuring each team member understands their specific workflows—from modelers to project managers. We establish quality control checkpoints, model review protocols, and deliverable automation to maximize consistency and efficiency across all projects.",
+          description: "Comprehensive BIM implementation based on GRAITEC's proven BIMUp methodology. • 634% average ROI across BIM implementations (ASCE study) • 82% of BIM users report very positive productivity impact • Up to 20% reduction in project costs • Production-ready environments in weeks. Configure Revit/Civil 3D templates, create custom family libraries, establish naming conventions, and document SOPs. Role-based training and quality control checkpoints for maximum consistency.",
           shortDescription: "Complete BIM standards setup",
           condition: _hasUsage(['revit', 'civil']),
           type: "service",
@@ -482,7 +482,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "CAD Standards Development",
-          description: "Creation of standardized AutoCAD templates, layer schemes, and plot styles that ensure consistent deliverables across all projects and disciplines. Our CAD specialists work with your team leads to document existing best practices, reconcile variations between offices or teams, and create a unified standard. Deliverables include DWT template files with pre-configured layers, styles, and blocks; CTB/STB plot styles matching your brand guidelines; a layer standards matrix with color, linetype, and lineweight assignments; and a CAD standards manual your team can reference. Training sessions cover template usage, layer management, and quality checking procedures.",
+          description: "Creation of standardized AutoCAD templates, layer schemes, and plot styles. • 20-50% productivity gains from standardization (McKinsey) • 1 hour/day saved per person with proper templates • 93% reduction in design review time (2 weeks → 2 hours) • $1.38M/year savings for 25-person firm at $85/hr • Deliverables include DWT templates, CTB/STB plot styles, layer standards matrix, and CAD standards manual. Training covers template usage and quality checking.",
           shortDescription: "Establish CAD standards library",
           condition: _hasUsage(['autocad']),
           type: "service",
@@ -604,7 +604,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Comprehensive Skills Assessment",
-          description: "Evaluate your team's current software proficiency levels with structured assessments designed by industry experts. Each team member completes role-specific evaluations covering core competencies, advanced techniques, and workflow efficiency. Our analysis identifies knowledge gaps by discipline and seniority level, benchmarks performance against industry standards, and creates personalized learning paths prioritized by business impact. Deliverables include individual skill profiles, team heat maps showing strengths and weaknesses, and a recommended training investment plan with ROI projections. Perfect for organizations planning technology upgrades or expanding into new service areas.",
+          description: "Evaluate your team's current software proficiency levels with structured assessments. • 82% of BIM users report positive productivity impact from proper training • 75-240% productivity increase on modeled tasks after training (industry benchmarks) • 20% higher staff retention with training investment • Our analysis identifies knowledge gaps, benchmarks against industry standards, and creates personalized learning paths. Deliverables include skill profiles, team heat maps, and ROI-projected training investment plans.",
           shortDescription: "Identify training needs across team",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks']),
           type: "service",
@@ -613,7 +613,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Essentials Training Bundle",
-          description: "Foundational training package covering core Autodesk applications tailored to your team's primary workflows. Choose from AutoCAD, Revit, Inventor, Civil 3D, or custom combinations. Each half-day session is led by Autodesk Certified Instructors who bring real project experience to the classroom. Curriculum covers interface navigation, drawing/modeling fundamentals, annotation and documentation, and basic customization. Hands-on exercises use sample projects relevant to your industry, and participants receive reference materials for ongoing learning. Optional follow-up sessions available to reinforce concepts and address questions that arise during application.",
+          description: "Foundational training package covering core Autodesk applications. • 634% average ROI across BIM training implementations • 40% faster new hire productivity with structured training • 35% reduction in time spent on non-productive tasks • Led by Autodesk Certified Instructors covering interface navigation, drawing/modeling fundamentals, annotation, documentation, and basic customization. Hands-on exercises with industry-relevant projects and reference materials for ongoing learning.",
           shortDescription: "Core software fundamentals training",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil']),
           type: "training",
@@ -622,7 +622,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Custom Onboarding Program",
-          description: "Structured onboarding program for new hires that dramatically reduces ramp-up time and ensures productivity from the first week. We work with your team leads to document company standards, file management conventions, and software best practices specific to your organization. The program includes templated training schedules by role, mentor pairing recommendations, checkpoint assessments to verify competency, and reference guides new employees can use independently. Covers everything from network drive structures and naming conventions to CAD/BIM standards and project setup procedures. Organizations typically see 50% faster time-to-productivity for new team members.",
+          description: "Structured onboarding program for new hires that dramatically reduces ramp-up time. • 50% faster time-to-productivity for new team members • 40% faster onboarding documented with structured programs • 1-3 weeks to productivity vs months with ad-hoc training • Includes templated training schedules by role, mentor pairing, checkpoint assessments, and reference guides. Covers CAD/BIM standards, file management conventions, and project setup procedures.",
           shortDescription: "Tailored new hire training",
           condition: _getLowUsage() > 5,
           type: "service",
@@ -681,7 +681,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC Advance Workshop",
-          description: "Manufacturing execution system (MES) for rebar, steel, and precast fabrication that bridges the gap between BIM design and shop floor production. Import models directly from Revit, Advance Steel, or Tekla; generate optimized cutting lists and CNC files; track production progress in real-time with barcode scanning; and manage stock inventory across multiple locations. The system includes production scheduling with resource leveling, waste tracking and optimization algorithms, quality control checkpoints, and shipment tracking through delivery. Integration with ERP systems ensures accurate job costing and inventory valuation. Customers report 25-40% reduction in material waste and 30% improvement in production throughput.",
+          description: "Manufacturing execution system (MES) for rebar, steel, and precast fabrication. • 25-40% reduction in material waste documented • 30% improvement in production throughput • Real-time production tracking with barcode scanning • Import models from Revit/Advance Steel/Tekla, generate optimized cutting lists and CNC files, manage stock inventory, production scheduling with resource leveling, and quality control checkpoints. ERP integration for accurate job costing.",
           shortDescription: "Fabrication workflow automation",
           condition: _hasUsage(['advance steel', 'revit']),
           type: "product",
@@ -717,7 +717,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Build",
-          description: "Complete construction project management connecting office to field. RFIs, submittals, quality, safety, cost management, and real-time mobile access.",
+          description: "Complete construction project management connecting office to field. • 3x productivity increase documented (CPPI case study) • 75% faster drawing distribution to field teams • 22% field productivity increase reported • RFIs, submittals, quality, safety, cost management, and real-time mobile access with offline capabilities for remote jobsites.",
           shortDescription: "End-to-end construction management",
           condition: !_hasUsage(['build']),
           type: "autodesk",
