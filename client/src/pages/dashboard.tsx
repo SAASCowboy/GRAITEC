@@ -12,7 +12,7 @@ import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator"
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { Activity, Calculator, FileText, LayoutDashboard, Target } from "lucide-react";
+import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
@@ -185,9 +185,8 @@ export default function Dashboard() {
             <h1 className="font-bold text-2xl tracking-tight text-black border-l border-black/20 pl-4 ml-1">Usage Optimizer <span className="text-base font-normal text-black/60">ver 1.0</span></h1>
           </div>
           
-          <div className="flex items-center gap-2">
-            {data && (
-              <>
+          {data && (
+            <div className="flex items-center gap-2">
                 <Button 
                     variant={viewMode === 'dashboard' ? 'default' : 'ghost'} 
                     size="sm"
@@ -224,19 +223,8 @@ export default function Dashboard() {
                     <FileText className="w-4 h-4" />
                     Report
                 </Button>
-              </>
-            )}
-            <Button 
-                variant="ghost"
-                size="sm"
-                onClick={() => window.open('https://www.graitec.com/lp-calculator', '_blank')}
-                className="gap-2 bg-[#1E0F69] text-white hover:bg-[#1E0F69]/90 hover:text-white"
-                data-testid="button-lp-calculator"
-            >
-                <Calculator className="w-4 h-4" />
-                GRAITEC LP Calculator
-            </Button>
-          </div>
+            </div>
+          )}
 
         </div>
       </header>
