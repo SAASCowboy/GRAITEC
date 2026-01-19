@@ -212,7 +212,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                     <Badge className={`text-[10px] px-2 py-0.5 shrink-0 ${badgeColor}`}>
                       {label}
                     </Badge>
-                    <span className="text-lg font-bold font-mono text-slate-700">{finalScore}/5</span>
+                    <span className={`text-lg font-bold font-mono ${color}`}>{finalScore}/5</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div 
