@@ -228,7 +228,9 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                   <p className="text-xs text-slate-600 leading-tight">
                     {rationale.split(/(\*\*[^*]+\*\*)/).map((part, i) => {
                       if (part.startsWith('**') && part.endsWith('**')) {
-                        return <strong key={i} className="font-semibold text-slate-800">{part.slice(2, -2)}</strong>;
+                        const content = part.slice(2, -2);
+                        const isStatistic = /\d+(%|days?|hours?|users?|times?|x\b)/i.test(content);
+                        return <strong key={i} className={`font-semibold ${isStatistic ? 'text-blue-600' : 'text-slate-800'}`}>{content}</strong>;
                       }
                       return part;
                     })}
