@@ -273,22 +273,28 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                   <>
                                     <p className="text-xs text-slate-300 mb-2">{rec.description.split('•')[0].trim()}</p>
                                     <ul className="space-y-1.5">
-                                      {rec.description.split('•').slice(1).map((item, idx) => (
-                                        <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
-                                          <span className="text-[#EB9105] mt-0.5">▸</span>
-                                          <span dangerouslySetInnerHTML={{ __html: item.trim().replace(/(\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?))/gi, '<span class="text-cyan-400 font-semibold">$1</span>') }} />
-                                        </li>
-                                      ))}
+                                      {rec.description.split('•').slice(1).map((item, idx) => {
+                                        const hasStatistic = /\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?)/i.test(item);
+                                        return (
+                                          <li key={idx} className="flex items-start gap-2 text-xs">
+                                            <span className="text-[#EB9105] mt-0.5">▸</span>
+                                            <span className={hasStatistic ? 'text-cyan-400 font-medium' : 'text-slate-200'}>{item.trim()}</span>
+                                          </li>
+                                        );
+                                      })}
                                     </ul>
                                   </>
                                 ) : (
                                   <ul className="space-y-1.5">
-                                    {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => (
-                                      <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
-                                        <span className="text-[#EB9105] mt-0.5">▸</span>
-                                        <span dangerouslySetInnerHTML={{ __html: sentence.trim().replace(/\.$/, '').replace(/(\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?))/gi, '<span class="text-cyan-400 font-semibold">$1</span>') }} />
-                                      </li>
-                                    ))}
+                                    {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => {
+                                      const hasStatistic = /\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?)/i.test(sentence);
+                                      return (
+                                        <li key={idx} className="flex items-start gap-2 text-xs">
+                                          <span className="text-[#EB9105] mt-0.5">▸</span>
+                                          <span className={hasStatistic ? 'text-cyan-400 font-medium' : 'text-slate-200'}>{sentence.trim().replace(/\.$/, '')}</span>
+                                        </li>
+                                      );
+                                    })}
                                   </ul>
                                 )}
                               </TooltipContent>
