@@ -276,7 +276,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                       {rec.description.split('•').slice(1).map((item, idx) => (
                                         <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
                                           <span className="text-[#EB9105] mt-0.5">▸</span>
-                                          <span>{item.trim()}</span>
+                                          <span dangerouslySetInnerHTML={{ __html: item.trim().replace(/(\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?))/gi, '<span class="text-cyan-400 font-semibold">$1</span>') }} />
                                         </li>
                                       ))}
                                     </ul>
@@ -286,7 +286,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                     {rec.description.split(/[.!]\s+/).filter(s => s.trim()).map((sentence, idx) => (
                                       <li key={idx} className="flex items-start gap-2 text-xs text-slate-200">
                                         <span className="text-[#EB9105] mt-0.5">▸</span>
-                                        <span>{sentence.trim().replace(/\.$/, '')}</span>
+                                        <span dangerouslySetInnerHTML={{ __html: sentence.trim().replace(/\.$/, '').replace(/(\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?))/gi, '<span class="text-cyan-400 font-semibold">$1</span>') }} />
                                       </li>
                                     ))}
                                   </ul>
