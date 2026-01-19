@@ -581,6 +581,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                             <th className="p-3">User</th>
                             <th className="p-3">Current Sub</th>
                             <th className="p-3 text-right">Days Used</th>
+                            <th className="p-3 text-right">Flex Cost</th>
                             <th className="p-3 text-right">Est. Savings</th>
                         </tr>
                     </thead>
@@ -598,13 +599,14 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                                         </td>
                                         <td className="p-3 text-slate-600">{c.currentSubscription}</td>
                                         <td className="p-3 text-right font-mono text-slate-600">{c.daysUsed}</td>
+                                        <td className="p-3 text-right font-mono text-blue-600">${flexCost.toLocaleString()}</td>
                                         <td className="p-3 text-right font-mono text-emerald-600 font-medium">+${savings.toLocaleString()}</td>
                                     </tr>
                                 );
                             })
                         ) : (
                             <tr>
-                                <td colSpan={4} className="p-8 text-center text-slate-500 italic">
+                                <td colSpan={5} className="p-8 text-center text-slate-500 italic">
                                     No candidates selected for Flex transition.
                                 </td>
                             </tr>
