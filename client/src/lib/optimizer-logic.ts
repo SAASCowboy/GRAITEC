@@ -825,39 +825,39 @@ export const generateSuccessOutcomes = (
           description: "Establish a secure, centralized data management system to protect intellectual property, reduce version conflicts, and enable efficient project data access across teams.",
           targetMetrics: [
             {
-              metric: "Version Conflict Rate",
-              current: score < 3 ? "High (untracked)" : "Moderate",
-              target: "<1% monthly",
-              benchmark: "Industry leaders achieve <0.5% conflict rate with proper CDE implementation"
+              metric: "Model Access Speed",
+              current: score < 3 ? "29 min (VPN)" : "5-10 min",
+              target: "<1 minute",
+              benchmark: "Cloud CDE delivers 97% faster model access (29 min VPN → <1 min cloud)"
             },
             {
-              metric: "Data Recovery Time",
-              current: score < 3 ? ">4 hours" : "1-2 hours",
-              target: "<15 minutes",
-              benchmark: "Cloud-based PDM systems enable 95% faster recovery than file-based systems"
+              metric: "File Search Time",
+              current: score < 3 ? "54% of day wasted" : "20% searching",
+              target: "<5% of workday",
+              benchmark: "Vault Professional eliminates 54% of time typically wasted on file searches"
             },
             {
-              metric: "File Search Efficiency",
-              current: score < 3 ? "Manual search" : "Partial indexing",
-              target: "<30 seconds",
-              benchmark: "Vault Professional users report 75% reduction in file retrieval time"
+              metric: "Manufacturing Error Rate",
+              current: score < 3 ? "Industry avg 8-10%" : "4-6%",
+              target: "<1%",
+              benchmark: "PDM systems achieve 90% reduction in errors from outdated drawings"
             }
           ],
           roiBenchmarks: [
             {
-              label: "Productivity Gain",
-              value: "15-25%",
-              industry: "AEC firms report 20% average time savings with centralized data management"
+              label: "Engineering Hours Saved",
+              value: "1,700 hrs/month",
+              industry: "Automated BOM transfers save 1,700 engineering hours monthly per implementation"
             },
             {
-              label: "Risk Reduction",
-              value: "$50K-200K/yr",
-              industry: "Avoided costs from data loss, version errors, and rework per mid-size firm"
+              label: "Operational Cost Reduction",
+              value: "33-47%",
+              industry: "Centralized document management reduces operational costs by 33-47%"
             },
             {
               label: "Payback Period",
-              value: "6-9 months",
-              industry: "Typical CDE implementation payback for organizations with 50+ users"
+              value: "2-6 months",
+              industry: "PDM implementations typically pay back within 2-6 months"
             }
           ],
           timeframe: "90 days",
@@ -873,39 +873,39 @@ export const generateSuccessOutcomes = (
           description: "Implement real-time coordination workflows to detect clashes early, reduce field conflicts, and accelerate project timelines through connected multidisciplinary collaboration.",
           targetMetrics: [
             {
-              metric: "Clash Detection Coverage",
+              metric: "VDC Return on Investment",
               current: navisworksDays > 0 ? `${navisworksDays} days active` : "Not implemented",
-              target: "100% of coordinated trades",
-              benchmark: "74% of contractors using BIM report significant reduction in RFIs"
+              target: "10x ROI minimum",
+              benchmark: "Documented: $200K VDC investment → $2.76M savings (10x ROI on single project)"
             },
             {
               metric: "Rework Rate",
               current: score < 3 ? "8-10% (industry avg)" : "4-6%",
               target: "<1%",
-              benchmark: "ACC users report 36% reduction in rework through early clash detection"
+              benchmark: "Coordination reduces rework from industry 8-10% to under 1% (23% cost savings)"
             },
             {
-              metric: "Coordination Cycle Time",
-              current: score < 3 ? "Weekly manual review" : "2-3 day cycles",
-              target: "Real-time",
-              benchmark: "Cloud worksharing reduces coordination latency by 75%"
+              metric: "Change Order Reduction",
+              current: score < 3 ? "Industry average" : "Partial improvement",
+              target: "38% fewer",
+              benchmark: "Early clash detection achieves 38% fewer change orders through virtual resolution"
             }
           ],
           roiBenchmarks: [
             {
-              label: "Rework Cost Savings",
-              value: "20-40%",
-              industry: "BIM coordination typically saves 3-5% of total project cost in avoided rework"
+              label: "Project Savings",
+              value: "$420K-$7M",
+              industry: "Documented savings range from $420K to $7M on individual coordination projects"
             },
             {
-              label: "Schedule Improvement",
-              value: "10-15%",
-              industry: "Coordinated projects show 50% improvement in on-time completion rates"
+              label: "Construction Time",
+              value: "20% reduction",
+              industry: "Simulated schedules in Navisworks reduce construction time by 20%"
             },
             {
-              label: "Defect Reduction",
-              value: "41%",
-              industry: "Autodesk Construction Cloud benchmark for clash-resolved projects"
+              label: "Model Sync Speed",
+              value: "83% faster",
+              industry: "BIM Collaborate Pro delivers 83% faster model syncing (Designer Group case study)"
             }
           ],
           timeframe: "60 days",
@@ -922,39 +922,39 @@ export const generateSuccessOutcomes = (
           description: "Develop and enforce comprehensive CAD/BIM standards to ensure consistent deliverables, automate repetitive tasks, and maximize the value of your software investment.",
           targetMetrics: [
             {
-              metric: "Template Adoption",
-              current: score < 3 ? "Inconsistent" : "Partial",
-              target: "100% project compliance",
-              benchmark: "Organizations with enforced templates report 30% faster project setup"
+              metric: "Productivity Gains",
+              current: score < 3 ? "Inconsistent" : "Partial standards",
+              target: "20-50% improvement",
+              benchmark: "McKinsey: Standardization delivers 20-50% productivity gains across design teams"
             },
             {
-              metric: "Automation Level",
+              metric: "Daily Time Savings",
               current: bimDays > cadDays ? "BIM-capable" : "Manual processes",
-              target: "80% automated schedules/tagging",
-              benchmark: "IDEATE users report 50% reduction in documentation time"
+              target: "1 hour/person/day",
+              benchmark: "Proper templates save 1 hour per person per day ($1.38M/yr for 25-person firm)"
             },
             {
-              metric: "Deliverable Consistency",
-              current: score < 3 ? "Variable quality" : "Mostly consistent",
-              target: "Zero non-conformance",
-              benchmark: "ISO 19650 compliant firms achieve 95%+ deliverable acceptance"
+              metric: "Design Review Time",
+              current: score < 3 ? "2 weeks average" : "Several days",
+              target: "2 hours",
+              benchmark: "93% reduction in design review time (2 weeks → 2 hours with standards)"
             }
           ],
           roiBenchmarks: [
             {
-              label: "Documentation Time",
-              value: "25-50% faster",
-              industry: "Standardized BIM environments reduce CD production by 30% average"
+              label: "BIM Implementation ROI",
+              value: "634% average",
+              industry: "ASCE study: BIM implementations average 634% ROI across projects"
             },
             {
-              label: "Error Reduction",
-              value: "60-80%",
-              industry: "Automated standards checking reduces manual QA effort by 70%"
+              label: "Project Cost Reduction",
+              value: "Up to 20%",
+              industry: "Standardized BIM environments reduce project costs by up to 20%"
             },
             {
-              label: "Training Efficiency",
-              value: "40% faster onboarding",
-              industry: "New hires reach productivity 40% faster with documented standards"
+              label: "User Productivity Impact",
+              value: "82% positive",
+              industry: "82% of BIM users report very positive productivity impact from standards"
             }
           ],
           timeframe: "120 days",
@@ -970,39 +970,39 @@ export const generateSuccessOutcomes = (
           description: "Close skill gaps and maximize software utilization through targeted training, structured support, and continuous learning programs aligned to actual usage patterns.",
           targetMetrics: [
             {
-              metric: "Software Proficiency",
+              metric: "Training ROI",
               current: lowUsageUsers > 10 ? `${lowUsageUsers} users underutilizing` : `${lowUsageUsers} minor gaps`,
-              target: "90%+ team proficiency",
+              target: "634% average ROI",
+              benchmark: "ASCE study: BIM training implementations average 634% return on investment"
+            },
+            {
+              metric: "Productivity Increase",
+              current: `${utilizationRate}% utilization`,
+              target: "75-240% improvement",
               benchmark: "Trained teams show 75-240% productivity increase on modeled tasks"
             },
             {
-              metric: "License Utilization",
-              current: `${utilizationRate}% ratio`,
-              target: ">85% active utilization",
-              benchmark: "Optimized license pools achieve 90%+ utilization with Flex supplements"
-            },
-            {
-              metric: "Support Ticket Volume",
-              current: score < 3 ? "High/unknown" : "Moderate",
-              target: "25% reduction YoY",
-              benchmark: "Proactive training reduces support requests by 40% on average"
+              metric: "Non-Productive Time",
+              current: score < 3 ? "35% of workday" : "15-20%",
+              target: "<10%",
+              benchmark: "Structured training reduces non-productive time by 35%"
             }
           ],
           roiBenchmarks: [
             {
-              label: "Productivity per User",
-              value: "25-35% increase",
-              industry: "Certified professionals demonstrate 30% higher output than untrained peers"
+              label: "New Hire Productivity",
+              value: "40-50% faster",
+              industry: "Structured onboarding achieves 50% faster time-to-productivity for new hires"
             },
             {
-              label: "License Cost Optimization",
-              value: `$${flexSavings.toLocaleString()}/yr potential`,
-              industry: "Right-sized licensing typically saves 15-30% of subscription spend"
+              label: "License Cost Savings",
+              value: `$${flexSavings.toLocaleString()}/yr`,
+              industry: "Right-sized licensing with training saves 15-30% of subscription spend"
             },
             {
-              label: "Employee Retention",
+              label: "Staff Retention",
               value: "20% improvement",
-              industry: "Investment in training correlates with 20% higher technical staff retention"
+              industry: "Training investment correlates with 20% higher technical staff retention"
             }
           ],
           timeframe: "90 days",
@@ -1017,39 +1017,39 @@ export const generateSuccessOutcomes = (
           description: "Bridge the gap between design and construction with integrated digital delivery tools that connect office workflows to field operations, ensuring data continuity from concept to handover.",
           targetMetrics: [
             {
-              metric: "Design-to-Field Latency",
-              current: score < 3 ? "Days (manual handoff)" : "Hours",
-              target: "Real-time sync",
+              metric: "Field Productivity",
+              current: score < 3 ? "Manual processes" : "Partial digital",
+              target: "3x improvement",
+              benchmark: "CPPI case study: ACC Build delivers 3x productivity increase for field teams"
+            },
+            {
+              metric: "Drawing Distribution",
+              current: score < 3 ? "Days (manual)" : "Hours",
+              target: "75% faster",
               benchmark: "ACC Build users report 75% faster drawing distribution to field"
             },
             {
-              metric: "RFI Processing Time",
-              current: score < 3 ? "5-7 days average" : "2-3 days",
-              target: "<24 hours",
-              benchmark: "Digital RFI workflows reduce response time by 60%"
-            },
-            {
-              metric: "Punch List Efficiency",
+              metric: "Field Team Efficiency",
               current: score < 3 ? "Paper-based" : "Partial digital",
-              target: "100% mobile capture",
-              benchmark: "Mobile punch lists reduce closeout time by 40%"
+              target: "22% increase",
+              benchmark: "Connected field operations deliver 22% field productivity increase"
             }
           ],
           roiBenchmarks: [
             {
-              label: "Project Acceleration",
-              value: "5-10%",
-              industry: "Integrated delivery reduces overall project duration by 5-10%"
+              label: "Material Waste Reduction",
+              value: "25-40%",
+              industry: "Fabrication MES systems reduce material waste by 25-40%"
             },
             {
-              label: "Change Order Reduction",
-              value: "25-35%",
-              industry: "Connected workflows reduce field-originated change orders by 30%"
+              label: "Production Throughput",
+              value: "30% improvement",
+              industry: "Advance Workshop customers report 30% improvement in production throughput"
             },
             {
-              label: "Handover Efficiency",
-              value: "50% faster",
-              industry: "Digital handover packages reduce closeout admin by 50%"
+              label: "Construction Schedule",
+              value: "20% faster",
+              industry: "Integrated delivery with 4D simulation reduces construction time by 20%"
             }
           ],
           timeframe: "120 days",
