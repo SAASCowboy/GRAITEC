@@ -996,17 +996,6 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
             <span>Page 5 / 5</span>
         </div>
       </div>
-
-      {/* LP Calculator Button */}
-      <div className="flex justify-center py-8 print:hidden">
-        <Button 
-          size="lg"
-          className="bg-[#1E0F69] hover:bg-[#1E0F69]/90 text-white px-8 py-6 text-lg font-semibold rounded-lg shadow-lg"
-          onClick={() => window.open('https://www.graitec.com/lp-calculator', '_blank')}
-        >
-          GRAITEC LP Calculator
-        </Button>
-      </div>
     </div>
   );
 }

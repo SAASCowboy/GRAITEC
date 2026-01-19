@@ -12,7 +12,7 @@ import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator"
 import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
+import { Activity, Calculator, FileText, LayoutDashboard, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
@@ -222,6 +222,16 @@ export default function Dashboard() {
                 >
                     <FileText className="w-4 h-4" />
                     Report
+                </Button>
+                <Button 
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => window.open('https://www.graitec.com/lp-calculator', '_blank')}
+                    className="gap-2 bg-[#1E0F69] text-white hover:bg-[#1E0F69]/90 hover:text-white"
+                    data-testid="button-lp-calculator"
+                >
+                    <Calculator className="w-4 h-4" />
+                    GRAITEC LP Calculator
                 </Button>
             </div>
           )}
