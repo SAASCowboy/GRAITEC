@@ -400,13 +400,21 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
 
-               // Explicitly exclude specific non-flex products
+               // Explicitly exclude specific non-flex products (cloud services, utilities, etc.)
                const EXCLUDED_TERMS = [
                  'cloud model',
                  'cloud models',
+                 'cloud worksharing',
+                 'worksharing',
+                 'bim 360',
+                 'bim360',
+                 'collaborate',
+                 'docs',
+                 'acc -',
                  'acc - document management',
                  'acc - insight',
                  'acc - takeoff',
+                 'construction cloud',
                  'content catalog',
                  'desktop connector',
                  'takeoff',
@@ -422,7 +430,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'connector',
                  'performance',
                  'feedback',
-                 'dwg history'
+                 'dwg history',
+                 'drive',
+                 'rendering',
+                 'tandem',
+                 'forma',
+                 'insight'
                ];
                
                if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
