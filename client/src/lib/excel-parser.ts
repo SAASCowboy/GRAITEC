@@ -111,16 +111,21 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           subData.forEach((row: any) => {
             const qtyVal = getValue(row, ['Seats', 'Seat', 'Quantity', 'Qty']);
             const qty = Number(qtyVal);
-            const validQty = !isNaN(qty) ? qty : 1;
+            
+            // Extract subscription details first to check for Build Unlimited
+            const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
+            
+            // Treat "Build Unlimited" enterprise licenses (9999 seats) as 1 seat
+            const isBuildUnlimited = String(offeringName).toLowerCase().includes('build') && 
+                                     String(offeringName).toLowerCase().includes('unlimited') && 
+                                     qty === 9999;
+            const validQty = isBuildUnlimited ? 1 : (!isNaN(qty) ? qty : 1);
             
             if (!isNaN(qty)) {
-                totalAssets += qty;
+                totalAssets += isBuildUnlimited ? 1 : qty;
             } else {
                 totalAssets += 1;
             }
-
-            // Extract subscription details
-            const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
             const startDate = parseDate(getValue(row, ['start_date', 'Start Date', 'Term Start', 'Begin Date', 'Start', 'Contract Start', 'Subscription Start', 'StartDate']));
             const endDate = parseDate(getValue(row, ['end_date', 'End Date', 'Term End', 'Expiration', 'End', 'Contract End', 'Subscription End', 'Expiry', 'Renewal Date', 'EndDate']));
             
