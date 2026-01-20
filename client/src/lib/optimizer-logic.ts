@@ -1,5 +1,16 @@
 import type { AnalysisResult } from "@/lib/excel-parser";
 
+// ASA Premium Support tiered pricing
+// 1-10 users: $149/seat, 11-20 users: $1,490 flat, 21+: $1,490 + $298 per 10-seat tier
+export const calculateASATieredPrice = (seats: number): number => {
+  if (seats <= 0) return 0;
+  if (seats <= 10) return seats * 149;
+  if (seats <= 20) return 1490;
+  // 21+: $1,490 base + $298 per additional 10-seat tier
+  const additionalTiers = Math.ceil((seats - 20) / 10);
+  return 1490 + (additionalTiers * 298);
+};
+
 export const getUsageLevel = (usageMap: Record<string, number>, keywords: string[]) => {
   const usageKeys = Object.keys(usageMap).map(k => k.toLowerCase());
   const totalDays = usageKeys
@@ -644,7 +655,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Priority technical support",
           condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks', 'vault', 'advance']),
           type: "service",
-          price: 149 * Math.max(data.subscriptions.totalAssets || 1, 10),
+          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
           scoreRange: [1, 5] as [number, number]
         },
         {

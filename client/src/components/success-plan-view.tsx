@@ -31,7 +31,7 @@ import {
   Wand2
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { getOptimizerRecommendations, calculateSectionScore } from "@/lib/optimizer-logic";
+import { getOptimizerRecommendations, calculateSectionScore, calculateASATieredPrice } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 
 interface SuccessPlanViewProps {
@@ -49,6 +49,7 @@ interface SuccessPlanViewProps {
   onGeneratedMetricsChange: (metrics: {metric: string; target: string}[]) => void;
   userMetrics: {metric: string; target: string}[];
   onUserMetricsChange: (metrics: {metric: string; target: string}[]) => void;
+  seatCounts: Record<string, number>;
   generatedPhases: {
     phase: string;
     weeks: string;
@@ -302,7 +303,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, seatCounts, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
   const { toast } = useToast();
   const recommendations = getOptimizerRecommendations(data, userScores);
 
@@ -1063,7 +1064,9 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
                     <div className="text-sm text-slate-500 mt-1">{product.description}</div>
                     {product.price > 0 && (
                       <div className="text-sm font-medium text-[#EB9105] mt-2">
-                        ${product.price.toLocaleString()}/year
+                        ${product.text === 'GRAITEC ASA Premium Support' 
+                          ? calculateASATieredPrice(seatCounts[product.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                          : product.price.toLocaleString()}/year
                       </div>
                     )}
                   </div>

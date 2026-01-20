@@ -16,7 +16,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING, calculateASATieredPrice } from "@/lib/optimizer-logic";
 
 const CATEGORIES = [
   { key: "Model Management", icon: Database },
@@ -334,7 +334,9 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                            )}
                            <div className="flex items-center gap-2 flex-wrap">
                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
-                               ${rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
+                               ${rec.text === 'GRAITEC ASA Premium Support' 
+                                 ? calculateASATieredPrice(seatCounts[rec.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                                 : rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
                              </span>
                              {(rec.type === 'product' || rec.type === 'autodesk') && (() => {
                                const userInfo = getProductUserInfo(rec.text);
@@ -345,13 +347,13 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                  </span>
                                ) : null;
                              })()}
-                             {(rec.type === 'autodesk' || rec.type === 'product') && (
+                             {(rec.type === 'autodesk' || rec.type === 'product' || rec.text === 'GRAITEC ASA Premium Support') && (
                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                  <span className="text-[10px] text-slate-500">×</span>
                                  <input
                                    type="number"
                                    min="1"
-                                   value={seatCounts[rec.text] || 1}
+                                   value={seatCounts[rec.text] || (rec.text === 'GRAITEC ASA Premium Support' ? data.subscriptions.totalAssets || 10 : 1)}
                                    onChange={(e) => handleSeatCountChange(rec.text, parseInt(e.target.value) || 1)}
                                    className={`w-12 h-5 text-[10px] text-center border border-slate-300 rounded px-1 focus:outline-none ${rec.type === 'autodesk' ? 'focus:border-[#0696D7]' : 'focus:border-[#EB9105]'}`}
                                    data-testid={`seats-input-${rec.text.replace(/\s+/g, '-').toLowerCase()}`}

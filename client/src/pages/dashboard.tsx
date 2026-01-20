@@ -9,7 +9,7 @@ import { ReportView } from "@/components/report-view";
 import { SuccessPlanView } from "@/components/success-plan-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
-import { getOptimizerRecommendations } from "@/lib/optimizer-logic";
+import { getOptimizerRecommendations, calculateASATieredPrice } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
@@ -141,6 +141,10 @@ export default function Dashboard() {
                 if (rec.type === 'autodesk' || rec.type === 'product') {
                     const seats = seatCounts[rec.text] || 1;
                     total += rec.price * seats;
+                } else if (rec.text === "GRAITEC ASA Premium Support") {
+                    // Use tiered pricing for ASA based on seat count
+                    const seats = seatCounts[rec.text] || data.subscriptions.totalAssets || 10;
+                    total += calculateASATieredPrice(seats);
                 } else {
                     total += rec.price;
                 }
@@ -324,6 +328,7 @@ export default function Dashboard() {
                     onGeneratedMetricsChange={setGeneratedMetrics}
                     userMetrics={userMetrics}
                     onUserMetricsChange={setUserMetrics}
+                    seatCounts={seatCounts}
                     generatedPhases={generatedPhases}
                     onGeneratedPhasesChange={setGeneratedPhases}
                 />
@@ -341,6 +346,7 @@ export default function Dashboard() {
                     focusSubAreas={focusSubAreas}
                     generatedMetrics={generatedMetrics}
                     userMetrics={userMetrics}
+                    seatCounts={seatCounts}
                     generatedPhases={generatedPhases}
                 />
             )}

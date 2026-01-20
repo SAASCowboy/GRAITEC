@@ -1,5 +1,5 @@
 import { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes, calculateASATieredPrice } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
@@ -20,6 +20,7 @@ interface ReportViewProps {
   focusSubAreas: Set<string>;
   generatedMetrics: {metric: string; target: string}[];
   userMetrics: {metric: string; target: string}[];
+  seatCounts: Record<string, number>;
   generatedPhases: {
     phase: string;
     weeks: string;
@@ -154,7 +155,7 @@ function getMaturirtyLevel(score: number): string {
   return "Optimized";
 }
 
-export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, generatedPhases }: ReportViewProps) {
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, seatCounts, generatedPhases }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   
   const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
@@ -668,7 +669,9 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                                         <span className="font-medium text-slate-900 text-lg">{service.text}</span>
                                     </div>
                                     <span className="font-mono text-slate-600 bg-slate-200 px-2 py-1 rounded text-sm">
-                                        ${service.price?.toLocaleString()}
+                                        ${service.text === 'GRAITEC ASA Premium Support' 
+                                          ? calculateASATieredPrice(seatCounts[service.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                                          : (service.price?.toLocaleString() || '0')}
                                     </span>
                                 </div>
                                 <p className="text-slate-600 text-sm leading-relaxed pl-8">
