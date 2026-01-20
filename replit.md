@@ -87,6 +87,16 @@ Preferred communication style: Simple, everyday language.
 - Inventor: 8 | 3ds Max/Maya: 6 | Fusion 360: 2
 - InfraWorks: 16 | Navisworks: 9 | PowerMill: 47
 
+### ASA Premium Support Tiered Pricing
+- 1-10 users: $149/seat
+- 11-20 users: $1,490 flat
+- 21-30 users: $1,788 flat (+$298 per 10-seat tier)
+- Example: 43 users = $2,384
+
+### Enterprise License Handling
+- "Build Unlimited" subscriptions with 9999 quantity are treated as 1 seat
+- This affects total assets count and ASA pricing calculations
+
 ### Product Categorization
 - **3D Products**: Revit, Civil 3D, Inventor, Maya, 3ds Max, AutoCAD Architecture/MEP/Electrical/Map 3D, Plant 3D, InfraWorks, Navisworks, etc.
 - **2D Products**: AutoCAD LT, DWG TrueView, SketchBook, basic AutoCAD
