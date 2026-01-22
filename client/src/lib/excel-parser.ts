@@ -390,14 +390,18 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const flexCandidates: FlexCandidate[] = [];
           let highUsageCount = 0;
           
-          // Strict Allowlist for Flex Candidates (AutoCAD excluded)
+          // Allowlist for Flex-eligible products (includes AutoCAD for total usage calculation)
           const ALLOWED_PRODUCTS = [
+            'AutoCAD',
             'Civil 3D', 
             'Revit', 
             'Inventor', 
             'Navisworks',
             '3ds Max',
-            'Fusion'
+            'Fusion',
+            'Maya',
+            'InfraWorks',
+            'Plant 3D'
           ];
 
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
