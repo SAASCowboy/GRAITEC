@@ -378,6 +378,8 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const hasAdvanceWorkshop = _hasUsage(['advance workshop', 'mes']);
       const hasAdvanceSteel = _hasUsage(['advance steel']);
       const advanceSteelDays = _getDays(['advance steel']);
+      const hasMoldflow = _hasUsage(['moldflow']);
+      const moldflowDays = _getDays(['moldflow']);
 
       if (hasAdvanceWorkshop && hasCamTools) {
           score = 5;
@@ -385,6 +387,13 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           if (hasAdvanceSteel) {
             rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication capabilities.`;
           }
+          if (hasMoldflow) {
+            rationale += ` Moldflow simulation (**${moldflowDays} days**) validates plastic part designs before tooling.`;
+          }
+      }
+      else if (hasMoldflow) {
+          score = 4;
+          rationale = `**Moldflow simulation** is active (**${moldflowDays} days**). Plastic part designs are validated before tooling investment, reducing costly mold rework. Consider adding **CAM tools** to complete the design-to-manufacturing digital thread.`;
       }
       else if (hasCamTools) {
           score = 4;
@@ -975,6 +984,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "product",
           price: 980,
           scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "AutoCAD Plant 3D",
+          description: "Industrial plant and process design platform for oil & gas, chemical, and power generation. • P&ID Drafting: Create piping and instrumentation diagrams with PIP, ISA, ISO/DIN, JIS symbol libraries • Spec-Driven Design: Automated component selection based on ANSI/ASME B16 and DIN/ISO catalogs • 3D Piping Modeling: Rapid routing with industry-standard catalogs and parametric equipment templates • Auto Isometric Generation: Generate construction documentation directly from 3D models • Structural Modeling: AISC, CISC, DIN steel sections with stairs, ladders, and railings • Navisworks Integration: Clash detection and coordination with other disciplines • Cloud Collaboration: Real-time teamwork via Autodesk Docs • 74% faster than base AutoCAD for plant design tasks",
+          shortDescription: "Industrial plant design platform",
+          condition: !_hasUsage(['plant 3d', 'autocad plant']),
+          type: "autodesk",
+          price: 1900,
+          scoreRange: [1, 3] as [number, number]
         }
       ], "Data Management")
     },
@@ -1025,6 +1043,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 1700,
           scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Autodesk Upchain",
+          description: "Cloud-native PLM with rapid deployment for distributed teams. • Multi-CAD Support: Works with 23+ CAD programs including SolidWorks, Inventor, AutoCAD, Creo, NX, and Altium • Zero Implementation: Deploy in 14 days with no custom coding or complex configuration • Change Management: Configurable ECR/ECN workflows with impact analysis and approval routing • Supplier Collaboration: Secure portals for RFQs, specs, and document exchange without CAD licenses • BOM Management: Real-time multi-level BOMs with revision comparison • 2D/3D CAD Viewer: View and markup CAD files without native software • Version Control: Automatic tracking of who changed what, when, and why • Role-Based Pricing: $20-$150/user/month based on access level (Participant, Team, Professional)",
+          shortDescription: "Cloud PLM with rapid deployment",
+          condition: !_hasUsage(['upchain', 'fusion manage', 'plm 360']),
+          type: "autodesk",
+          price: 1800,
+          scoreRange: [1, 4] as [number, number]
         }
       ], "PLM")
     },
@@ -1077,9 +1104,9 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Autodesk Fusion 360",
-          description: "Integrated CAD/CAM/CAE platform for design through manufacturing. • Parametric Modeling: Full 3D CAD with assembly and drawing capabilities • CAM Machining: 2.5-axis to 5-axis milling, turning, and probing operations • Simulation: FEA stress analysis and motion studies • Generative Design: AI-driven topology optimization for weight reduction • Electronics: PCB design and 3D enclosure integration • Cloud Collaboration: Team access to designs from anywhere • Extension Options: Machining, Simulation, and Nesting add-ons available • Single platform eliminates file translation between design and manufacturing",
-          shortDescription: "Unified design and manufacturing",
+          text: "Autodesk Fusion 360 with HSMWorks",
+          description: "Integrated CAD/CAM/CAE platform with professional machining capabilities. • Parametric Modeling: Full 3D CAD with assembly and drawing capabilities • HSMWorks CAM: 2.5-axis to 5-axis simultaneous milling, turning, and mill-turn operations • Adaptive Clearing: High-efficiency roughing with constant tool engagement • Simulation: FEA stress analysis, motion studies, and full toolpath verification • Generative Design: AI-driven topology optimization for weight reduction • Electronics: PCB design and 3D enclosure integration • Cloud Collaboration: Team access to designs from anywhere • Post-Processor Library: Support for major CNC controller brands • Single platform eliminates file translation between design and manufacturing",
+          shortDescription: "Unified CAD/CAM/CAE platform",
           condition: !_hasUsage(['fusion']),
           type: "autodesk",
           price: 680,
@@ -1102,6 +1129,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 1990,
           scoreRange: [0, 6] as [number, number]
+        },
+        {
+          text: "Autodesk Moldflow",
+          description: "Plastic injection molding simulation for design validation and process optimization. • Fill Analysis: Visualize material flow, weld lines, and air traps before tooling • Cooling Optimization: Design conformal cooling channels to reduce cycle time • Warpage Prediction: Identify and correct distortion caused by uneven cooling or packing • Gate Location: Optimize injection point placement for balanced fill • Pack & Hold: Fine-tune packing pressure profiles for dimensional accuracy • Material Database: Thousands of thermoplastic grades with accurate processing data • DOE Studies: Automate design of experiments for process optimization • Reduces costly mold rework by validating designs before tooling investment",
+          shortDescription: "Injection molding simulation",
+          condition: _hasUsage(['inventor', 'fusion', 'solidworks']) && !_hasUsage(['moldflow']),
+          type: "autodesk",
+          price: 8760,
+          scoreRange: [1, 4] as [number, number]
         }
       ], "Construction Convergence")
     },

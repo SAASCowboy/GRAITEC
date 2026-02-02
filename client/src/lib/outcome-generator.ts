@@ -150,6 +150,11 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '35%', 
     action: 'integrated CAD/CAM platform' 
   },
+  'Autodesk Fusion 360 with HSMWorks': { 
+    metric: 'design-to-manufacturing timeline', 
+    improvement: '40%', 
+    action: 'integrated CAD/CAM/CAE platform' 
+  },
   'PowerPack for Advance Steel': { 
     metric: 'steel detailing time', 
     improvement: '40%', 
@@ -159,6 +164,36 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     metric: 'plant design documentation time', 
     improvement: '50%', 
     action: 'workflow automation tools' 
+  },
+  'AutoCAD Plant 3D': { 
+    metric: 'plant design productivity', 
+    improvement: '74%', 
+    action: 'spec-driven piping design' 
+  },
+  'Moldflow': { 
+    metric: 'mold rework costs', 
+    improvement: '50%', 
+    action: 'injection molding simulation' 
+  },
+  'Autodesk Moldflow': { 
+    metric: 'mold rework costs', 
+    improvement: '50%', 
+    action: 'injection molding simulation' 
+  },
+  'Upchain': { 
+    metric: 'PLM deployment time', 
+    improvement: '85%', 
+    action: 'cloud-native PLM adoption' 
+  },
+  'Autodesk Upchain': { 
+    metric: 'PLM deployment time', 
+    improvement: '85%', 
+    action: 'cloud-native PLM adoption' 
+  },
+  'HSMWorks': { 
+    metric: 'CAM programming time', 
+    improvement: '40%', 
+    action: 'integrated CAD/CAM workflows' 
   }
 };
 
