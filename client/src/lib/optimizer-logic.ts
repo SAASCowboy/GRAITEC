@@ -308,20 +308,33 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
 
     // MFG-specific categories
     case "Data Management":
+      const hasPlant3D = _hasUsage(['plant 3d', 'autocad plant']);
+      const plant3DDays = _getDays(['plant 3d', 'autocad plant']);
+      
       if (_hasUsage(['vault professional', 'vault plm'])) {
           score = 5;
           const days = _getDays(['vault professional', 'vault plm']);
           rationale = `**Enterprise-grade PDM/PLM** detected with **${days} days** of Vault Professional usage. Your team has established **robust version control**, lifecycle management, and BOM tracking. Data integrity and engineering change processes are well-managed with automated workflows.`;
+          if (hasPlant3D) {
+            rationale += ` Plant 3D usage (**${plant3DDays} days**) detected—**PowerPack for Plant 3D** would enhance ISO documentation and pipe support takeoffs.`;
+          }
       }
       else if (_hasUsage(['vault'])) {
           score = 3;
           const days = _getDays(['vault']);
           rationale = `**Basic PDM** is in use (**${days} days**), providing version control and file organization. Consider upgrading to Vault Professional with the **GRAITEC PowerPack for Vault** for advanced lifecycle management, automated PDF publishing, and property sync capabilities.`;
+          if (hasPlant3D) {
+            rationale += ` Plant 3D usage (**${plant3DDays} days**) detected—**PowerPack for Plant 3D** would automate isometric generation and data exports.`;
+          }
       }
-      else if (_hasUsage(['inventor', 'fusion'])) {
+      else if (_hasUsage(['inventor', 'fusion']) || hasPlant3D) {
           score = 2;
-          const days = _getDays(['inventor', 'fusion']);
-          rationale = `CAD tools are in use (**${days} days**) but **no formal PDM system** detected. This creates risks around version control, overwrites, and lost work. **Vault Professional Up & Ready** would establish proper data management with revision control and BOM management.`;
+          const cadDays = _getDays(['inventor', 'fusion']);
+          const totalDays = cadDays + plant3DDays;
+          rationale = `CAD tools are in use (**${totalDays} days**) but **no formal PDM system** detected. This creates risks around version control, overwrites, and lost work. **Vault Professional Up & Ready** would establish proper data management with revision control and BOM management.`;
+          if (hasPlant3D) {
+            rationale += ` **PowerPack for Plant 3D** would streamline equipment library management and ISO documentation.`;
+          }
       }
       else {
           score = 1;
@@ -363,15 +376,27 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const fusionDays = _getDays(['fusion']);
       const hasCamTools = _hasUsage(['powermill', 'featurecam', 'cam', 'hsm']);
       const hasAdvanceWorkshop = _hasUsage(['advance workshop', 'mes']);
+      const hasAdvanceSteel = _hasUsage(['advance steel']);
+      const advanceSteelDays = _getDays(['advance steel']);
 
       if (hasAdvanceWorkshop && hasCamTools) {
           score = 5;
           rationale = `**Full design-to-manufacturing integration** achieved. Advance Workshop MES combined with CAM tools creates a **seamless digital thread** from 3D design through CNC machining to shop floor execution.`;
+          if (hasAdvanceSteel) {
+            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication capabilities.`;
+          }
       }
       else if (hasCamTools) {
           score = 4;
           const days = _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
           rationale = `**CAM integration** is active (**${days} days**). Design-to-machining workflows are established. Adding **Advance Workshop** would complete the digital thread with shop floor scheduling, bundle management, and production tracking.`;
+          if (hasAdvanceSteel) {
+            rationale += ` **PowerPack for Advance Steel** would accelerate steel detailing with 60+ productivity tools.`;
+          }
+      }
+      else if (hasAdvanceSteel) {
+          score = 3;
+          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**). **PowerPack for Advance Steel** would add stairs/railings designer, advanced connections, and batch plotting to accelerate documentation. **GRAITEC CMS** would automate DSTV/NC1 output for direct machine fabrication.`;
       }
       else if (inventorLevel === 'High' || fusionLevel === 'High') {
           score = 3;
@@ -941,6 +966,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "product",
           price: 5880,
           scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Plant 3D",
+          description: "Productivity add-on streamlining process plant design workflows. • Manufacturer Reference System: Auto-reload vendor equipment models with update tracking • Data Manager Tool: Auto-populate line group values and isometric title blocks, eliminating manual entry • Export Supports: Generate pipe support takeoffs with dimensional data exported to Excel • Line Manager: Enhanced ISO sheet numbering with color scheme control and spool assignment • Copy Drawings: Reuse design data between projects and export to native AutoCAD for Revit import • Equipment Library Management: Streamline Inventor/SolidWorks/CATIA vendor model integration • Annual subscription—contact GRAITEC for pricing",
+          shortDescription: "Plant 3D workflow automation",
+          condition: _hasUsage(['plant 3d', 'autocad plant']),
+          type: "product",
+          price: 980,
+          scoreRange: [1, 4] as [number, number]
         }
       ], "Data Management")
     },
@@ -1023,6 +1057,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "product",
           price: 1800,
           scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Advance Steel",
+          description: "60+ advanced tools for steel detailing and fabrication. • Stairs & Railings Module: Single to multi-flight arrangements with plate/grating landings, open/closed stringers, cage ladders • Advanced Connections: Threaded rod, tube-to-tube, purlin, plates on profile, curved end plates • Platform Cover Creator: Auto-generate grating/plate covers with edge bolts • Easy Batch Plot: Token-based PDF naming with background plotting and DSD file creation • Transmission Tower Designer: Create complex tower frameworks with cage arrangements and bracing schemes • IGES/STEP Export: Send files to fabricators for moulds, pricing, and manufacturing • BIM Sync: Seamless model synchronization with Revit without data loss • Camera Creator: Manage multiple camera instances for documentation • Annual subscription—contact GRAITEC for pricing",
+          shortDescription: "Steel detailing productivity add-on",
+          condition: _hasUsage(['advance steel']),
+          type: "product",
+          price: 980,
+          scoreRange: [1, 4] as [number, number]
         },
         {
           text: "CAM Integration Assessment",

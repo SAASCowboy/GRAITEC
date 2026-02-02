@@ -149,6 +149,16 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     metric: 'design-to-manufacturing timeline', 
     improvement: '35%', 
     action: 'integrated CAD/CAM platform' 
+  },
+  'PowerPack for Advance Steel': { 
+    metric: 'steel detailing time', 
+    improvement: '40%', 
+    action: 'advanced detailing automation' 
+  },
+  'PowerPack for Plant 3D': { 
+    metric: 'plant design documentation time', 
+    improvement: '50%', 
+    action: 'workflow automation tools' 
   }
 };
 
