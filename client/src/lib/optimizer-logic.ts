@@ -1058,7 +1058,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           condition: true,
           type: "autodesk",
           price: 1990,
-          scoreRange: [1, 5] as [number, number]
+          scoreRange: [0, 6] as [number, number]
         }
       ], "Construction Convergence")
     },
