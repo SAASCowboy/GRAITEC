@@ -1179,6 +1179,222 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
           scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Essentials Training",
+          description: "Foundational training for electrical control design automation. • Project Management: Create and manage multi-sheet electrical projects with cross-referencing • Schematic Design: Insert ladder logic, power, and control components with automatic wire numbering • Component Insertion: Catalog-based symbol placement with automatic tagging and annotation • Wire Management: Intelligent wire routing with automatic conductor labeling and tracking • Panel Layout: Generate and link panel footprints from schematic symbols • Reports: Bill of Materials, wire from/to lists, terminal plans, and PLC I/O reports • Title Blocks: Customize project-wide title block data with auto-updating fields • 3-day instructor-led training with hands-on exercises using industry scenarios",
+          shortDescription: "Electrical design fundamentals",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "training",
+          price: 2100,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Intermediate Training",
+          description: "Advanced techniques for experienced electrical designers. • Circuit Builder: Create multi-phase circuits with automatic wire numbering and component tagging • Terminal Strips: Design multi-level terminals with jumper configuration and destination tracking • Custom Symbols: Create company-specific schematic and panel symbols with attributes • Catalog Database: Customize manufacturer catalog data and create new catalog entries • PLC I/O: Advanced programmable controller import/export with address assignment • Cross-Reference: Fine-tune component cross-referencing and contact lists • Dynamic Blocks: Create flexible symbols with parameter-driven behavior • 2-day intensive course building on Essentials knowledge",
+          shortDescription: "Advanced electrical techniques",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "training",
+          price: 1800,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Up and Ready",
+          description: "Complete implementation service for electrical design standardization. • Project Template Setup: Configure title blocks, wire styles, and drawing standards • Symbol Library Configuration: Set up component catalogs matching your vendors and standards • Wire Numbering Schemes: Configure automatic wire labeling matching plant conventions • Panel Layout Standards: Establish footprint libraries and spacing requirements • Report Templates: Customize BOM, wire lists, and terminal reports to your formats • Drawing Standards: Implement layer naming, line styles, and company-specific practices • User Training: Essentials training included for design team • 5-day engagement including setup, configuration, and knowledge transfer",
+          shortDescription: "Complete electrical design deployment",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "service",
+          price: 6500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Empower Up",
+          description: "Optimization service for mature electrical design teams. • Workflow Analysis: Identify bottlenecks in schematic creation and documentation • Symbol Library Optimization: Audit and streamline component catalogs • Report Customization: Create project-specific reports and export formats • Integration Assessment: Evaluate connections to PLM, ERP, and manufacturing systems • Automation Opportunities: Identify repetitive tasks for circuit builder automation • Standards Compliance: Review designs against IEC, NFPA, or JIC standards • Template Refinement: Update project templates based on lessons learned • Deliverable: Optimization roadmap with implementation priorities",
+          shortDescription: "Optimize electrical workflows",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "service",
+          price: 4500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Innovate",
+          description: "Strategic transformation for electrical design departments. • Digital Thread Analysis: Map data flow from electrical design through manufacturing and service • Multi-Discipline Coordination: Integrate electrical with mechanical and plant design workflows • Cloud Collaboration: Implement Autodesk Docs for distributed team access • Automation Strategy: Design rule-based circuit generation and report automation • Quality Assurance: Implement design validation and error-checking procedures • Knowledge Management: Capture tribal knowledge in reusable templates and standards • Change Process: Establish revision control and approval workflows • Strategic roadmap for electrical design excellence with phased implementation",
+          shortDescription: "Strategic electrical transformation",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "service",
+          price: 8500,
+          scoreRange: [4, 5] as [number, number]
+        },
+        {
+          text: "Inventor Essentials Training",
+          description: "Foundational 3D mechanical design training for new users. • Sketching Fundamentals: 2D sketch constraints, dimensions, and design intent • Part Modeling: Extrude, revolve, sweep, loft, and work features • Assembly Design: Placing components, constraints, and joints • Drawing Views: Creating and annotating production-quality drawings • Content Center: Using standard parts libraries and configurators • Basic Sheet Metal: Flat patterns and bend calculations • File Management: Best practices for organizing design data • 4-day instructor-led course with hands-on exercises",
+          shortDescription: "3D CAD fundamentals",
+          condition: _hasUsage(['inventor']),
+          type: "training",
+          price: 2400,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Inventor Intermediate Training",
+          description: "Advanced techniques for experienced Inventor users. • Frame Generator: Structural frame design with notches and end treatments • Tube and Pipe: Routed piping and tubing with fittings and reports • Cable and Harness: Electrical routing with wire lists and nail board drawings • Advanced Assembly: Positional representations, LOD, and assembly simplification • Design Accelerators: Bolted connections, gears, cams, and bearings • iProperties: Managing metadata and custom properties • Weldments: Weld symbols, preparations, and weld bead features • 3-day course building on Essentials knowledge",
+          shortDescription: "Advanced Inventor techniques",
+          condition: _hasUsage(['inventor']),
+          type: "training",
+          price: 2100,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Inventor Productivity Training",
+          description: "Automation and efficiency training for power users. • iLogic: Rule-based design automation and configuration • Design Automation: Parameter-driven families and variants • iCopy: Reusing design patterns across assemblies • Custom Content Center: Creating and managing company-specific libraries • Drawing Automation: Rule-driven annotation and view creation • External Data: Linking Excel spreadsheets and databases to designs • API Introduction: Understanding Inventor's customization capabilities • 2-day course focused on reducing repetitive design tasks",
+          shortDescription: "Design automation mastery",
+          condition: _hasUsage(['inventor']),
+          type: "training",
+          price: 1800,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Inventor Up and Ready",
+          description: "Complete Inventor deployment for new implementations. • Template Configuration: Drawing borders, title blocks, and company standards • iProperties Setup: Configure custom properties for BOM and PDM integration • Content Center: Set up company-specific standard parts and configurations • Styles and Standards: Configure dimension, text, and annotation styles • Drawing Standards: Establish company-specific drawing conventions • Material Library: Configure material database with company specifications • Project File Setup: Configure paths, workspaces, and file locations • Includes Essentials Training for design team",
+          shortDescription: "Complete Inventor deployment",
+          condition: _hasUsage(['inventor']),
+          type: "service",
+          price: 5500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Inventor Empower Up",
+          description: "Optimization service for established Inventor environments. • Workflow Audit: Analyze current design processes for bottlenecks • Template Optimization: Refine drawing templates and iProperties configuration • iLogic Development: Create custom automation rules for repetitive tasks • Content Center Enhancement: Expand and optimize standard parts libraries • Performance Tuning: Optimize large assembly handling and graphics settings • Integration Review: Assess PDM and downstream system connections • Best Practices: Implement naming conventions and folder structures • Deliverable: Optimization report with prioritized improvements",
+          shortDescription: "Optimize Inventor workflows",
+          condition: _hasUsage(['inventor']),
+          type: "service",
+          price: 4500,
+          scoreRange: [3, 4] as [number, number]
+        },
+        {
+          text: "Inventor Innovate",
+          description: "Strategic transformation for advanced manufacturing design. • Digital Twin Strategy: Connect Inventor models to IoT and simulation systems • Generative Design: Implement AI-driven topology optimization workflows • Simulation Integration: Connect Nastran and CFD for virtual product testing • Model-Based Definition: Transition from drawings to annotated 3D models • Factory Layout: Integrate with Factory Design Utilities for layout optimization • Cloud Workflows: Implement Fusion 360 collaboration for distributed teams • Manufacturing Integration: Connect design to CAM and CNC systems • Strategic roadmap for design excellence",
+          shortDescription: "Strategic design transformation",
+          condition: _hasUsage(['inventor']),
+          type: "service",
+          price: 9500,
+          scoreRange: [4, 5] as [number, number]
+        },
+        {
+          text: "Vault Basic User Training",
+          description: "Essential PDM training for Vault Basic users. • Vault Interface: Navigate folders, search, and access files • Check In/Out: Version control workflow and conflict resolution • Lifecycle States: Understand WIP, review, and released states • File Properties: Viewing and editing metadata • Search: Find files by name, property, or content • Revision History: Access previous versions and compare changes • Integration: Using Vault from within AutoCAD and Inventor • 1-day instructor-led training for design team members",
+          shortDescription: "PDM user fundamentals",
+          condition: _hasUsage(['vault']),
+          type: "training",
+          price: 1200,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Vault Professional with Numbering Up and Ready",
+          description: "Vault Professional deployment with automated part numbering. • Numbering Schemes: Configure category-based sequential numbering • Number Generation: Automatic part number assignment on lifecycle promotion • Category Setup: Organize files by type with category-specific properties • Naming Conventions: Enforce file naming standards with validation rules • Property Mapping: Auto-populate iProperties from Vault categories • Search Configuration: Set up quick-find and saved searches for fast retrieval • Standard Up and Ready: Includes lifecycle, permissions, and integration setup • Ideal for teams transitioning from manual numbering systems",
+          shortDescription: "PDM with auto-numbering",
+          condition: !_hasUsage(['vault professional']),
+          type: "service",
+          price: 9500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Vault Professional with Data Loading",
+          description: "Vault deployment including migration of existing design data. • Data Assessment: Analyze existing file structures and identify migration scope • Folder Structure: Design optimal Vault folder hierarchy • Bulk Loading: Import existing CAD files with metadata preservation • Property Mapping: Transfer file properties and metadata to Vault format • Reference Resolution: Repair broken links and consolidate assemblies • Quality Verification: Validate migrated data for completeness and accuracy • Cleanup: Remove duplicates and obsolete files during migration • Includes standard Vault Professional Up and Ready configuration",
+          shortDescription: "PDM deployment with data migration",
+          condition: !_hasUsage(['vault professional']),
+          type: "service",
+          price: 12500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Vault Professional ECO Empower Up",
+          description: "Implement engineering change order workflows in Vault. • Change Order Setup: Configure ECO form fields and workflow stages • Item Master: Establish released item management with revision control • Impact Analysis: Set up where-used tracking for change assessment • Approval Workflows: Configure multi-stage approvals with notifications • Effectivity Dating: Manage revision cut-in dates for production • Integration: Connect ECO process to ERP and MRP systems • Reporting: Create change history and approval tracking reports • 3-day engagement including training and configuration",
+          shortDescription: "Engineering change management",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 6500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Vault Professional Items Empower Up",
+          description: "Implement item-based BOM management in Vault Professional. • Item Master Setup: Configure item categories and properties • BOM Extraction: Automatic BOM generation from assembly structures • BOM Comparison: Track changes between assembly revisions • ERP Integration: Connect Vault items to ERP material masters • Where-Used Analysis: Track item usage across all assemblies • Revision Management: Implement item-level revision control • Reporting: Create BOM reports in multiple formats • 3-day engagement for teams ready to move beyond file-based management",
+          shortDescription: "Item and BOM management",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 6500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Vault Health Check",
+          description: "Comprehensive audit of your Vault environment. • Server Health: Database performance, disk space, and backup verification • Configuration Review: Lifecycle states, permissions, and property mappings • Data Quality: Orphaned files, broken references, and duplicate detection • Usage Analysis: User activity patterns and adoption metrics • Security Audit: Permission inheritance and access control review • Performance Tuning: Identify and resolve slow search and access issues • Best Practice Gaps: Compare configuration against GRAITEC recommendations • Deliverable: Health report with prioritized remediation plan",
+          shortDescription: "Vault environment audit",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 3500,
+          scoreRange: [2, 5] as [number, number]
+        },
+        {
+          text: "Vault Upgrade Service",
+          description: "Managed upgrade to latest Vault version with minimal disruption. • Pre-Upgrade Assessment: Compatibility check and customization inventory • Database Backup: Complete backup with verified restore capability • Test Migration: Upgrade in test environment with user validation • Customization Update: Migrate custom behaviors, reports, and integrations • Client Deployment: Coordinate workstation updates across user base • Post-Upgrade Testing: Verify all workflows function correctly • Rollback Plan: Documented recovery procedure if issues arise • Includes 30 days post-upgrade support",
+          shortDescription: "Managed Vault upgrade",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 5500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Vault Professional with Fusion Manage Innovate",
+          description: "Strategic integration connecting PDM to cloud PLM for extended enterprise. • Architecture Design: Define data flow between desktop PDM and cloud PLM • Connector Configuration: Set up bi-directional sync of items and BOMs • Workspace Design: Create Fusion Manage workspaces for change, quality, and supplier management • Process Mapping: Align Vault lifecycle to Fusion Manage workflows • User Training: Role-based training for engineering, purchasing, and management • Change Management: Implement org-change approach for PLM adoption • Ongoing Support: 90-day hypercare period post go-live • Strategic engagement for organizations scaling beyond engineering",
+          shortDescription: "PDM to cloud PLM integration",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 18500,
+          scoreRange: [4, 5] as [number, number]
+        },
+        {
+          text: "Plant 3D User Essentials Training",
+          description: "Comprehensive training for Plant 3D designers and modelers. • Project Setup: Configure project properties, P&ID standards, and folder structure • P&ID Creation: Insert equipment, instruments, and lines with intelligent tagging • 3D Modeling: Route piping, place equipment, and create structural elements • Spec-Driven Design: Use piping specifications for automated component selection • Isometric Generation: Create fabrication isometrics with bill of materials • Orthographic Views: Generate plans, sections, and elevations from 3D model • Collaboration: Work with multiple users on cloud-hosted projects • 4-day instructor-led training with hands-on exercises",
+          shortDescription: "Plant design fundamentals",
+          condition: _hasUsage(['plant 3d', 'autocad plant']),
+          type: "training",
+          price: 2800,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Plant 3D P&ID Administrator Training",
+          description: "Advanced training for P&ID project administrators. • Symbol Library: Create and manage custom P&ID symbols • Tag Formats: Configure intelligent tagging schemes for equipment and instruments • Data Manager: Synchronize P&ID data with external databases and specifications • Validation Rules: Implement design rules for standards compliance • Report Templates: Customize data export formats for engineering deliverables • Tool Palette Configuration: Organize symbols and components for user efficiency • Project Templates: Create reusable project structures • 3-day course for users managing P&ID standards and libraries",
+          shortDescription: "P&ID administration mastery",
+          condition: _hasUsage(['plant 3d', 'autocad plant']),
+          type: "training",
+          price: 2400,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Plant 3D with BIM Collaborate Pro Up and Ready",
+          description: "Cloud-connected Plant 3D implementation for distributed teams. • Project Setup: Configure cloud-hosted projects with role-based access • P&ID Standards: Implement symbol libraries and tag formats • Piping Specifications: Configure spec-driven component selection • Collaboration Workflows: Set up check-in/check-out and conflict resolution • Isometric Configuration: Customize fabrication isometric styles and outputs • Integration: Connect with Navisworks for coordination and clash detection • Includes User Training for design team • 8-day engagement for cloud-first plant design",
+          shortDescription: "Cloud plant design deployment",
+          condition: _hasUsage(['plant 3d', 'autocad plant']),
+          type: "service",
+          price: 14500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Plant Roadmap Workshop",
+          description: "Strategic assessment for plant and process design organizations. • Current State Analysis: Document existing tools, workflows, and pain points • Maturity Assessment: Benchmark against industry best practices • Technology Evaluation: Assess fit of Plant 3D, BIM Collaborate, and supporting tools • Integration Opportunities: Identify connections to engineering databases and EPC workflows • Training Gaps: Assess team skills and develop learning roadmap • Implementation Phases: Prioritize improvements with ROI projections • Deliverable: 3-year digital transformation roadmap for plant engineering • 2-day facilitated workshop with key stakeholders",
+          shortDescription: "Plant engineering strategy",
+          condition: _hasUsage(['plant 3d', 'autocad plant']) || _hasUsage(['autocad']),
+          type: "service",
+          price: 5500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Plant 3D Content Services",
+          description: "Custom piping component and equipment catalog development. • Spec Analysis: Review your piping specifications and catalog requirements • Component Modeling: Create parametric 3D components matching manufacturer data • Catalog Integration: Add components to Plant 3D spec catalogs • Equipment Templates: Develop parametric equipment models for common vendors • Validation Testing: Verify component behavior in routing and isometric generation • Documentation: Provide maintenance guides for ongoing catalog updates • Priced per component family with volume discounts available",
+          shortDescription: "Custom catalog development",
+          condition: _hasUsage(['plant 3d', 'autocad plant']),
+          type: "service",
+          price: 4500,
+          scoreRange: [2, 4] as [number, number]
         }
       ], "Support and Training")
     },

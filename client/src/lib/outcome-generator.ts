@@ -194,6 +194,131 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     metric: 'CAM programming time', 
     improvement: '40%', 
     action: 'integrated CAD/CAM workflows' 
+  },
+  'AutoCAD Electrical Essentials Training': { 
+    metric: 'electrical design proficiency', 
+    improvement: '50%', 
+    action: 'structured skills development' 
+  },
+  'AutoCAD Electrical Up and Ready': { 
+    metric: 'electrical design standardization', 
+    improvement: '60%', 
+    action: 'template and library deployment' 
+  },
+  'AutoCAD Electrical Empower Up': { 
+    metric: 'electrical workflow efficiency', 
+    improvement: '35%', 
+    action: 'process optimization' 
+  },
+  'Inventor Essentials Training': { 
+    metric: '3D design proficiency', 
+    improvement: '45%', 
+    action: 'foundational skills training' 
+  },
+  'Inventor Up and Ready': { 
+    metric: 'design standardization', 
+    improvement: '55%', 
+    action: 'template deployment' 
+  },
+  'Inventor Empower Up': { 
+    metric: 'design automation', 
+    improvement: '40%', 
+    action: 'iLogic rule development' 
+  },
+  'Inventor Innovate': { 
+    metric: 'design-to-manufacturing cycle', 
+    improvement: '50%', 
+    action: 'digital transformation' 
+  },
+  'Vault Basic User Training': { 
+    metric: 'PDM adoption rate', 
+    improvement: '70%', 
+    action: 'user onboarding' 
+  },
+  'Vault Professional with Numbering': { 
+    metric: 'part number consistency', 
+    improvement: '95%', 
+    action: 'automated numbering' 
+  },
+  'Vault Professional ECO Empower Up': { 
+    metric: 'ECO cycle time', 
+    improvement: '45%', 
+    action: 'change workflow automation' 
+  },
+  'Vault Health Check': { 
+    metric: 'PDM system performance', 
+    improvement: '30%', 
+    action: 'environment optimization' 
+  },
+  'Plant 3D User Essentials Training': { 
+    metric: 'plant design proficiency', 
+    improvement: '50%', 
+    action: 'structured training' 
+  },
+  'Plant 3D with BIM Collaborate Pro Up and Ready': { 
+    metric: 'collaborative plant design', 
+    improvement: '60%', 
+    action: 'cloud-connected deployment' 
+  },
+  'Plant Roadmap Workshop': { 
+    metric: 'strategic alignment', 
+    improvement: '40%', 
+    action: 'transformation planning' 
+  },
+  'AutoCAD Electrical Intermediate Training': { 
+    metric: 'electrical design capability', 
+    improvement: '35%', 
+    action: 'advanced techniques training' 
+  },
+  'AutoCAD Electrical Innovate': { 
+    metric: 'electrical design digital thread', 
+    improvement: '55%', 
+    action: 'strategic transformation' 
+  },
+  'Inventor Intermediate Training': { 
+    metric: 'advanced modeling skills', 
+    improvement: '40%', 
+    action: 'frame and routing training' 
+  },
+  'Inventor Productivity Training': { 
+    metric: 'design automation capability', 
+    improvement: '50%', 
+    action: 'iLogic automation training' 
+  },
+  'Vault Professional with Numbering Up and Ready': { 
+    metric: 'part number consistency', 
+    improvement: '95%', 
+    action: 'automated numbering deployment' 
+  },
+  'Vault Professional with Data Loading': { 
+    metric: 'legacy data accessibility', 
+    improvement: '80%', 
+    action: 'data migration services' 
+  },
+  'Vault Professional Items Empower Up': { 
+    metric: 'BOM management efficiency', 
+    improvement: '45%', 
+    action: 'item-based workflows' 
+  },
+  'Vault Upgrade Service': { 
+    metric: 'system currency', 
+    improvement: '100%', 
+    action: 'managed version upgrade' 
+  },
+  'Vault Professional with Fusion Manage Innovate': { 
+    metric: 'enterprise PLM integration', 
+    improvement: '60%', 
+    action: 'PDM to cloud PLM connection' 
+  },
+  'Plant 3D P&ID Administrator Training': { 
+    metric: 'P&ID administration capability', 
+    improvement: '45%', 
+    action: 'symbol library management training' 
+  },
+  'Plant 3D Content Services': { 
+    metric: 'catalog completeness', 
+    improvement: '70%', 
+    action: 'custom component development' 
   }
 };
 
