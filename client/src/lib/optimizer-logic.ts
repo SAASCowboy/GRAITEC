@@ -932,6 +932,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 595,
           scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "GRAITEC FileSync",
+          description: "Automated file synchronization between Vault and external systems. Keep project files, drawings, and documents in sync across platforms. Reduces manual file management and ensures teams always access current data.",
+          shortDescription: "Multi-platform file synchronization",
+          condition: true,
+          type: "product",
+          price: 1200,
+          scoreRange: [1, 5] as [number, number]
         }
       ], "Data Management")
     },
@@ -1041,6 +1050,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 4280,
           scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Autodesk ACC Build",
+          description: "Cloud-based construction management platform connecting design to fabrication. Real-time collaboration between engineering and shop floor teams. Track RFIs, submittals, and production status from design through installation.",
+          shortDescription: "Design-to-fabrication collaboration",
+          condition: true,
+          type: "autodesk",
+          price: 1990,
+          scoreRange: [1, 5] as [number, number]
         }
       ], "Construction Convergence")
     },
