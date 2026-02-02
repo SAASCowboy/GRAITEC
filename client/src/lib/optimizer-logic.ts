@@ -908,7 +908,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Vault",
-          description: "20+ productivity tools for Vault automation. Property sync, automated PDF publishing, batch editing, BOM comparison, and advanced reporting. Automates repetitive admin tasks while improving data governance.",
+          description: "20+ productivity tools for Vault automation. • Property Sync: Automatic metadata population from CAD files • PDF Publisher: Batch generate PDFs with watermarks on lifecycle transitions • BOM Compare: Side-by-side assembly comparison with visual diff • Batch Editor: Mass update properties across thousands of files • Advanced Reporting: Custom reports with scheduling and email delivery • 40% reduction in administrative overhead • Automates repetitive tasks while ensuring data governance compliance",
           shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
           type: "product",
@@ -917,7 +917,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Optimization Workshop",
-          description: "Deep-dive into your Vault implementation to identify workflow bottlenecks. Analyze lifecycle states, review properties, audit search configurations, and deliver a prioritized action plan.",
+          description: "Deep-dive analysis of your Vault implementation to identify workflow bottlenecks and optimization opportunities. • Lifecycle State Review: Audit state transitions, permissions, and automation triggers • Property Analysis: Identify redundant/missing properties affecting search and reporting • Search Configuration: Optimize saved searches and quick-find parameters • Workflow Efficiency: Streamline approval routing and notification rules • Data Quality Assessment: Find orphaned files, broken links, and inconsistent metadata • Deliverable: Prioritized action plan with implementation roadmap • Average 54% reduction in file search time post-optimization",
           shortDescription: "Optimize existing Vault workflows",
           condition: _hasUsage(['vault']),
           type: "service",
@@ -926,7 +926,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Vault Professional",
-          description: "Enterprise PDM for CAD/engineering files. Version control, lifecycle management, BOM tracking, and multi-site synchronization. Foundation for manufacturing data management.",
+          description: "Enterprise PDM for CAD/engineering files. • Version Control: Check-in/check-out with full revision history and rollback • Lifecycle Management: Configurable states (WIP→Review→Released→Obsolete) with approval workflows • BOM Management: Automatic Bill of Materials extraction from CAD assemblies • Multi-site Sync: Replicate data across distributed engineering teams • Inventor/AutoCAD Integration: Native file references, visualization, and property mapping • Search & Retrieval: Find files 54% faster with category-based properties • Foundation for manufacturing data management with upgrade path to Vault PLM",
           shortDescription: "Enterprise PDM solution",
           condition: !_hasUsage(['vault']),
           type: "autodesk",
@@ -935,7 +935,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC FileSync",
-          description: "Automated file synchronization between Vault and external systems. Keep project files, drawings, and documents in sync across platforms. Reduces manual file management and ensures teams always access current data.",
+          description: "Automated file synchronization between Vault and external systems. • Bi-directional Sync: Keep Vault files synchronized with SharePoint, network drives, or cloud storage • Scheduled Jobs: Automatic sync on lifecycle transitions or time-based schedules • Selective Replication: Choose folders, file types, or lifecycle states to synchronize • Conflict Resolution: Intelligent handling of simultaneous edits with audit logging • External Collaboration: Share released documents with customers/suppliers without Vault access • Real-time Notifications: Alert stakeholders when synced files change • Reduces manual file management by 70% and ensures teams always access current data",
           shortDescription: "Multi-platform file synchronization",
           condition: true,
           type: "product",
@@ -949,7 +949,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Fusion Manage Implementation",
-          description: "Cloud PLM deployment connecting your entire product lifecycle. Configure change management (ECR/ECO), supplier collaboration portals, quality workflows, and NPI processes. Integrates with Vault for seamless PDM-to-PLM connectivity.",
+          description: "Cloud PLM deployment connecting your entire product lifecycle. • Change Management: Configure ECR/ECO workflows with impact analysis and approval routing • Supplier Portals: Secure external collaboration for quotes, specs, and document exchange • Quality Workflows: CAPA, NCR, and defect tracking with automated escalation • NPI Processes: Phase-gate new product introduction with milestone tracking • Vault Integration: Bi-directional sync of items, BOMs, and neutral files • Custom Workspaces: Tailored dashboards for engineering, purchasing, and management • 40% reduction in ECO cycle time • Average 6-8 week implementation timeline",
           shortDescription: "Cloud PLM deployment and configuration",
           condition: !_hasUsage(['fusion manage', 'plm 360']),
           type: "service",
@@ -958,7 +958,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Connector Setup",
-          description: "Native integration between Vault Professional and Fusion Manage. Automatic synchronization of items, BOMs, and neutral-format files with bi-directional data flow.",
+          description: "Native integration between Vault Professional and Fusion Manage. • Automatic Item Creation: Push Vault items to PLM on lifecycle promotion • BOM Synchronization: Keep engineering and manufacturing BOMs aligned • Neutral Format Export: Automatic STEP/PDF generation for downstream consumers • Bi-directional Updates: Changes in PLM reflect back to Vault metadata • Mapping Configuration: Custom field mapping between systems • Conflict Management: Rules-based handling of simultaneous updates • Eliminates manual data entry between PDM and PLM systems",
           shortDescription: "Connect Vault PDM to cloud PLM",
           condition: _hasUsage(['vault']),
           type: "service",
@@ -967,7 +967,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "PLM Change Management Training",
-          description: "Comprehensive training on ECR/ECO workflows, impact analysis, approval routing, and supplier collaboration. Learn to configure automated notifications and build custom dashboards.",
+          description: "Comprehensive training on ECR/ECO workflows and PLM best practices. • ECR Creation: Initiate change requests with proper categorization and urgency • Impact Analysis: Trace affected items, assemblies, and downstream processes • Approval Routing: Configure multi-level approvals with escalation rules • Effectivity Dating: Manage phase-in/phase-out of revisions • Supplier Collaboration: Share changes with vendors and track acknowledgment • Dashboard Building: Create role-specific views for engineering and management • Hands-on exercises with real manufacturing scenarios",
           shortDescription: "Master PLM change workflows",
           condition: _hasUsage(['fusion manage', 'plm 360', 'vault']),
           type: "training",
@@ -976,7 +976,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Fusion Manage",
-          description: "Cloud PLM for distributed product teams. Change management, BOM management, NPI workflows, supplier collaboration, and quality tracking. $93/user/month subscription.",
+          description: "Cloud PLM for distributed product teams. • Change Management: Full ECR/ECO workflow with configurable approval matrices • BOM Management: Multi-level BOMs with revision comparison and where-used analysis • NPI Workflows: Phase-gate processes with milestone tracking and task assignments • Supplier Collaboration: Secure portals for RFQs, specs, and document exchange • Quality Tracking: CAPA, NCR, and defect management with root cause analysis • Mobile Access: Review and approve changes from anywhere • Vault Integration: Native connector for PDM-to-PLM data flow • $93/user/month subscription",
           shortDescription: "Cloud-based product lifecycle management",
           condition: !_hasUsage(['fusion manage', 'plm 360']),
           type: "autodesk",
@@ -999,7 +999,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "GRAITEC CMS (CAD to Machine)",
-          description: "Convert CAD files directly to CNC machine code (DSTV/NC1 format). Supports Inventor, SolidWorks, AutoCAD, and MBS exports. Eliminate manual programming and reduce machining errors.",
+          description: "Convert CAD files directly to CNC machine code. • Multi-format Support: Process Inventor, SolidWorks, AutoCAD, Advance Steel, and MBS files • DSTV/NC1 Output: Industry-standard formats for steel fabrication equipment • Automatic Nesting: Optimize material usage with intelligent part placement • Machine Library: Pre-configured post-processors for major CNC manufacturers • Batch Processing: Queue multiple parts for overnight NC generation • Visual Verification: 3D preview of toolpaths before machine output • 50% reduction in CNC programming time • Eliminate manual programming errors and reduce scrap",
           shortDescription: "CAD to CNC automation",
           condition: _hasUsage(['inventor', 'autocad', 'solidworks']),
           type: "product",
@@ -1008,7 +1008,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC Advance Workshop",
-          description: "Manufacturing Execution System (MES) for steel, rebar, or precast fabrication. Manage production from design through shop floor with bundle management, scheduling, and tracking.",
+          description: "Manufacturing Execution System (MES) for steel, rebar, or precast fabrication. • Bundle Management: Organize parts into logical production groups by assembly or shipping sequence • Production Scheduling: Visual Gantt charts with drag-and-drop job sequencing • Real-time Tracking: Barcode/RFID scanning for work-in-progress visibility • Machine Integration: Direct connection to saws, drills, and plasma cutters • Quality Checkpoints: In-process inspection with photo documentation • Shipping & Logistics: Truck loading optimization and delivery tracking • Report Generation: Production KPIs, material utilization, and labor efficiency • 25% improvement in shop floor throughput",
           shortDescription: "Shop floor MES platform",
           condition: _hasUsage(['advance steel', 'inventor', 'revit']),
           type: "product",
@@ -1017,7 +1017,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC PowerPack for Inventor",
-          description: "Hundreds of productivity tools for Inventor. Accelerate modeling, improve workflows, and automate repetitive tasks. Frame generators, sheet metal tools, and BOM management.",
+          description: "Hundreds of productivity tools for Inventor. • Frame Generator Extensions: Additional profiles, miters, and connection types • Sheet Metal Tools: Advanced unfold, corner relief, and flat pattern export • BOM Management: Multi-level BOM with custom columns and Excel export • Batch Operations: Mass file operations, property updates, and exports • Drawing Automation: Auto-dimensioning, balloon placement, and revision tables • iProperty Tools: Bulk edit and synchronize properties across assemblies • File Utilities: Find/replace, purge unused, and file cleanup • 30% productivity improvement on typical design tasks",
           shortDescription: "Inventor productivity add-on",
           condition: _hasUsage(['inventor']),
           type: "product",
@@ -1026,7 +1026,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "CAM Integration Assessment",
-          description: "Evaluate your design-to-manufacturing workflow and identify opportunities for CAM integration. Review current toolpath generation, machine utilization, and NC programming efficiency.",
+          description: "Evaluate your design-to-manufacturing workflow and identify CAM integration opportunities. • Current State Analysis: Map existing toolpath generation and NC programming processes • Machine Utilization Review: Analyze spindle time, setup efficiency, and idle periods • Software Evaluation: Assess CAM tool capabilities vs. manufacturing requirements • Skills Assessment: Identify programmer competency gaps and training needs • Integration Opportunities: Find automation points between CAD models and machining • ROI Projection: Calculate payback for CAM software and training investments • Deliverable: Prioritized roadmap with implementation timeline",
           shortDescription: "Evaluate CAM workflow optimization",
           condition: _hasUsage(['inventor', 'fusion']),
           type: "service",
@@ -1035,7 +1035,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Fusion 360",
-          description: "Integrated CAD/CAM/CAE platform. Design, simulate, and manufacture in one tool. 2.5-axis to 5-axis milling, turning, and generative design.",
+          description: "Integrated CAD/CAM/CAE platform for design through manufacturing. • Parametric Modeling: Full 3D CAD with assembly and drawing capabilities • CAM Machining: 2.5-axis to 5-axis milling, turning, and probing operations • Simulation: FEA stress analysis and motion studies • Generative Design: AI-driven topology optimization for weight reduction • Electronics: PCB design and 3D enclosure integration • Cloud Collaboration: Team access to designs from anywhere • Extension Options: Machining, Simulation, and Nesting add-ons available • Single platform eliminates file translation between design and manufacturing",
           shortDescription: "Unified design and manufacturing",
           condition: !_hasUsage(['fusion']),
           type: "autodesk",
@@ -1044,7 +1044,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk PowerMill",
-          description: "Advanced CAM software for complex 5-axis machining. High-speed and efficient toolpaths for molds, dies, and aerospace parts.",
+          description: "Advanced CAM software for complex 5-axis machining. • High-Speed Machining: Optimized toolpaths for maximum material removal rates • 5-Axis Strategies: Swarf, flowline, and projection finishing for complex surfaces • Collision Avoidance: Automatic tool and holder interference detection • Robot Machining: Program 6+ axis industrial robots for large-scale parts • Electrode Manufacturing: Specialized EDM electrode workflows • Verification: Full machine simulation with G-code backplot • Post-Processor Library: Support for major CNC controller brands • Ideal for molds, dies, aerospace, and automotive tooling",
           shortDescription: "Advanced 5-axis CAM",
           condition: !_hasUsage(['powermill']),
           type: "autodesk",
@@ -1053,7 +1053,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk ACC Build",
-          description: "Cloud-based construction management platform connecting design to fabrication. Real-time collaboration between engineering and shop floor teams. Track RFIs, submittals, and production status from design through installation.",
+          description: "Cloud-based construction management platform connecting design to fabrication. • RFI Management: Streamlined request for information with automatic routing • Submittal Tracking: Manage shop drawings, samples, and approval workflows • Issue Management: Field issues with photo documentation and GPS location • Daily Logs: Digital reports with weather, labor, equipment, and progress notes • Photo Documentation: Organized project photos with markup and comparison • Meeting Minutes: Collaborative agenda and action item tracking • Cost Management: Track budget, change orders, and commitments • Real-time collaboration between engineering and shop floor teams",
           shortDescription: "Design-to-fabrication collaboration",
           condition: true,
           type: "autodesk",
@@ -1067,7 +1067,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Manufacturing Skills Assessment",
-          description: "Comprehensive evaluation of your team's CAD/CAM/PDM proficiency. Identify skill gaps across Inventor, Vault, Fusion, and manufacturing workflows. Receive personalized training recommendations.",
+          description: "Comprehensive evaluation of your team's CAD/CAM/PDM proficiency. • Role-Based Analysis: Assess designers, detailers, CAM programmers, and PDM administrators • Software Proficiency: Evaluate Inventor, Vault, Fusion, and AutoCAD competency levels • Workflow Mapping: Document current processes and identify training opportunities • Gap Analysis: Compare skills against industry benchmarks and job requirements • Learning Paths: Personalized training recommendations for each team member • Priority Matrix: Ranked skill gaps by business impact • ROI Projection: Expected productivity gains from targeted training • Deliverable: Comprehensive report with 90-day implementation plan",
           shortDescription: "Team skills evaluation",
           condition: _hasUsage(['inventor', 'vault', 'fusion', 'autocad']),
           type: "service",
@@ -1076,7 +1076,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Inventor Professional Training",
-          description: "Comprehensive training on parametric modeling, assembly design, sheet metal, frame generator, and drawing production. Hands-on exercises with real manufacturing scenarios.",
+          description: "Comprehensive training on parametric modeling and manufacturing workflows. • Part Modeling: Sketching, features, parameters, and design intent • Assembly Design: Constraints, joints, frame generator, and content center • Sheet Metal: Unfold, flat patterns, corner relief, and bend tables • Drawings: Views, dimensions, annotations, and revision management • iLogic: Rule-based design automation and configuration • Stress Analysis: Built-in FEA for design validation • Export Formats: STEP, IGES, DWG, and neutral format best practices • Hands-on exercises with real manufacturing scenarios • 2-4 day instructor-led sessions",
           shortDescription: "Complete Inventor training",
           condition: _hasUsage(['inventor']),
           type: "training",
@@ -1085,7 +1085,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Vault Administration Training",
-          description: "Master Vault configuration, lifecycle management, workflow customization, and user administration. Learn to maintain and optimize your PDM environment.",
+          description: "Master Vault configuration and PDM administration. • Server Configuration: Installation, backup, and performance tuning • Lifecycle Management: States, transitions, and security permissions • Custom Properties: Define and manage item and file properties • Search Optimization: Configure quick-find and saved searches • Workflow Automation: Job server, actions, and notifications • User Management: Roles, groups, and permission inheritance • Troubleshooting: Log analysis, common issues, and resolution • Best Practices: Naming conventions, folder structures, and governance • 2-day intensive course with lab exercises",
           shortDescription: "PDM administration mastery",
           condition: _hasUsage(['vault']),
           type: "training",
@@ -1108,7 +1108,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       recommendations: filterByScore([
         {
           text: "Digital Manufacturing Assessment",
-          description: "Evaluate your design-to-production workflow. Identify bottlenecks, automation opportunities, and digital thread gaps from CAD through CNC output.",
+          description: "Evaluate your design-to-production workflow and identify optimization opportunities. • Current State Mapping: Document design, detailing, and manufacturing handoffs • Bottleneck Analysis: Find delays in approvals, data translation, and machine programming • Digital Thread Gaps: Identify broken links between CAD models and shop floor • Automation Opportunities: Assess repetitive tasks for rule-based automation • Technology Fit: Evaluate current tools against manufacturing requirements • Integration Assessment: Review data flow between PDM, ERP, and MES systems • Deliverable: Prioritized roadmap with ROI projections • Average 25% improvement in design-to-production cycle time",
           shortDescription: "Manufacturing workflow analysis",
           condition: _hasUsage(['inventor', 'vault', 'fusion']),
           type: "service",
@@ -1117,7 +1117,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Strucsoft Onyx",
-          description: "Cloud-based shop floor management. Manage CNC output, develop bundles, and control production workflow from design through fabrication.",
+          description: "Cloud-based shop floor management for steel and metal fabrication. • Bundle Management: Organize production into logical groups by assembly or shipment • CNC Output: Direct machine code generation from CAD models • Production Tracking: Real-time visibility into work-in-progress status • Material Optimization: Nesting and cut-list management for waste reduction • Quality Control: In-process checkpoints with documentation • Shipping Coordination: Truck loading optimization and delivery scheduling • Mobile Access: View production status from anywhere • Integrates with Inventor and Advance Steel for seamless design-to-fabrication workflow",
           shortDescription: "Cloud shop floor management",
           condition: _hasUsage(['inventor', 'advance steel']),
           type: "product",
@@ -1126,7 +1126,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "PDMC Collection",
-          description: "Product Design & Manufacturing Collection. Inventor Professional, AutoCAD, Fusion 360, Vault Basic, and CAM tools for complete product development.",
+          description: "Product Design & Manufacturing Collection - complete software suite for product development. • Inventor Professional: Parametric 3D CAD for mechanical design • AutoCAD: 2D drafting and documentation • Fusion 360: Integrated CAD/CAM/CAE with cloud collaboration • Vault Basic: Workgroup PDM for version control • Nastran: Advanced FEA simulation • HSM CAM: 2.5-axis to 5-axis machining • Factory Design Utilities: Layout optimization • 20% cost savings vs. individual subscriptions • Single license for complete design-through-manufacturing workflow",
           shortDescription: "Complete manufacturing software suite",
           condition: !_hasUsage(['inventor']) || !_hasUsage(['fusion']),
           type: "autodesk",
