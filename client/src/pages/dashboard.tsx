@@ -34,9 +34,15 @@ export default function Dashboard() {
   }>({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 });
   const [m2sAssignments, setM2sAssignments] = useState<Map<string, number>>(new Map());
   const [userScores, setUserScores] = useState<Record<string, number>>({
+    // AEC categories
     "Model Management": 1,
     "Collaboration & Coordination": 1,
     "CAD/BIM Standards": 1,
+    // MFG categories
+    "Data Management": 1,
+    "PLM": 1,
+    "Construction Convergence": 1,
+    // Shared categories
     "Support and Training": 1,
     "Project Delivery": 1
   });
@@ -73,9 +79,15 @@ export default function Dashboard() {
       setM2sAssignments(new Map()); // Reset M2S assignments
       setTouchedSliders(new Set()); // Reset touched sliders
       setUserScores({
+        // AEC categories
         "Model Management": 1,
         "Collaboration & Coordination": 1,
         "CAD/BIM Standards": 1,
+        // MFG categories
+        "Data Management": 1,
+        "PLM": 1,
+        "Construction Convergence": 1,
+        // Shared categories
         "Support and Training": 1,
         "Project Delivery": 1
       }); // Reset user scores to 1
