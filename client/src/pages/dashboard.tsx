@@ -313,7 +313,8 @@ export default function Dashboard() {
                         flexCandidatesCount: data.usage.flexCandidates.length,
                         optimizedBudget: optimizedBudget,
                         serviceCost: servicesCost
-                    }} 
+                    }}
+                    industryMode={industryMode}
                     />
 
                     <div className="grid gap-4 grid-cols-1">

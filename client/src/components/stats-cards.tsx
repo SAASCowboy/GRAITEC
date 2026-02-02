@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Package, Calendar, Wallet, TrendingUp, Scale } from "lucide-react";
 
+type IndustryMode = 'AEC' | 'MFG';
+
 interface StatsCardsProps {
   stats: {
     totalAssets: number;
@@ -10,15 +12,18 @@ interface StatsCardsProps {
     optimizedBudget: number;
     serviceCost?: number;
   };
+  industryMode?: IndustryMode;
 }
 
-export function StatsCards({ stats }: StatsCardsProps) {
+export function StatsCards({ stats, industryMode = 'AEC' }: StatsCardsProps) {
   // GRAITEC Brand Colors:
   // Primary Orange: #EB9105 (Close to amber-500/600)
   // Secondary Purple: #1E0F69 (Close to violet-950 or indigo-950)
   
+  const bgColor = industryMode === 'MFG' ? 'bg-[#4a2800]/95' : 'bg-[#1a0b2e]/95';
+  
   return (
-    <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-7 sticky top-16 z-40 bg-[#1a0b2e]/95 backdrop-blur-md py-4 -mx-4 px-4 border-b border-white/10 shadow-2xl transition-all">
+    <div className={`grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-7 sticky top-16 z-40 ${bgColor} backdrop-blur-md py-4 -mx-4 px-4 border-b border-white/10 shadow-2xl transition-all`}>
       <Card className="hover:shadow-lg transition-all border-l-4 border-l-slate-400 bg-white/95 backdrop-blur">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-3">
           <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">Total Assets</CardTitle>
