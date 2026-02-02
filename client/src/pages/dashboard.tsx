@@ -176,8 +176,10 @@ export default function Dashboard() {
         className="dashboard-bg fixed inset-0 bg-cover bg-center bg-no-repeat print:hidden"
         style={{ backgroundImage: "url('/bg-analytics.jpg')" }}
       />
-      {/* Purple overlay with transparency - hidden in print */}
-      <div className="dashboard-bg fixed inset-0 bg-[#1a0b2e]/85 print:hidden" />
+      {/* Overlay with transparency - hidden in print - purple for AEC, orange for MFG */}
+      <div className={`dashboard-bg fixed inset-0 print:hidden transition-colors duration-500 ${
+        industryMode === 'MFG' ? 'bg-[#4a2800]/85' : 'bg-[#1a0b2e]/85'
+      }`} />
       {/* Content layer */}
       <div className="relative z-10">
       {/* Header */}
@@ -193,7 +195,7 @@ export default function Dashboard() {
                 onClick={() => setIndustryMode('AEC')}
                 className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
                   industryMode === 'AEC' 
-                    ? 'bg-primary text-white shadow-sm' 
+                    ? 'bg-[#1E0F69] text-white shadow-sm' 
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
                 data-testid="button-aec-mode"
@@ -204,7 +206,7 @@ export default function Dashboard() {
                 onClick={() => setIndustryMode('MFG')}
                 className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
                   industryMode === 'MFG' 
-                    ? 'bg-primary text-white shadow-sm' 
+                    ? 'bg-[#EB9105] text-white shadow-sm' 
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
                 data-testid="button-mfg-mode"
