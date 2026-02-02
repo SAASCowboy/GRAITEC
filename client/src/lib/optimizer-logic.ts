@@ -810,15 +810,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "GRAITEC ASA Premium Support",
-          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
-          shortDescription: "Priority technical support",
-          condition: true,
-          type: "service",
-          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
           text: "Autodesk Certification Prep",
           description: "Comprehensive preparation courses for Autodesk Certified Professional (ACP) exams that validate expertise to clients and employers. Each certification track includes practice tests that mirror actual exam format and difficulty, study materials covering all exam objectives with visual guides and tutorials, and instructor-led review sessions where experienced professionals share exam strategies and clarify complex topics. Participants receive access to hands-on lab environments for practice and a study schedule optimized for working professionals. Certification credentials differentiate your team in competitive markets and demonstrate commitment to technical excellence.",
           shortDescription: "Prepare for professional certification",
@@ -835,6 +826,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 6000,
           scoreRange: [4, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC ASA Premium Support",
+          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
+          shortDescription: "Priority technical support",
+          condition: true,
+          type: "service",
+          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
+          scoreRange: [1, 5] as [number, number]
         }
       ], "Support and Training")
     },
@@ -1172,15 +1172,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "GRAITEC ASA Premium Support",
-          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
-          shortDescription: "Priority technical support",
-          condition: true,
-          type: "service",
-          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
           text: "AutoCAD Electrical Essentials Training",
           description: "Foundational training for electrical control design automation. • Project Management: Create and manage multi-sheet electrical projects with cross-referencing • Schematic Design: Insert ladder logic, power, and control components with automatic wire numbering • Component Insertion: Catalog-based symbol placement with automatic tagging and annotation • Wire Management: Intelligent wire routing with automatic conductor labeling and tracking • Panel Layout: Generate and link panel footprints from schematic symbols • Reports: Bill of Materials, wire from/to lists, terminal plans, and PLC I/O reports • Title Blocks: Customize project-wide title block data with auto-updating fields • 3-day instructor-led training with hands-on exercises using industry scenarios",
           shortDescription: "Electrical design fundamentals",
@@ -1395,6 +1386,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 4500,
           scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC ASA Premium Support",
+          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
+          shortDescription: "Priority technical support",
+          condition: true,
+          type: "service",
+          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
+          scoreRange: [1, 5] as [number, number]
         }
       ], "Support and Training")
     },
