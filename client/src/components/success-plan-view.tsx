@@ -31,7 +31,7 @@ import {
   Wand2
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { getOptimizerRecommendations, calculateSectionScore, calculateASATieredPrice } from "@/lib/optimizer-logic";
+import { getOptimizerRecommendations, calculateSectionScore, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 
 interface SuccessPlanViewProps {
@@ -64,6 +64,7 @@ interface SuccessPlanViewProps {
     deliverables: string[];
     activities: { task: string; owner: string; status: "milestone" | "task" }[];
   }[]) => void;
+  industryMode: IndustryMode;
 }
 
 const FOCUS_SUB_AREAS: Record<string, string[]> = {
@@ -106,6 +107,31 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Quality Control & As-built Documentation",
     "Sustainability & Lifecycle Performance",
     "Digital Twin & Facilities Handover"
+  ],
+  // MFG categories
+  "Data Management": [
+    "PDM Strategy & Implementation",
+    "Version Control & Revision Management",
+    "BOM Management & Accuracy",
+    "File Organization & Search Optimization",
+    "Engineering Data Security & IP Protection",
+    "Multi-site Data Synchronization"
+  ],
+  "PLM": [
+    "Change Management (ECR/ECO) Workflows",
+    "Supplier Collaboration & Portals",
+    "New Product Introduction (NPI)",
+    "Quality Management & Compliance",
+    "PDM-to-PLM Integration",
+    "Cross-functional Visibility"
+  ],
+  "Construction Convergence": [
+    "CAD-to-CAM Integration",
+    "CNC Programming Automation",
+    "Shop Floor Management (MES)",
+    "Design-for-Manufacturability",
+    "Digital Thread Implementation",
+    "Production Bundle Management"
   ]
 };
 
@@ -148,7 +174,31 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "Field Technology Integration & Mobile Access": "Mobile apps for real-time site data capture. Links design models to safety inspections, quality checklists, and progress tracking.",
   "Quality Control & As-built Documentation": "Systematic verification that construction matches design. Captures deviations, generates punch lists, and documents final as-built conditions.",
   "Sustainability & Lifecycle Performance": "Energy analysis, material optimization, and lifecycle cost modeling. Supports green certifications and reduces operational costs.",
-  "Digital Twin & Facilities Handover": "Creating live, data-driven building replicas for operations. Integrates IoT sensors, maintenance systems, and asset management platforms."
+  "Digital Twin & Facilities Handover": "Creating live, data-driven building replicas for operations. Integrates IoT sensors, maintenance systems, and asset management platforms.",
+  
+  // MFG - Data Management
+  "PDM Strategy & Implementation": "Comprehensive product data management deployment covering file organization, metadata standards, and lifecycle workflows. Foundation for engineering data control.",
+  "Version Control & Revision Management": "Structured revision tracking with check-in/check-out, version history, and lifecycle states. Prevents overwriting and ensures teams work from approved releases.",
+  "BOM Management & Accuracy": "Automated Bill of Materials generation and management. Links CAD assemblies to manufacturing BOMs with part numbers, quantities, and specifications.",
+  "File Organization & Search Optimization": "Logical folder structures with category-based properties for fast retrieval. Reduces time wasted searching for files by up to 54%.",
+  "Engineering Data Security & IP Protection": "Role-based permissions protecting sensitive engineering data. Includes encryption, audit trails, and IP protection for proprietary designs.",
+  "Multi-site Data Synchronization": "Replicating engineering data across geographically distributed teams. Ensures all locations work from current, synchronized files.",
+  
+  // MFG - PLM
+  "Change Management (ECR/ECO) Workflows": "Structured Engineering Change Request and Order processes. Automated routing, impact analysis, and approval tracking with full audit trails.",
+  "Supplier Collaboration & Portals": "Secure portals for sharing specifications with suppliers. Streamlines procurement, quote management, and vendor document exchange.",
+  "New Product Introduction (NPI)": "Phase-gate processes for bringing products from concept to production. Tracks milestones, deliverables, and cross-functional handoffs.",
+  "Quality Management & Compliance": "Integrated quality workflows with defect tracking, CAPA processes, and compliance documentation for regulatory requirements.",
+  "PDM-to-PLM Integration": "Connecting desktop PDM (Vault) to cloud PLM (Fusion Manage) for seamless data flow. Synchronizes items, BOMs, and lifecycle states.",
+  "Cross-functional Visibility": "Real-time dashboards and KPIs for engineering, manufacturing, and management. Provides insight into project status and resource utilization.",
+  
+  // MFG - Construction Convergence
+  "CAD-to-CAM Integration": "Seamless transition from 3D design to toolpath generation. Eliminates manual programming and reduces machining errors.",
+  "CNC Programming Automation": "Direct generation of NC code from CAD models. Supports DSTV, NC1, and G-code formats for various machine types.",
+  "Shop Floor Management (MES)": "Manufacturing Execution System for production scheduling, bundle management, and real-time tracking from design through fabrication.",
+  "Design-for-Manufacturability": "Early analysis of designs for production feasibility. Identifies issues before they reach the shop floor.",
+  "Digital Thread Implementation": "End-to-end data connectivity from design through manufacturing to service. Enables traceability and continuous improvement.",
+  "Production Bundle Management": "Organizing production work into logical bundles for efficient shop floor execution. Optimizes material usage and machine utilization."
 };
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
@@ -303,9 +353,10 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, seatCounts, generatedPhases, onGeneratedPhasesChange }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, seatCounts, generatedPhases, onGeneratedPhasesChange, industryMode }: SuccessPlanViewProps) {
   const { toast } = useToast();
-  const recommendations = getOptimizerRecommendations(data, userScores);
+  const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
+  const categories = getCategoriesForMode(industryMode);
 
   const selectedProducts = useMemo(() => {
     return recommendations

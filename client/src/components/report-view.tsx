@@ -1,5 +1,5 @@
 import { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes, calculateASATieredPrice } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
@@ -28,12 +28,21 @@ interface ReportViewProps {
     deliverables: string[];
     activities: { task: string; owner: string; status: "milestone" | "task" }[];
   }[];
+  industryMode: IndustryMode;
 }
 
+import { HardDrive, GitBranch, Factory } from "lucide-react";
+
 const CATEGORY_ICONS: Record<string, any> = {
+  // AEC categories
   "Model Management": Database,
   "Collaboration & Coordination": Users,
   "CAD/BIM Standards": Layers,
+  // MFG categories
+  "Data Management": HardDrive,
+  "PLM": GitBranch,
+  "Construction Convergence": Factory,
+  // Shared categories
   "Support and Training": GraduationCap,
   "Project Delivery": Briefcase
 };
@@ -155,8 +164,9 @@ function getMaturirtyLevel(score: number): string {
   return "Optimized";
 }
 
-export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, seatCounts, generatedPhases }: ReportViewProps) {
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, seatCounts, generatedPhases, industryMode }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const categories = getCategoriesForMode(industryMode);
   
   const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
   

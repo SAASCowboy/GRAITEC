@@ -1,5 +1,47 @@
 import type { AnalysisResult } from "@/lib/excel-parser";
 
+// Industry mode type
+export type IndustryMode = 'AEC' | 'MFG';
+
+// Category definitions for each industry mode
+export const AEC_CATEGORIES = [
+  "Model Management",
+  "Collaboration & Coordination", 
+  "CAD/BIM Standards",
+  "Support and Training",
+  "Project Delivery"
+] as const;
+
+export const MFG_CATEGORIES = [
+  "Data Management",
+  "PLM",
+  "Construction Convergence",
+  "Support and Training",
+  "Project Delivery"
+] as const;
+
+// Get categories based on industry mode
+export const getCategoriesForMode = (mode: IndustryMode): readonly string[] => {
+  return mode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
+};
+
+// Map AEC categories to MFG categories
+export const AEC_TO_MFG_CATEGORY_MAP: Record<string, string> = {
+  "Model Management": "Data Management",
+  "Collaboration & Coordination": "PLM",
+  "CAD/BIM Standards": "Construction Convergence",
+  "Support and Training": "Support and Training",
+  "Project Delivery": "Project Delivery"
+};
+
+export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
+  "Data Management": "Model Management",
+  "PLM": "Collaboration & Coordination",
+  "Construction Convergence": "CAD/BIM Standards",
+  "Support and Training": "Support and Training",
+  "Project Delivery": "Project Delivery"
+};
+
 // ASA Premium Support tiered pricing
 // 1-10 users: $149/seat, 11-20 users: $1,490 flat, 21+: $1,490 + $298 per 10-seat tier
 export const calculateASATieredPrice = (seats: number): number => {
@@ -263,6 +305,87 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           rationale = "**Traditional delivery methods** appear to be the norm, with **no integrated digital delivery tools** detected. This high-friction workflow increases the risk of information loss during handover and makes tracking project status difficult.";
       }
       break;
+
+    // MFG-specific categories
+    case "Data Management":
+      if (_hasUsage(['vault professional', 'vault plm'])) {
+          score = 5;
+          const days = _getDays(['vault professional', 'vault plm']);
+          rationale = `**Enterprise-grade PDM/PLM** detected with **${days} days** of Vault Professional usage. Your team has established **robust version control**, lifecycle management, and BOM tracking. Data integrity and engineering change processes are well-managed with automated workflows.`;
+      }
+      else if (_hasUsage(['vault'])) {
+          score = 3;
+          const days = _getDays(['vault']);
+          rationale = `**Basic PDM** is in use (**${days} days**), providing version control and file organization. Consider upgrading to Vault Professional with the **GRAITEC PowerPack for Vault** for advanced lifecycle management, automated PDF publishing, and property sync capabilities.`;
+      }
+      else if (_hasUsage(['inventor', 'fusion'])) {
+          score = 2;
+          const days = _getDays(['inventor', 'fusion']);
+          rationale = `CAD tools are in use (**${days} days**) but **no formal PDM system** detected. This creates risks around version control, overwrites, and lost work. **Vault Professional Up & Ready** would establish proper data management with revision control and BOM management.`;
+      }
+      else {
+          score = 1;
+          rationale = "**No centralized data management** detected. Engineering files are likely scattered across network drives with **high risk of data loss** and version conflicts. Vault Professional provides the foundation for secure, organized engineering data.";
+      }
+      break;
+
+    case "PLM":
+      if (_hasUsage(['fusion manage', 'plm 360'])) {
+          score = 5;
+          const days = _getDays(['fusion manage', 'plm 360']);
+          rationale = `**Cloud PLM adoption** is strong (**${days} days**). Your team is effectively managing product lifecycles with **automated change orders**, supplier collaboration, and quality tracking through Fusion Manage.`;
+      }
+      else if (_hasUsage(['vault professional']) && _hasUsage(['inventor'])) {
+          score = 4;
+          const days = _getDays(['vault professional', 'inventor']);
+          rationale = `**Strong PDM foundation** (**${days} days**) with potential to extend to full PLM. The **Vault Connector** with Fusion Manage would add cloud-based change management, supplier collaboration, and NPI workflows without disrupting existing workflows.`;
+      }
+      else if (_hasUsage(['vault'])) {
+          score = 3;
+          const days = _getDays(['vault']);
+          rationale = `**Basic PDM** in place (**${days} days**). Product lifecycle processes are likely manual or email-based. Fusion Manage would add **automated ECR/ECO workflows**, supplier portals, and quality management while integrating with your existing Vault data.`;
+      }
+      else if (_hasUsage(['inventor', 'fusion', 'autocad'])) {
+          score = 2;
+          const days = _getDays(['inventor', 'fusion', 'autocad']);
+          rationale = `Design tools are active (**${days} days**) but **no lifecycle management** detected. Product changes, supplier coordination, and quality tracking are likely handled through spreadsheets and email. Vault PLM bundle would provide integrated PDM + cloud PLM.`;
+      }
+      else {
+          score = 1;
+          rationale = "**No PLM tools** detected. Product lifecycle processes are likely fragmented and manual. The **Vault PLM bundle** (Vault Professional + Fusion Manage) provides end-to-end lifecycle management from design through manufacturing.";
+      }
+      break;
+
+    case "Construction Convergence":
+      const inventorLevel = _getUsageLevel(['inventor']);
+      const fusionLevel = _getUsageLevel(['fusion']);
+      const inventorDays = _getDays(['inventor']);
+      const fusionDays = _getDays(['fusion']);
+      const hasCamTools = _hasUsage(['powermill', 'featurecam', 'cam', 'hsm']);
+      const hasAdvanceWorkshop = _hasUsage(['advance workshop', 'mes']);
+
+      if (hasAdvanceWorkshop && hasCamTools) {
+          score = 5;
+          rationale = `**Full design-to-manufacturing integration** achieved. Advance Workshop MES combined with CAM tools creates a **seamless digital thread** from 3D design through CNC machining to shop floor execution.`;
+      }
+      else if (hasCamTools) {
+          score = 4;
+          const days = _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
+          rationale = `**CAM integration** is active (**${days} days**). Design-to-machining workflows are established. Adding **Advance Workshop** would complete the digital thread with shop floor scheduling, bundle management, and production tracking.`;
+      }
+      else if (inventorLevel === 'High' || fusionLevel === 'High') {
+          score = 3;
+          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**). However, **manufacturing handoff appears manual**. GRAITEC CMS (CAD to Machine) solutions would automate DSTV/NC1 generation for direct CNC machine output.`;
+      }
+      else if (inventorLevel === 'Medium' || fusionLevel === 'Medium') {
+          score = 2;
+          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**). Manufacturing likely relies on 2D drawings rather than 3D model-based processes. **Fusion 360** with integrated CAM would bridge design and manufacturing.`;
+      }
+      else {
+          score = 1;
+          rationale = "**Limited 3D design adoption** detected. Manufacturing processes likely depend on manual 2D interpretation. The **PDMC Collection** with Inventor and Fusion 360 would establish model-based manufacturing workflows.";
+      }
+      break;
   }
 
   let label = "High Risk";
@@ -286,11 +409,14 @@ interface Recommendation {
   scoreRange: [number, number];
 }
 
-export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: Record<string, number>) => {
+export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: Record<string, number>, industryMode: IndustryMode = 'AEC') => {
   const usageMap = data.usage.totalDaysByProduct;
   const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
   const _getUsageLevel = (kw: string[]) => getUsageLevel(usageMap, kw);
   const _getLowUsage = () => getLowUsageOnComplexProductsCount(data);
+  
+  // Get the appropriate categories for the industry mode
+  const categories = getCategoriesForMode(industryMode);
 
   const getEffectiveScore = (section: string) => {
     const { score: dataScore } = calculateSectionScore(section, data);
@@ -306,7 +432,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       .slice(0, 5);
   };
 
-  return [
+  const aecRecommendations = [
     {
       title: "Model Management",
       recommendations: filterByScore([
@@ -765,6 +891,236 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       ], "Project Delivery")
     }
   ];
+
+  // MFG-specific recommendations
+  const mfgRecommendations = [
+    {
+      title: "Data Management",
+      recommendations: filterByScore([
+        {
+          text: "Vault Professional Up & Ready",
+          description: "Expert-led PDM implementation for manufacturing teams. • 1,700 engineering hours/month saved through automated BOM transfers • 54% of work week typically wasted on file searches—eliminated • 2-6 month payback period • Configure lifecycle states, revision schemes, Inventor/AutoCAD integration, and comprehensive training.",
+          shortDescription: "Complete Vault PDM deployment",
+          condition: !_hasUsage(['vault professional']),
+          type: "service",
+          price: 8500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Vault",
+          description: "20+ productivity tools for Vault automation. Property sync, automated PDF publishing, batch editing, BOM comparison, and advanced reporting. Automates repetitive admin tasks while improving data governance.",
+          shortDescription: "Advanced Vault automation tools",
+          condition: _hasUsage(['vault']),
+          type: "product",
+          price: 2400,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Vault Optimization Workshop",
+          description: "Deep-dive into your Vault implementation to identify workflow bottlenecks. Analyze lifecycle states, review properties, audit search configurations, and deliver a prioritized action plan.",
+          shortDescription: "Optimize existing Vault workflows",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 4500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Autodesk Vault Professional",
+          description: "Enterprise PDM for CAD/engineering files. Version control, lifecycle management, BOM tracking, and multi-site synchronization. Foundation for manufacturing data management.",
+          shortDescription: "Enterprise PDM solution",
+          condition: !_hasUsage(['vault']),
+          type: "autodesk",
+          price: 595,
+          scoreRange: [1, 3] as [number, number]
+        }
+      ], "Data Management")
+    },
+    {
+      title: "PLM",
+      recommendations: filterByScore([
+        {
+          text: "Fusion Manage Implementation",
+          description: "Cloud PLM deployment connecting your entire product lifecycle. Configure change management (ECR/ECO), supplier collaboration portals, quality workflows, and NPI processes. Integrates with Vault for seamless PDM-to-PLM connectivity.",
+          shortDescription: "Cloud PLM deployment and configuration",
+          condition: !_hasUsage(['fusion manage', 'plm 360']),
+          type: "service",
+          price: 12000,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Vault Connector Setup",
+          description: "Native integration between Vault Professional and Fusion Manage. Automatic synchronization of items, BOMs, and neutral-format files with bi-directional data flow.",
+          shortDescription: "Connect Vault PDM to cloud PLM",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 5500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "PLM Change Management Training",
+          description: "Comprehensive training on ECR/ECO workflows, impact analysis, approval routing, and supplier collaboration. Learn to configure automated notifications and build custom dashboards.",
+          shortDescription: "Master PLM change workflows",
+          condition: _hasUsage(['fusion manage', 'plm 360', 'vault']),
+          type: "training",
+          price: 2500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Autodesk Fusion Manage",
+          description: "Cloud PLM for distributed product teams. Change management, BOM management, NPI workflows, supplier collaboration, and quality tracking. $93/user/month subscription.",
+          shortDescription: "Cloud-based product lifecycle management",
+          condition: !_hasUsage(['fusion manage', 'plm 360']),
+          type: "autodesk",
+          price: 1116,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "Vault PLM Bundle",
+          description: "Combined Vault Professional + Fusion Manage for complete PDM/PLM solution. Desktop CAD management with cloud lifecycle visibility.",
+          shortDescription: "Integrated PDM + cloud PLM",
+          condition: !_hasUsage(['vault']) && !_hasUsage(['fusion manage']),
+          type: "autodesk",
+          price: 1700,
+          scoreRange: [1, 3] as [number, number]
+        }
+      ], "PLM")
+    },
+    {
+      title: "Construction Convergence",
+      recommendations: filterByScore([
+        {
+          text: "GRAITEC CMS (CAD to Machine)",
+          description: "Convert CAD files directly to CNC machine code (DSTV/NC1 format). Supports Inventor, SolidWorks, AutoCAD, and MBS exports. Eliminate manual programming and reduce machining errors.",
+          shortDescription: "CAD to CNC automation",
+          condition: _hasUsage(['inventor', 'autocad', 'solidworks']),
+          type: "product",
+          price: 3500,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC Advance Workshop",
+          description: "Manufacturing Execution System (MES) for steel, rebar, or precast fabrication. Manage production from design through shop floor with bundle management, scheduling, and tracking.",
+          shortDescription: "Shop floor MES platform",
+          condition: _hasUsage(['advance steel', 'inventor', 'revit']),
+          type: "product",
+          price: 8500,
+          scoreRange: [2, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Inventor",
+          description: "Hundreds of productivity tools for Inventor. Accelerate modeling, improve workflows, and automate repetitive tasks. Frame generators, sheet metal tools, and BOM management.",
+          shortDescription: "Inventor productivity add-on",
+          condition: _hasUsage(['inventor']),
+          type: "product",
+          price: 1800,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "CAM Integration Assessment",
+          description: "Evaluate your design-to-manufacturing workflow and identify opportunities for CAM integration. Review current toolpath generation, machine utilization, and NC programming efficiency.",
+          shortDescription: "Evaluate CAM workflow optimization",
+          condition: _hasUsage(['inventor', 'fusion']),
+          type: "service",
+          price: 3000,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Autodesk Fusion 360",
+          description: "Integrated CAD/CAM/CAE platform. Design, simulate, and manufacture in one tool. 2.5-axis to 5-axis milling, turning, and generative design.",
+          shortDescription: "Unified design and manufacturing",
+          condition: !_hasUsage(['fusion']),
+          type: "autodesk",
+          price: 680,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "Autodesk PowerMill",
+          description: "Advanced CAM software for complex 5-axis machining. High-speed and efficient toolpaths for molds, dies, and aerospace parts.",
+          shortDescription: "Advanced 5-axis CAM",
+          condition: !_hasUsage(['powermill']),
+          type: "autodesk",
+          price: 4280,
+          scoreRange: [2, 4] as [number, number]
+        }
+      ], "Construction Convergence")
+    },
+    {
+      title: "Support and Training",
+      recommendations: filterByScore([
+        {
+          text: "Manufacturing Skills Assessment",
+          description: "Comprehensive evaluation of your team's CAD/CAM/PDM proficiency. Identify skill gaps across Inventor, Vault, Fusion, and manufacturing workflows. Receive personalized training recommendations.",
+          shortDescription: "Team skills evaluation",
+          condition: _hasUsage(['inventor', 'vault', 'fusion', 'autocad']),
+          type: "service",
+          price: 2500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Inventor Professional Training",
+          description: "Comprehensive training on parametric modeling, assembly design, sheet metal, frame generator, and drawing production. Hands-on exercises with real manufacturing scenarios.",
+          shortDescription: "Complete Inventor training",
+          condition: _hasUsage(['inventor']),
+          type: "training",
+          price: 2200,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "Vault Administration Training",
+          description: "Master Vault configuration, lifecycle management, workflow customization, and user administration. Learn to maintain and optimize your PDM environment.",
+          shortDescription: "PDM administration mastery",
+          condition: _hasUsage(['vault']),
+          type: "training",
+          price: 1800,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "ASA Premium Support",
+          description: "Autodesk Success Advisor subscription. Proactive technical support, priority case handling, and direct access to senior engineers. 19-23% performance improvement with coaching support.",
+          shortDescription: "Premium support subscription",
+          condition: true,
+          type: "service",
+          price: 149,
+          scoreRange: [1, 5] as [number, number]
+        }
+      ], "Support and Training")
+    },
+    {
+      title: "Project Delivery",
+      recommendations: filterByScore([
+        {
+          text: "Digital Manufacturing Assessment",
+          description: "Evaluate your design-to-production workflow. Identify bottlenecks, automation opportunities, and digital thread gaps from CAD through CNC output.",
+          shortDescription: "Manufacturing workflow analysis",
+          condition: _hasUsage(['inventor', 'vault', 'fusion']),
+          type: "service",
+          price: 3500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Strucsoft Onyx",
+          description: "Cloud-based shop floor management. Manage CNC output, develop bundles, and control production workflow from design through fabrication.",
+          shortDescription: "Cloud shop floor management",
+          condition: _hasUsage(['inventor', 'advance steel']),
+          type: "product",
+          price: 2400,
+          scoreRange: [2, 5] as [number, number]
+        },
+        {
+          text: "PDMC Collection",
+          description: "Product Design & Manufacturing Collection. Inventor Professional, AutoCAD, Fusion 360, Vault Basic, and CAM tools for complete product development.",
+          shortDescription: "Complete manufacturing software suite",
+          condition: !_hasUsage(['inventor']) || !_hasUsage(['fusion']),
+          type: "autodesk",
+          price: 3265,
+          scoreRange: [1, 3] as [number, number]
+        }
+      ], "Project Delivery")
+    }
+  ];
+
+  // Return appropriate recommendations based on industry mode
+  return industryMode === 'MFG' ? mfgRecommendations : aecRecommendations;
 };
 
 export interface SuccessOutcome {

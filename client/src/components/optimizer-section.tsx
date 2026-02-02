@@ -16,12 +16,21 @@ import {
   ExternalLink
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING, calculateASATieredPrice } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
+import { HardDrive, GitBranch, Factory } from "lucide-react";
 
-const CATEGORIES = [
+const AEC_CATEGORIES = [
   { key: "Model Management", icon: Database },
   { key: "Collaboration & Coordination", icon: Users },
   { key: "CAD/BIM Standards", icon: Layers },
+  { key: "Support and Training", icon: GraduationCap },
+  { key: "Project Delivery", icon: Briefcase }
+];
+
+const MFG_CATEGORIES = [
+  { key: "Data Management", icon: HardDrive },
+  { key: "PLM", icon: GitBranch },
+  { key: "Construction Convergence", icon: Factory },
   { key: "Support and Training", icon: GraduationCap },
   { key: "Project Delivery", icon: Briefcase }
 ];
@@ -54,10 +63,12 @@ interface OptimizerSectionProps {
   onFocusAreasChange: (areas: Set<string>) => void;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  industryMode: IndustryMode;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange }: OptimizerSectionProps) {
-  const recommendations = getOptimizerRecommendations(data, userScores);
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode }: OptimizerSectionProps) {
+  const CATEGORIES = industryMode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
+  const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
 
   // Helper to get unique user count and product abbreviation
   const getProductUserInfo = (productName: string): { count: number, abbrev: string } | null => {
@@ -89,9 +100,15 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
   // Helper to get icon
   const getIcon = (title: string) => {
     switch(title) {
+        // AEC categories
         case "Model Management": return Database;
         case "Collaboration & Coordination": return Users;
         case "CAD/BIM Standards": return Layers;
+        // MFG categories
+        case "Data Management": return HardDrive;
+        case "PLM": return GitBranch;
+        case "Construction Convergence": return Factory;
+        // Shared categories
         case "Support and Training": return GraduationCap;
         case "Project Delivery": return Briefcase;
         default: return Layers;

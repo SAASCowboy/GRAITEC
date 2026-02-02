@@ -141,7 +141,31 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Field Technology Integration & Mobile Access": { metric: "field data capture rate", target: "95%" },
   "Quality Control & As-built Documentation": { metric: "as-built accuracy", target: "98%" },
   "Sustainability & Lifecycle Performance": { metric: "energy model accuracy", target: "90%" },
-  "Digital Twin & Facilities Handover": { metric: "operational data readiness", target: "100%" }
+  "Digital Twin & Facilities Handover": { metric: "operational data readiness", target: "100%" },
+  
+  // MFG - Data Management
+  "PDM Strategy & Implementation": { metric: "PDM adoption rate", target: "95%" },
+  "Version Control & Revision Management": { metric: "version conflict incidents", target: "zero" },
+  "BOM Management & Accuracy": { metric: "BOM accuracy rate", target: "99%" },
+  "File Organization & Search Optimization": { metric: "file search time reduction", target: "54%" },
+  "Engineering Data Security & IP Protection": { metric: "security compliance", target: "100%" },
+  "Multi-site Data Synchronization": { metric: "sync reliability", target: "99.9%" },
+  
+  // MFG - PLM
+  "Change Management (ECR/ECO) Workflows": { metric: "ECO cycle time reduction", target: "40%" },
+  "Supplier Collaboration & Portals": { metric: "supplier response time", target: "48 hours" },
+  "New Product Introduction (NPI)": { metric: "NPI cycle time reduction", target: "25%" },
+  "Quality Management & Compliance": { metric: "first-pass quality rate", target: "95%" },
+  "PDM-to-PLM Integration": { metric: "data sync accuracy", target: "100%" },
+  "Cross-functional Visibility": { metric: "stakeholder visibility", target: "real-time" },
+  
+  // MFG - Construction Convergence
+  "CAD-to-CAM Integration": { metric: "programming time reduction", target: "50%" },
+  "CNC Programming Automation": { metric: "NC code automation rate", target: "80%" },
+  "Shop Floor Management (MES)": { metric: "production visibility", target: "real-time" },
+  "Design-for-Manufacturability": { metric: "design iteration reduction", target: "30%" },
+  "Digital Thread Implementation": { metric: "traceability coverage", target: "100%" },
+  "Production Bundle Management": { metric: "bundle efficiency", target: "25%" }
 };
 
 // Focus area primary metrics with measurable outcomes
@@ -150,6 +174,7 @@ const FOCUS_AREA_METRICS: Record<string, {
   secondary: string; 
   reductionType: 'reduce' | 'increase' | 'achieve';
 }> = {
+  // AEC categories
   'Model Management': { 
     primary: 'design rework cycles', 
     secondary: 'data retrieval time',
@@ -165,6 +190,23 @@ const FOCUS_AREA_METRICS: Record<string, {
     secondary: 'standards compliance',
     reductionType: 'achieve'
   },
+  // MFG categories
+  'Data Management': { 
+    primary: 'file search time', 
+    secondary: 'version control errors',
+    reductionType: 'reduce'
+  },
+  'PLM': { 
+    primary: 'ECO processing time', 
+    secondary: 'product data accuracy',
+    reductionType: 'reduce'
+  },
+  'Construction Convergence': { 
+    primary: 'design-to-manufacturing handoff time', 
+    secondary: 'CNC programming errors',
+    reductionType: 'reduce'
+  },
+  // Shared categories
   'Support and Training': { 
     primary: 'team proficiency scores', 
     secondary: 'time-to-competency',

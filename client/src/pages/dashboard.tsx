@@ -333,6 +333,7 @@ export default function Dashboard() {
                         onFocusAreasChange={setFocusAreas}
                         isOpen={isOptimizerOpen}
                         onOpenChange={setIsOptimizerOpen}
+                        industryMode={industryMode}
                     />
                     </div>
                 </>
@@ -356,6 +357,7 @@ export default function Dashboard() {
                     seatCounts={seatCounts}
                     generatedPhases={generatedPhases}
                     onGeneratedPhasesChange={setGeneratedPhases}
+                    industryMode={industryMode}
                 />
             )}
             {viewMode === 'report' && (
@@ -373,6 +375,7 @@ export default function Dashboard() {
                     userMetrics={userMetrics}
                     seatCounts={seatCounts}
                     generatedPhases={generatedPhases}
+                    industryMode={industryMode}
                 />
             )}
           </motion.div>
