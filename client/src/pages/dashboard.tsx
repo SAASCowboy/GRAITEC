@@ -25,6 +25,7 @@ export default function Dashboard() {
   const [viewMode, setViewMode] = useState<'dashboard' | 'successplan' | 'report'>('dashboard');
   const [isOptimizerOpen, setIsOptimizerOpen] = useState(false);
   const [hideFlex, setHideFlex] = useState(false);
+  const [industryMode, setIndustryMode] = useState<'AEC' | 'MFG'>('AEC');
   // M2S (Move to Subscription) state
   const [m2sConfig, setM2sConfig] = useState<{
     subscription: string;
@@ -187,6 +188,30 @@ export default function Dashboard() {
                 <img src="/graitec-logo.png" alt="Graitec Logo" className="h-12 object-contain" />
             </div>
             <h1 className="font-bold text-2xl tracking-tight text-black border-l border-black/20 pl-4 ml-1">Usage Optimizer <span className="text-base font-normal text-black/60">ver 2.0</span></h1>
+            <div className="flex items-center gap-1 ml-4 bg-gray-100 rounded-full p-1" data-testid="toggle-industry-mode">
+              <button
+                onClick={() => setIndustryMode('AEC')}
+                className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
+                  industryMode === 'AEC' 
+                    ? 'bg-primary text-white shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                data-testid="button-aec-mode"
+              >
+                AEC
+              </button>
+              <button
+                onClick={() => setIndustryMode('MFG')}
+                className={`px-3 py-1 text-sm font-medium rounded-full transition-all ${
+                  industryMode === 'MFG' 
+                    ? 'bg-primary text-white shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+                data-testid="button-mfg-mode"
+              >
+                MFG
+              </button>
+            </div>
           </div>
           
           {data && (
