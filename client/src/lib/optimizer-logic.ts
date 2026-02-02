@@ -1093,12 +1093,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "ASA Premium Support",
-          description: "Autodesk Success Advisor subscription. Proactive technical support, priority case handling, and direct access to senior engineers. 19-23% performance improvement with coaching support.",
-          shortDescription: "Premium support subscription",
+          text: "GRAITEC ASA Premium Support",
+          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
+          shortDescription: "Priority technical support",
           condition: true,
           type: "service",
-          price: 149,
+          price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
           scoreRange: [1, 5] as [number, number]
         }
       ], "Support and Training")
