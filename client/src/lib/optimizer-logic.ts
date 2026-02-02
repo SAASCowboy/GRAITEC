@@ -460,7 +460,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Multi-platform file synchronization",
           condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil']),
           type: "product",
-          price: 1800,
+          price: 5880,
           scoreRange: [1, 4] as [number, number]
         },
         {
