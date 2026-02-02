@@ -939,7 +939,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Multi-platform file synchronization",
           condition: true,
           type: "product",
-          price: 1200,
+          price: 5880,
           scoreRange: [1, 5] as [number, number]
         }
       ], "Data Management")
