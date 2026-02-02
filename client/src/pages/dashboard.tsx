@@ -145,7 +145,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!data) return;
     
-    const recommendations = getOptimizerRecommendations(data, userScores);
+    const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
     let total = 0;
     
     recommendations.forEach(section => {
@@ -166,7 +166,7 @@ export default function Dashboard() {
     });
     
     setServicesCost(total);
-  }, [data, selectedServices, seatCounts, userScores]);
+  }, [data, selectedServices, seatCounts, userScores, industryMode]);
 
   // Calculate filtered total assets
   const filteredTotalAssets = useMemo(() => {
