@@ -779,7 +779,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "GRAITEC ASA Premium Support",
           description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
           shortDescription: "Priority technical support",
-          condition: _hasUsage(['revit', 'autocad', 'inventor', 'civil', 'navisworks', 'vault', 'advance']),
+          condition: true,
           type: "service",
           price: calculateASATieredPrice(data.subscriptions.totalAssets || 10),
           scoreRange: [1, 5] as [number, number]
