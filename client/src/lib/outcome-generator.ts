@@ -98,6 +98,57 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     metric: 'document accessibility', 
     improvement: '50%', 
     action: 'cloud document control' 
+  },
+  // MFG-specific products
+  'Vault Professional': { 
+    metric: 'file search and retrieval time', 
+    improvement: '54%', 
+    action: 'centralized PDM deployment' 
+  },
+  'Fusion Manage': { 
+    metric: 'ECO cycle time', 
+    improvement: '40%', 
+    action: 'cloud PLM workflows' 
+  },
+  'PowerPack for Vault': { 
+    metric: 'administrative overhead', 
+    improvement: '40%', 
+    action: 'automated PDM workflows' 
+  },
+  'PowerPack for Inventor': { 
+    metric: 'design task completion time', 
+    improvement: '30%', 
+    action: 'productivity automation tools' 
+  },
+  'GRAITEC FileSync': { 
+    metric: 'manual file management time', 
+    improvement: '70%', 
+    action: 'automated file synchronization' 
+  },
+  'GRAITEC CMS': { 
+    metric: 'CNC programming time', 
+    improvement: '50%', 
+    action: 'CAD-to-machine automation' 
+  },
+  'Advance Workshop': { 
+    metric: 'shop floor throughput', 
+    improvement: '25%', 
+    action: 'MES implementation' 
+  },
+  'ACC Build': { 
+    metric: 'design-to-fabrication coordination', 
+    improvement: '35%', 
+    action: 'construction management platform' 
+  },
+  'PowerMill': { 
+    metric: 'machining cycle time', 
+    improvement: '30%', 
+    action: 'advanced 5-axis CAM' 
+  },
+  'Fusion 360': { 
+    metric: 'design-to-manufacturing timeline', 
+    improvement: '35%', 
+    action: 'integrated CAD/CAM platform' 
   }
 };
 

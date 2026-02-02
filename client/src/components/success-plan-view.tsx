@@ -427,7 +427,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           selectedServices: Array.from(selectedServices).filter(s => 
             s.toLowerCase().includes('support') || s.toLowerCase().includes('training')
           ),
-          productsFromUsageData
+          productsFromUsageData,
+          industry: industryMode
         })
       });
       
@@ -448,7 +449,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingAI(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, productsFromUsageData, onOutcomeStatementChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, productsFromUsageData, onOutcomeStatementChange, toast, industryMode]);
 
   const handleGeneratePlan = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -487,7 +488,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           outcomeStatement,
           targetMetrics: generatedMetrics.length > 0 ? generatedMetrics : undefined,
           priorityActions: priorityActionsForAI,
-          productsFromUsageData
+          productsFromUsageData,
+          industry: industryMode
         })
       });
       
@@ -508,7 +510,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingPlan(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, productsFromUsageData, onGeneratedPhasesChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, generatedMetrics, productsFromUsageData, onGeneratedPhasesChange, toast, industryMode]);
 
   const handleGenerateMetrics = useCallback(async () => {
     if (focusAreas.size === 0) return;
@@ -528,7 +530,8 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           focusSubAreas: Array.from(focusSubAreas),
           selectedProducts: Array.from(selectedServices),
           outcomeStatement: outcomeStatement,
-          productsFromUsageData
+          productsFromUsageData,
+          industry: industryMode
         })
       });
       
@@ -549,7 +552,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
     } finally {
       setIsGeneratingMetrics(false);
     }
-  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, productsFromUsageData, onGeneratedMetricsChange, toast]);
+  }, [focusAreas, focusSubAreas, categoryScores, selectedServices, outcomeStatement, productsFromUsageData, onGeneratedMetricsChange, toast, industryMode]);
 
   const priorityActions = useMemo(() => {
     const actions: { category: string; action: string; priority: "high" | "medium" | "low"; timeline: string }[] = [];
@@ -1174,6 +1177,7 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
 
 function getActionForCategory(category: string, level: "foundation" | "development" | "optimization"): string {
   const actions: Record<string, Record<string, string>> = {
+    // AEC categories
     "Model Management": {
       foundation: "Implement centralized file storage with Vault or Autodesk Docs CDE",
       development: "Establish naming conventions and folder structures across teams",
@@ -1198,6 +1202,22 @@ function getActionForCategory(category: string, level: "foundation" | "developme
       foundation: "Define project BIM execution plans and deliverable requirements",
       development: "Standardize workflows from design through construction handoff",
       optimization: "Implement digital twin capabilities for facilities management"
+    },
+    // MFG categories
+    "Data Management": {
+      foundation: "Implement Vault Professional for centralized PDM with lifecycle management",
+      development: "Establish BOM standards and revision control procedures across teams",
+      optimization: "Deploy automated workflows for ECO processing and data synchronization"
+    },
+    "PLM": {
+      foundation: "Deploy Fusion Manage for change management and supplier collaboration",
+      development: "Implement ECR/ECO workflows with automated routing and approvals",
+      optimization: "Enable real-time cross-functional visibility with custom dashboards"
+    },
+    "Construction Convergence": {
+      foundation: "Establish CAD-to-CAM integration with direct NC code generation",
+      development: "Implement shop floor management with bundle tracking and scheduling",
+      optimization: "Deploy end-to-end digital thread from design through fabrication"
     }
   };
 

@@ -14,6 +14,7 @@ const outcomeRequestSchema = z.object({
   focusSubAreas: z.array(z.string()),
   selectedProducts: z.array(z.string()),
   selectedServices: z.array(z.string()),
+  productsFromUsageData: z.array(z.string()).optional(),
   industry: z.string().optional()
 });
 
@@ -27,6 +28,7 @@ const planRequestSchema = z.object({
   focusSubAreas: z.array(z.string()),
   selectedProducts: z.array(z.string()),
   selectedServices: z.array(z.string()),
+  productsFromUsageData: z.array(z.string()).optional(),
   outcomeStatement: z.string(),
   targetMetrics: z.array(z.object({
     metric: z.string(),
@@ -51,6 +53,7 @@ const metricsRequestSchema = z.object({
   focusAreas: z.array(z.string()),
   focusSubAreas: z.array(z.string()),
   selectedProducts: z.array(z.string()),
+  productsFromUsageData: z.array(z.string()).optional(),
   outcomeStatement: z.string().optional(),
   industry: z.string().optional()
 });

@@ -58,9 +58,13 @@ export async function generateSmartOutcome(request: OutcomeRequest): Promise<str
   const primaryFocus = focusAreas[0] || "digital transformation";
   const primaryInitiative = focusSubAreas[0] || "";
 
-  const systemPrompt = `You are a digital transformation consultant. Write ONE sentence, maximum 25 words. No asterisks, no bullets, no markdown, no quotes. Plain professional text only.`;
+  const industryContext = industry === 'MFG' 
+    ? 'manufacturing/product development (PDM, PLM, CAD/CAM, Vault, Inventor, Fusion)'
+    : 'AEC/construction (BIM, Revit, Civil 3D, ACC, collaboration)';
+  
+  const systemPrompt = `You are a ${industry === 'MFG' ? 'manufacturing' : 'AEC'} digital transformation consultant. Write ONE sentence, maximum 25 words. No asterisks, no bullets, no markdown, no quotes. Plain professional text only.`;
 
-  const userPrompt = `Write a SMART outcome statement (max 25 words) that synthesizes:
+  const userPrompt = `Write a SMART outcome statement (max 25 words) for a ${industryContext} client that synthesizes:
 - Maturity: ${maturityContext} (${avgScore.toFixed(1)}/5)
 - Focus: ${primaryFocus}
 - Initiative: ${primaryInitiative || "process improvement"}
@@ -74,7 +78,8 @@ Requirements:
 3. Include the timeframe
 4. Synthesize the focus and tools into a cohesive objective
 5. No lists, no asterisks, no markdown, no quotes
-6. Professional business language`;
+6. Professional business language
+7. Use ${industry === 'MFG' ? 'manufacturing terminology (PDM, PLM, ECO, BOM, NPI, CAM)' : 'AEC terminology (BIM, coordination, clash detection, CDE)'}`;
 
   const response = await client.chat.completions.create({
     model: "gpt-4o-mini",
@@ -182,7 +187,9 @@ export async function generateImplementationPlan(request: PlanRequest): Promise<
   const highPriorityGaps = priorityActions?.filter(p => p.priority === "high") || [];
   const mediumPriorityGaps = priorityActions?.filter(p => p.priority === "medium") || [];
 
-  const systemPrompt = `You are an expert AEC/MFG digital transformation consultant creating detailed implementation plans. Return valid JSON only. No markdown, no explanation.`;
+  const industry = request.industry;
+  const industryType = industry === 'MFG' ? 'manufacturing/product development' : 'AEC/construction';
+  const systemPrompt = `You are an expert ${industryType} digital transformation consultant creating detailed implementation plans. Return valid JSON only. No markdown, no explanation.`;
 
   const userPrompt = `Generate a detailed 4-phase implementation plan as JSON that specifically integrates the selected products, training, and addresses priority gaps.
 
@@ -385,7 +392,9 @@ export async function generateTargetMetrics(request: MetricsRequest): Promise<Ta
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
   const productsStr = allowedProducts.join(", ") || "BIM solutions";
 
-  const systemPrompt = `You are an AEC/MFG digital transformation consultant. Return exactly 4 target metrics as a JSON array. No markdown, no explanation, just valid JSON.`;
+  const industry = request.industry;
+  const industryType = industry === 'MFG' ? 'manufacturing/product development' : 'AEC/construction';
+  const systemPrompt = `You are a ${industryType} digital transformation consultant. Return exactly 4 target metrics as a JSON array. No markdown, no explanation, just valid JSON.`;
 
   const userPrompt = `Generate 4 measurable target metrics that directly support the client's outcome statement. Output valid JSON only.
 
