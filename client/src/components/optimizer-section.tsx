@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Briefcase, 
   Database, 
@@ -64,9 +65,11 @@ interface OptimizerSectionProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   industryMode: IndustryMode;
+  productTiers: Record<string, string>;
+  onProductTiersChange: (tiers: Record<string, string>) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode, productTiers, onProductTiersChange }: OptimizerSectionProps) {
   const CATEGORIES = industryMode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
   const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
 
@@ -350,11 +353,31 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                              <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
                            )}
                            <div className="flex items-center gap-2 flex-wrap">
-                             <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
-                               ${rec.text === 'GRAITEC ASA Premium Support' 
-                                 ? calculateASATieredPrice(seatCounts[rec.text] || data.subscriptions.totalAssets || 10).toLocaleString()
-                                 : rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
-                             </span>
+                             {rec.priceTiers ? (
+                               <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                 <Select
+                                   value={productTiers[rec.text] || Object.keys(rec.priceTiers)[0]}
+                                   onValueChange={(value) => onProductTiersChange({ ...productTiers, [rec.text]: value })}
+                                 >
+                                   <SelectTrigger className="h-5 w-[120px] text-[10px] border-slate-300 focus:ring-[#EB9105]" data-testid={`tier-select-${rec.text.replace(/\s+/g, '-').toLowerCase()}`}>
+                                     <SelectValue />
+                                   </SelectTrigger>
+                                   <SelectContent>
+                                     {Object.entries(rec.priceTiers).map(([key, tier]) => (
+                                       <SelectItem key={key} value={key} className="text-[10px]">
+                                         {tier.label} - ${tier.price.toLocaleString()}
+                                       </SelectItem>
+                                     ))}
+                                   </SelectContent>
+                                 </Select>
+                               </div>
+                             ) : (
+                               <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${rec.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
+                                 ${rec.text === 'GRAITEC ASA Premium Support' 
+                                   ? calculateASATieredPrice(seatCounts[rec.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                                   : rec.price.toLocaleString()}{rec.type === 'autodesk' ? '/yr' : ''}
+                               </span>
+                             )}
                              {(rec.type === 'product' || rec.type === 'autodesk') && (() => {
                                const userInfo = getProductUserInfo(rec.text);
                                return userInfo !== null && userInfo.count > 0 ? (
@@ -364,7 +387,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                  </span>
                                ) : null;
                              })()}
-                             {(rec.type === 'autodesk' || rec.type === 'product' || rec.text === 'GRAITEC ASA Premium Support') && (
+                             {!rec.priceTiers && (rec.type === 'autodesk' || rec.type === 'product' || rec.text === 'GRAITEC ASA Premium Support') && (
                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                  <span className="text-[10px] text-slate-500">×</span>
                                  <input

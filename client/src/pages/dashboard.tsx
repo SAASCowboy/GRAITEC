@@ -48,6 +48,9 @@ export default function Dashboard() {
   });
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
+  const [productTiers, setProductTiers] = useState<Record<string, string>>({
+    "IDEATE Software Bundle by GRAITEC": "5-seat"
+  });
   const [outcomeStatement, setOutcomeStatement] = useState<string>("");
   const [focusSubAreas, setFocusSubAreas] = useState<Set<string>>(new Set());
   const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
@@ -92,6 +95,7 @@ export default function Dashboard() {
         "Project Delivery": 1
       }); // Reset user scores to 1
       setFocusAreas(new Set()); // Reset focus areas
+      setProductTiers({ "IDEATE Software Bundle by GRAITEC": "5-seat" }); // Reset product tiers to default
       setFocusSubAreas(new Set()); // Reset focus sub-areas
       setOutcomeStatement(""); // Reset outcome statement
       setGeneratedMetrics([]); // Reset generated metrics
@@ -152,8 +156,15 @@ export default function Dashboard() {
         section.recommendations.forEach(rec => {
             if (selectedServices.has(rec.text)) {
                 if (rec.type === 'autodesk' || rec.type === 'product') {
-                    const seats = seatCounts[rec.text] || 1;
-                    total += rec.price * seats;
+                    // Check if product has price tiers (like IDEATE bundles) - these are fixed-seat bundles
+                    if (rec.priceTiers) {
+                      const selectedTier = productTiers[rec.text] || Object.keys(rec.priceTiers)[0];
+                      const tierPrice = rec.priceTiers[selectedTier]?.price || rec.price;
+                      total += tierPrice; // Bundles are fixed price, no seat multiplication
+                    } else {
+                      const seats = seatCounts[rec.text] || 1;
+                      total += rec.price * seats;
+                    }
                 } else if (rec.text === "GRAITEC ASA Premium Support") {
                     // Use tiered pricing for ASA based on seat count
                     const seats = seatCounts[rec.text] || data.subscriptions.totalAssets || 10;
@@ -166,7 +177,7 @@ export default function Dashboard() {
     });
     
     setServicesCost(total);
-  }, [data, selectedServices, seatCounts, userScores, industryMode]);
+  }, [data, selectedServices, seatCounts, userScores, industryMode, productTiers]);
 
   // Calculate filtered total assets
   const filteredTotalAssets = useMemo(() => {
@@ -350,6 +361,8 @@ export default function Dashboard() {
                         isOpen={isOptimizerOpen}
                         onOpenChange={setIsOptimizerOpen}
                         industryMode={industryMode}
+                        productTiers={productTiers}
+                        onProductTiersChange={setProductTiers}
                     />
                     </div>
                 </>

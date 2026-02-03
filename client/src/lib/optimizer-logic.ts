@@ -441,6 +441,7 @@ interface Recommendation {
   type: "service" | "training" | "product" | "autodesk";
   price: number;
   scoreRange: [number, number];
+  priceTiers?: Record<string, { label: string; price: number }>;
 }
 
 export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: Record<string, number>, industryMode: IndustryMode = 'AEC') => {
@@ -675,7 +676,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Complete Revit data & productivity suite",
           condition: _hasUsage(['revit']),
           type: "product",
-          price: 2495,
+          price: 7000,
+          priceTiers: {
+            "5-seat": { label: "5 Seat Bundle", price: 7000 },
+            "75-seat": { label: "75 Seat Bundle", price: 20000 },
+            "enterprise": { label: "Enterprise Bundle", price: 30000 }
+          },
           scoreRange: [1, 5] as [number, number]
         },
         {
