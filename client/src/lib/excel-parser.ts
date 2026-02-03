@@ -258,6 +258,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const usageByDate: Record<string, number> = {};
           const usageByDateCategory: Record<string, { cad2d: number; bim3d: number; cloud: number }> = {};
           
+          // Deduplication: Track unique user+product+date combinations to avoid double-counting
+          const seenUserProductDate = new Set<string>();
+          
           // Category classification keywords
           const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
           const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
@@ -292,12 +295,30 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 }
             }
 
+            // Deduplication: Only deduplicate if we have a valid date
+            // Each unique user+product+date should count as 1 day, regardless of multiple rows
+            if (dateStr) {
+              const dedupKey = `${String(user).toLowerCase().trim()}|${String(product).toLowerCase().trim()}|${dateStr}`;
+              
+              // Skip if we've already counted this user+product+date combination
+              if (seenUserProductDate.has(dedupKey)) {
+                return; // Skip duplicate entry
+              }
+              
+              // Mark this combination as seen
+              seenUserProductDate.add(dedupKey);
+            }
+            
+            // For deduplicated entries, count as 1 day (since each unique date = 1 usage day)
+            // For entries without dates, use the original days value from the data
+            const countedDays = dateStr ? 1 : days;
+
             // Total Usage by Product
-            usageByProduct[product] = (usageByProduct[product] || 0) + days;
+            usageByProduct[product] = (usageByProduct[product] || 0) + countedDays;
 
             // Aggregate usage by date for timeline chart
             if (dateStr) {
-              usageByDate[dateStr] = (usageByDate[dateStr] || 0) + days;
+              usageByDate[dateStr] = (usageByDate[dateStr] || 0) + countedDays;
               
               // Classify product into category and track by date
               const productLower = String(product).toLowerCase();
@@ -306,43 +327,37 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               }
               
               if (productsCloud.some(kw => productLower.includes(kw))) {
-                usageByDateCategory[dateStr].cloud += days;
+                usageByDateCategory[dateStr].cloud += countedDays;
               } else if (products2D.some(kw => productLower.includes(kw))) {
-                usageByDateCategory[dateStr].cad2d += days;
+                usageByDateCategory[dateStr].cad2d += countedDays;
               } else if (products3D.some(kw => productLower.includes(kw))) {
-                usageByDateCategory[dateStr].bim3d += days;
+                usageByDateCategory[dateStr].bim3d += countedDays;
               } else if (productLower.includes('autocad')) {
-                usageByDateCategory[dateStr].cad2d += days;
+                usageByDateCategory[dateStr].cad2d += countedDays;
               }
             }
 
             // Product Versions
             if (!productVersions[product]) productVersions[product] = {};
-            productVersions[product][String(version)] = (productVersions[product][String(version)] || 0) + days;
+            productVersions[product][String(version)] = (productVersions[product][String(version)] || 0) + countedDays;
 
             // Usage by User for specific products
-            // Target products: AutoCAD, Revit, Civil 3D, Navisworks, Inventor, Fusion
-            const targetProducts = ['AutoCAD', 'Revit', 'Civil 3D', 'Navisworks', 'Inventor', 'Fusion'];
-            const isTarget = targetProducts.some(t => String(product).toLowerCase().includes(t.toLowerCase()));
-
-            if (isTarget || true) { // Analyzing all for now, filter later if strictly needed
-              if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
-              
-              const current = usageByUserProduct[user][product] || { days: 0, lastDate: null };
-              
-              // Update last date if current row date is newer
-              let newLastDate = current.lastDate;
-              if (dateStr) {
-                  if (!current.lastDate || dateStr > current.lastDate) {
-                      newLastDate = dateStr;
-                  }
-              }
-
-              usageByUserProduct[user][product] = {
-                  days: current.days + days,
-                  lastDate: newLastDate
-              };
+            if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
+            
+            const current = usageByUserProduct[user][product] || { days: 0, lastDate: null };
+            
+            // Update last date if current row date is newer
+            let newLastDate = current.lastDate;
+            if (dateStr) {
+                if (!current.lastDate || dateStr > current.lastDate) {
+                    newLastDate = dateStr;
+                }
             }
+
+            usageByUserProduct[user][product] = {
+                days: current.days + countedDays,
+                lastDate: newLastDate
+            };
           });
 
           result.usage.totalDaysByProduct = usageByProduct;
