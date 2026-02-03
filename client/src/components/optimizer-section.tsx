@@ -310,10 +310,18 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                     <ul className="space-y-1.5">
                                       {rec.description.split('•').slice(1).map((item, idx) => {
                                         const hasStatistic = /\d+%|\d+x|\d+\s*(?:days?|hours?|users?|times?)/i.test(item);
+                                        const ideateModules = ['BIMLink', 'Explorer', 'Sticky', 'StyleManager', 'IdeateApps', 'Automation'];
+                                        const moduleMatch = item.match(new RegExp(`^\\s*(${ideateModules.join('|')}):\\s*`));
                                         return (
                                           <li key={idx} className="flex items-start gap-2 text-xs">
                                             <span className="text-[#EB9105] mt-0.5">▸</span>
-                                            <span className={hasStatistic ? 'text-cyan-400 font-medium' : 'text-slate-200'}>{item.trim()}</span>
+                                            {moduleMatch ? (
+                                              <span className={hasStatistic ? 'text-cyan-400 font-medium' : 'text-slate-200'}>
+                                                <span className="text-[#0696D7] font-semibold">{moduleMatch[1]}</span>: {item.replace(moduleMatch[0], '').trim()}
+                                              </span>
+                                            ) : (
+                                              <span className={hasStatistic ? 'text-cyan-400 font-medium' : 'text-slate-200'}>{item.trim()}</span>
+                                            )}
                                           </li>
                                         );
                                       })}
