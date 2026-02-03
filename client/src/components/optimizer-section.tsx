@@ -1,11 +1,9 @@
-import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
   Briefcase, 
   Database, 
@@ -74,46 +72,6 @@ interface OptimizerSectionProps {
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode, productTiers, onProductTiersChange }: OptimizerSectionProps) {
   const CATEGORIES = industryMode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
   const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
-  
-  // State to track which category recommendation sections are expanded (all expanded by default)
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set(CATEGORIES.map(c => c.key)));
-  // State to track which individual recommendations are expanded (all expanded by default)
-  const [expandedRecs, setExpandedRecs] = useState<Set<string>>(new Set());
-  
-  // Reset expanded categories when industry mode changes
-  useEffect(() => {
-    setExpandedCategories(new Set(CATEGORIES.map(c => c.key)));
-  }, [industryMode]);
-  
-  // Initialize expanded recs when recommendations change
-  useEffect(() => {
-    const allRecKeys = recommendations.flatMap(s => s.recommendations.filter(r => r.condition).map(r => r.text));
-    setExpandedRecs(new Set(allRecKeys));
-  }, [data, industryMode]);
-  
-  const toggleCategoryExpanded = (categoryKey: string) => {
-    setExpandedCategories(prev => {
-      const next = new Set(prev);
-      if (next.has(categoryKey)) {
-        next.delete(categoryKey);
-      } else {
-        next.add(categoryKey);
-      }
-      return next;
-    });
-  };
-  
-  const toggleRecExpanded = (recText: string) => {
-    setExpandedRecs(prev => {
-      const next = new Set(prev);
-      if (next.has(recText)) {
-        next.delete(recText);
-      } else {
-        next.add(recText);
-      }
-      return next;
-    });
-  };
 
   // Helper to get unique user count and product abbreviation
   const getProductUserInfo = (productName: string): { count: number, abbrev: string } | null => {
@@ -315,32 +273,20 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                 </div>
               </CardHeader>
               <CardContent className="mt-auto">
-                <Collapsible open={expandedCategories.has(section.title)} onOpenChange={() => toggleCategoryExpanded(section.title)}>
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 mb-2">
-                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Recommendations</span>
-                    <CollapsibleTrigger asChild>
-                      <button className="text-[10px] text-slate-400 hover:text-slate-600 flex items-center gap-1 transition-colors" data-testid={`toggle-recs-${section.title.replace(/\s+/g, '-').toLowerCase()}`}>
-                        {expandedCategories.has(section.title) ? 'Hide' : 'Show'}
-                        <ChevronDown className={`w-3 h-3 transition-transform ${expandedCategories.has(section.title) ? 'rotate-180' : ''}`} />
-                      </button>
-                    </CollapsibleTrigger>
-                  </div>
-                  <CollapsibleContent>
-                    <div className="space-y-3">
-                      {section.recommendations.filter(r => r.condition).length > 0 ? (
-                        section.recommendations.filter(r => r.condition).map((rec, i) => (
-                          <Collapsible key={i} open={expandedRecs.has(rec.text)} onOpenChange={() => toggleRecExpanded(rec.text)}>
-                        <div className="flex flex-col gap-1 text-sm group">
-                          <div className="flex items-start gap-2">
-                            <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
-                              <Checkbox 
-                                id={`rec-${i}-${index}`} 
-                                checked={selectedServices.has(rec.text)}
-                                onCheckedChange={() => toggleService(rec.text, rec.price)}
-                                className="border-slate-300 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
-                              />
-                            </div>
-                            {rec.type === 'autodesk' ? (
+                <div className="space-y-3 pt-3 border-t border-slate-100">
+                  {section.recommendations.filter(r => r.condition).length > 0 ? (
+                    section.recommendations.filter(r => r.condition).map((rec, i) => (
+                      <div key={i} className="flex flex-col gap-1 text-sm group cursor-pointer" onClick={() => toggleService(rec.text, rec.price)}>
+                        <div className="flex items-start gap-2">
+                           <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
+                                <Checkbox 
+                                    id={`rec-${i}-${index}`} 
+                                    checked={selectedServices.has(rec.text)}
+                                    onCheckedChange={() => toggleService(rec.text, rec.price)}
+                                    className="border-slate-300 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 h-4 w-4"
+                                />
+                           </div>
+                          {rec.type === 'autodesk' ? (
                             <div className="mt-0.5 shrink-0 w-4 h-4 bg-gradient-to-br from-[#0696D7] to-[#5BC3F5] rounded-sm flex items-center justify-center">
                               <span className="text-white text-[8px] font-bold">A</span>
                             </div>
@@ -351,14 +297,11 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                           ) : (
                             <AlertCircle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
                           )}
-                            <CollapsibleTrigger asChild>
-                              <button className="flex items-center gap-1 text-left cursor-pointer hover:opacity-80" data-testid={`toggle-rec-${rec.text.replace(/\s+/g, '-').toLowerCase()}`}>
-                                <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform shrink-0 ${expandedRecs.has(rec.text) ? 'rotate-180' : ''}`} />
-                                <TooltipProvider delayDuration={200}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <span className={`text-xs leading-tight transition-colors underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
-                                    </TooltipTrigger>
+                          <TooltipProvider delayDuration={200}>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className={`text-xs leading-tight group-hover:text-emerald-600 transition-colors cursor-help underline decoration-dotted underline-offset-2 ${rec.type === 'autodesk' ? 'text-[#0696D7] font-medium' : 'text-slate-700'}`}>{rec.text}</span>
+                              </TooltipTrigger>
                               <TooltipContent side="top" className="max-w-lg p-4 text-sm leading-relaxed bg-slate-900 text-white border-slate-700">
                                 <p className="font-semibold text-[#EB9105] mb-2">{rec.text}</p>
                                 {rec.description.includes('•') ? (
@@ -410,17 +353,14 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                   </a>
                                 )}
                               </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
-                              </button>
-                            </CollapsibleTrigger>
-                          </div>
-                          <CollapsibleContent>
-                            <div className="pl-6 ml-0.5">
-                              {(rec.shortDescription || rec.description) && (
-                                <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
-                              )}
-                              <div className="flex items-center gap-2 flex-wrap">
+                            </Tooltip>
+                          </TooltipProvider>
+                        </div>
+                        <div className="pl-6 ml-0.5">
+                           {(rec.shortDescription || rec.description) && (
+                             <p className={`text-[10px] mb-1 leading-tight ${rec.type === 'autodesk' ? 'text-slate-500' : 'text-[#EB9105]'}`}>{rec.shortDescription || rec.description}</p>
+                           )}
+                           <div className="flex items-center gap-2 flex-wrap">
                              {rec.priceTiers ? (
                                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                  <Select
@@ -469,18 +409,14 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                                  <span className="text-[10px] text-slate-500">seats</span>
                                </div>
                              )}
-                              </div>
-                            </div>
-                          </CollapsibleContent>
+                           </div>
                         </div>
-                      </Collapsible>
-                        ))
-                      ) : (
-                        <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
-                      )}
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           );
