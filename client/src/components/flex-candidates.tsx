@@ -10,7 +10,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
@@ -31,6 +37,7 @@ interface FlexCandidatesProps {
   onM2sConfigChange: (config: M2SConfig) => void;
   onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
   totalAssets: number; // Total subscription assets - M2S seats are consumed by these first
+  usageByUserProduct?: Record<string, Record<string, { days: number, lastDate: string | null }>>; // Full usage data for pivot report
 }
 
 export function FlexCandidates({ 
@@ -42,7 +49,8 @@ export function FlexCandidates({
   m2sConfig,
   onM2sConfigChange,
   onM2sAssignmentsChange,
-  totalAssets
+  totalAssets,
+  usageByUserProduct
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
@@ -153,7 +161,7 @@ export function FlexCandidates({
     onSelectionChange(newSelected);
   };
 
-  const handleDownload = () => {
+  const handleDownloadFlexCandidates = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
       // Use M2S override price if assigned
       const isM2SAssigned = m2sAssignments.has(c.email);
@@ -174,6 +182,69 @@ export function FlexCandidates({
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Flex Candidates Analysis");
     XLSX.writeFile(wb, "flex_candidates_optimization.xlsx");
+  };
+
+  const handleDownloadUsageReport = () => {
+    // Create pivot table: Users (rows) x Products (columns) showing days used
+    // Use full usage data if available, otherwise fall back to candidates data
+    const userProductMap: Record<string, Record<string, number>> = {};
+    const allProducts = new Set<string>();
+    
+    if (usageByUserProduct && Object.keys(usageByUserProduct).length > 0) {
+      // Use full usage data (all users, not just Flex candidates)
+      Object.entries(usageByUserProduct).forEach(([user, products]) => {
+        if (!userProductMap[user]) {
+          userProductMap[user] = {};
+        }
+        Object.entries(products).forEach(([product, data]) => {
+          userProductMap[user][product] = data.days;
+          allProducts.add(product);
+        });
+      });
+    } else {
+      // Fallback to candidates data
+      candidates.forEach(c => {
+        if (!userProductMap[c.email]) {
+          userProductMap[c.email] = {};
+        }
+        userProductMap[c.email][c.product] = (userProductMap[c.email][c.product] || 0) + c.daysUsed;
+        allProducts.add(c.product);
+      });
+    }
+    
+    // Sort products alphabetically
+    const sortedProducts = Array.from(allProducts).sort();
+    
+    // Create pivot table data
+    const pivotData = Object.entries(userProductMap).map(([email, products]) => {
+      // Find user name from candidates if available
+      const userCandidate = candidates.find(c => c.email === email);
+      const userName = userCandidate ? `${userCandidate.firstName} ${userCandidate.lastName}`.trim() : email.split('@')[0];
+      
+      // Calculate total days across all products for this user
+      const totalDays = Object.values(products).reduce((sum, days) => sum + days, 0);
+      
+      const row: Record<string, string | number> = {
+        'User Name': userName,
+        'Email': email,
+        'Total Days': totalDays
+      };
+      
+      // Add each product as a column
+      sortedProducts.forEach(product => {
+        row[product] = products[product] || 0;
+      });
+      
+      return row;
+    });
+    
+    // Sort by total days descending
+    pivotData.sort((a, b) => (b['Total Days'] as number) - (a['Total Days'] as number));
+    
+    const ws = XLSX.utils.json_to_sheet(pivotData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Usage by User");
+    XLSX.writeFile(wb, "usage_report_by_user.xlsx");
   };
 
   // Calculate summary of savings for selected users (using M2S override prices where applicable)
@@ -345,11 +416,26 @@ export function FlexCandidates({
               </PopoverContent>
             </Popover>
 
-            {/* Export Button - Compact */}
-            <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={handleDownload}>
-              <Download className="h-3 w-3 mr-1" />
-              Export
-            </Button>
+            {/* Export Dropdown - Compact */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-7 px-2 text-xs" data-testid="export-dropdown-trigger">
+                  <Download className="h-3 w-3 mr-1" />
+                  Export
+                  <ChevronDown className="h-3 w-3 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleDownloadFlexCandidates} data-testid="export-flex-candidates">
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  Flex Candidates
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleDownloadUsageReport} data-testid="export-usage-report">
+                  <Users className="h-4 w-4 mr-2" />
+                  Usage Report (Pivot)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </div>
       </div>
       

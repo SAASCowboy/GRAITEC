@@ -333,6 +333,7 @@ export default function Dashboard() {
                         onM2sConfigChange={setM2sConfig}
                         onM2sAssignmentsChange={setM2sAssignments}
                         totalAssets={data.subscriptions.totalAssets}
+                        usageByUserProduct={data.usage.totalDaysByUserProduct}
                     />
                     <OptimizerSection 
                         data={data} 
