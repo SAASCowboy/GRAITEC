@@ -1,9 +1,11 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
   Briefcase, 
   Database, 
@@ -72,6 +74,26 @@ interface OptimizerSectionProps {
 export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode, productTiers, onProductTiersChange }: OptimizerSectionProps) {
   const CATEGORIES = industryMode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
   const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
+  
+  // State to track which category recommendation sections are expanded (all expanded by default)
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set(CATEGORIES.map(c => c.key)));
+  
+  // Reset expanded categories when industry mode changes
+  useEffect(() => {
+    setExpandedCategories(new Set(CATEGORIES.map(c => c.key)));
+  }, [industryMode]);
+  
+  const toggleCategoryExpanded = (categoryKey: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(categoryKey)) {
+        next.delete(categoryKey);
+      } else {
+        next.add(categoryKey);
+      }
+      return next;
+    });
+  };
 
   // Helper to get unique user count and product abbreviation
   const getProductUserInfo = (productName: string): { count: number, abbrev: string } | null => {
@@ -273,9 +295,20 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                 </div>
               </CardHeader>
               <CardContent className="mt-auto">
-                <div className="space-y-3 pt-3 border-t border-slate-100">
-                  {section.recommendations.filter(r => r.condition).length > 0 ? (
-                    section.recommendations.filter(r => r.condition).map((rec, i) => (
+                <Collapsible open={expandedCategories.has(section.title)} onOpenChange={() => toggleCategoryExpanded(section.title)}>
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 mb-2">
+                    <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Recommendations</span>
+                    <CollapsibleTrigger asChild>
+                      <button className="text-[10px] text-slate-400 hover:text-slate-600 flex items-center gap-1 transition-colors" data-testid={`toggle-recs-${section.title.replace(/\s+/g, '-').toLowerCase()}`}>
+                        {expandedCategories.has(section.title) ? 'Hide' : 'Show'}
+                        <ChevronDown className={`w-3 h-3 transition-transform ${expandedCategories.has(section.title) ? 'rotate-180' : ''}`} />
+                      </button>
+                    </CollapsibleTrigger>
+                  </div>
+                  <CollapsibleContent>
+                    <div className="space-y-3">
+                      {section.recommendations.filter(r => r.condition).length > 0 ? (
+                        section.recommendations.filter(r => r.condition).map((rec, i) => (
                       <div key={i} className="flex flex-col gap-1 text-sm group cursor-pointer" onClick={() => toggleService(rec.text, rec.price)}>
                         <div className="flex items-start gap-2">
                            <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
@@ -412,11 +445,13 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                            </div>
                         </div>
                       </div>
-                    ))
-                  ) : (
-                    <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
-                  )}
-                </div>
+                        ))
+                      ) : (
+                        <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </CardContent>
             </Card>
           );
