@@ -626,7 +626,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Real-time cloud design collaboration",
           condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
-          price: 1500,
+          price: 944,
           scoreRange: [2, 4] as [number, number]
         },
         {
