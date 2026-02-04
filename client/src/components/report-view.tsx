@@ -29,6 +29,7 @@ interface ReportViewProps {
     activities: { task: string; owner: string; status: "milestone" | "task" }[];
   }[];
   industryMode: IndustryMode;
+  companyName?: string;
 }
 
 import { HardDrive, GitBranch, Factory } from "lucide-react";
@@ -164,7 +165,7 @@ function getMaturirtyLevel(score: number): string {
   return "Optimized";
 }
 
-export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, seatCounts, generatedPhases, industryMode }: ReportViewProps) {
+export function ReportView({ data, selectedServices, servicesCost, flexSavings, selectedCandidates, userScores, outcomeStatement, focusAreas, focusSubAreas, generatedMetrics, userMetrics, seatCounts, generatedPhases, industryMode, companyName = "" }: ReportViewProps) {
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const categories = getCategoriesForMode(industryMode);
   
@@ -371,6 +372,9 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                 <div>
                     <h1 className="text-4xl print:text-2xl font-extrabold tracking-tight text-slate-900 uppercase mt-1">Strategic Assessment</h1>
                     <p className="text-xl print:text-base text-slate-500 mt-1 font-light">Autodesk Investment Optimization</p>
+                    {companyName && (
+                      <p className="text-lg print:text-sm font-semibold text-[#1E0F69] mt-2">Prepared for: {companyName}</p>
+                    )}
                 </div>
             </div>
             <div className="text-right">

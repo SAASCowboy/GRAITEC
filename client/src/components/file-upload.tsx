@@ -16,9 +16,11 @@ const PROCESS_STEPS = [
 interface FileUploadProps {
   onFileUpload: (file: File) => void;
   isLoading?: boolean;
+  companyName?: string;
+  onCompanyNameChange?: (name: string) => void;
 }
 
-export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
+export function FileUpload({ onFileUpload, isLoading, companyName = "", onCompanyNameChange }: FileUploadProps) {
   const [password, setPassword] = useState('');
   const isDev = import.meta.env.DEV;
   const isUnlocked = isDev || password.toLowerCase() === 'optimize';
@@ -81,6 +83,18 @@ export function FileUpload({ onFileUpload, isLoading }: FileUploadProps) {
               <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1 rounded-full border border-border/50">
                 <FileSpreadsheet className="w-3 h-3" />
                 <span>Supports .xlsx, .xls, .csv</span>
+              </div>
+              
+              <div className="mt-4 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <span className="text-sm text-muted-foreground whitespace-nowrap">Created for</span>
+                <Input
+                  type="text"
+                  placeholder="Company Name"
+                  value={companyName}
+                  onChange={(e) => onCompanyNameChange?.(e.target.value)}
+                  className="max-w-[200px] text-sm"
+                  data-testid="input-company-name"
+                />
               </div>
             </div>
           </div>

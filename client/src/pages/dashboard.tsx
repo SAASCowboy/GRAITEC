@@ -48,6 +48,7 @@ export default function Dashboard() {
   });
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
+  const [companyName, setCompanyName] = useState<string>("");
   const [productTiers, setProductTiers] = useState<Record<string, string>>({
     "IDEATE Software Bundle by GRAITEC": "5-seat"
   });
@@ -299,7 +300,7 @@ export default function Dashboard() {
                 Convert Cost Savings into Operational Excellence and Technology Innovation.
               </p>
             </div>
-            <FileUpload onFileUpload={handleFileUpload} isLoading={loading} />
+            <FileUpload onFileUpload={handleFileUpload} isLoading={loading} companyName={companyName} onCompanyNameChange={setCompanyName} />
           </motion.div>
         ) : (
           <motion.div 
@@ -390,6 +391,7 @@ export default function Dashboard() {
                     generatedPhases={generatedPhases}
                     onGeneratedPhasesChange={setGeneratedPhases}
                     industryMode={industryMode}
+                    companyName={companyName}
                 />
             )}
             {viewMode === 'report' && (
@@ -408,6 +410,7 @@ export default function Dashboard() {
                     seatCounts={seatCounts}
                     generatedPhases={generatedPhases}
                     industryMode={industryMode}
+                    companyName={companyName}
                 />
             )}
           </motion.div>

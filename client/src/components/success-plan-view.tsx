@@ -65,6 +65,7 @@ interface SuccessPlanViewProps {
     activities: { task: string; owner: string; status: "milestone" | "task" }[];
   }[]) => void;
   industryMode: IndustryMode;
+  companyName?: string;
 }
 
 const FOCUS_SUB_AREAS: Record<string, string[]> = {
@@ -353,7 +354,7 @@ const SUCCESS_OUTCOMES = [
   { metric: "Project Timeline Savings", target: "20%", icon: Calendar }
 ];
 
-export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, seatCounts, generatedPhases, onGeneratedPhasesChange, industryMode }: SuccessPlanViewProps) {
+export function SuccessPlanView({ data, selectedServices, userScores, outcomeStatement, onOutcomeStatementChange, focusAreas, flexSavings = 0, touchedSliders, focusSubAreas, onFocusSubAreasChange, generatedMetrics, onGeneratedMetricsChange, userMetrics, onUserMetricsChange, seatCounts, generatedPhases, onGeneratedPhasesChange, industryMode, companyName = "" }: SuccessPlanViewProps) {
   const { toast } = useToast();
   const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
   const categories = getCategoriesForMode(industryMode);
@@ -621,6 +622,9 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
           </div>
           <div className="flex-1">
             <h3 className="text-2xl font-bold text-slate-900 mb-2">Autodesk Optimization Success Plan</h3>
+            {companyName && (
+              <p className="text-lg font-semibold text-[#1E0F69] mb-2">Prepared for: {companyName}</p>
+            )}
             <p className="text-slate-600 max-w-2xl">
               A structured roadmap to maximize your Autodesk investment through strategic adoption, 
               workflow optimization, and continuous improvement aligned with industry best practices.
