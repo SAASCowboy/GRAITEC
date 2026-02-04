@@ -117,17 +117,20 @@ export default function Dashboard() {
     }
   };
 
+  // Filter candidates same way as FlexCandidates component (ignore unknown subs)
+  const validFlexCandidates = useMemo(() => {
+    if (!data) return [];
+    return data.usage.flexCandidates.filter(c => 
+      c.currentSubscription && c.currentSubscription !== 'Unknown'
+    );
+  }, [data]);
+
   // Calculate optimized budget (Flex Savings) - uses m2sAssignments from FlexCandidates
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
-    
-    // Filter candidates same way as FlexCandidates component (ignore unknown subs)
-    const validCandidates = data.usage.flexCandidates.filter(c => 
-      c.currentSubscription && c.currentSubscription !== 'Unknown'
-    );
 
     let totalSavings = 0;
-    validCandidates.forEach(c => {
+    validFlexCandidates.forEach(c => {
       // Only count if selected
       if (selectedCandidates[c.email]) {
         // Use M2S override price if this user is M2S-assigned, otherwise use standard subscription cost
@@ -143,7 +146,7 @@ export default function Dashboard() {
     });
     
     return totalSavings;
-  }, [data, selectedCandidates, m2sAssignments]);
+  }, [validFlexCandidates, selectedCandidates, m2sAssignments]);
 
   // Calculate Services Cost
   useEffect(() => {
@@ -321,7 +324,7 @@ export default function Dashboard() {
                         totalAssets: filteredTotalAssets,
                         totalUsageDays: data.usage.totalUsageDays,
                         totalUsers: data.users.totalUsers,
-                        flexCandidatesCount: data.usage.flexCandidates.length,
+                        flexCandidatesCount: validFlexCandidates.length,
                         optimizedBudget: optimizedBudget,
                         serviceCost: servicesCost
                     }}
