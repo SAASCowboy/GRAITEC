@@ -133,7 +133,7 @@ export const PRODUCT_USER_MAPPING: Record<string, { keywords: string[], abbrev: 
   "Autodesk Docs": { keywords: ["revit", "civil", "autocad"], abbrev: "RVT/C3D" },
   "Autodesk Navisworks Manage": { keywords: ["revit", "civil", "navisworks"], abbrev: "RVT/C3D" },
   "Autodesk BIM Collaborate Pro": { keywords: ["revit", "civil 3d"], abbrev: "RVT/C3D" },
-  "Autodesk ACC Build": { keywords: ["construction cloud", "bim 360", "docs"], abbrev: "ACC" },
+  "Autodesk Build Unlimited": { keywords: ["construction cloud", "bim 360", "docs"], abbrev: "ACC" },
   "Autodesk Build": { keywords: ["construction cloud", "bim 360", "revit"], abbrev: "ACC" },
   "Autodesk Revit": { keywords: ["autocad", "civil"], abbrev: "ACAD/C3D" },
   "Autodesk AutoCAD": { keywords: ["autocad lt", "dwg"], abbrev: "ACAD-LT" },
@@ -559,7 +559,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "BIM Coordination Services",
-          description: "GRAITEC provides dedicated BIM coordinators for your projects. • $7M savings achieved in 6 months on MEP coordination project • Rework reduced from industry average 8-10% to under 1% • 5-15% of project costs typically lost to rework—coordination prevents this • Weekly clash detection runs, coordination meeting facilitation with documented action items, issue tracking through ACC Build, and trend reporting. Our coordinators integrate with your team for design reviews and milestone meetings.",
+          description: "GRAITEC provides dedicated BIM coordinators for your projects. • $7M savings achieved in 6 months on MEP coordination project • Rework reduced from industry average 8-10% to under 1% • 5-15% of project costs typically lost to rework—coordination prevents this • Weekly clash detection runs, coordination meeting facilitation with documented action items, issue tracking through Autodesk Build, and trend reporting. Our coordinators integrate with your team for design reviews and milestone meetings.",
           shortDescription: "Outsourced coordination expertise",
           condition: _hasUsage(['navisworks']) || _hasUsage(['revit', 'civil']),
           type: "service",
@@ -630,12 +630,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Autodesk ACC Build",
-          description: "Construction project management platform connecting office to field. RFI tracking, submittals, quality checklists, safety management, and mobile access for field teams.",
-          shortDescription: "Connected field operations platform",
+          text: "Autodesk Build Unlimited",
+          description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • Project management hub for RFIs, submittals, meeting minutes • Quality management with customizable checklists and issue tracking • Safety management with standardized forms and mobile access • Cost control connecting field data to financial impacts in real-time • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ pre-built integrations • Single source of truth reducing rework and miscommunication",
+          shortDescription: "Unlimited construction management platform",
           condition: !_hasUsage(['build', 'bim 360 field']),
           type: "autodesk",
-          price: 835,
+          price: 1695,
           scoreRange: [2, 5] as [number, number]
         }
       ], "Collaboration & Coordination")
@@ -1128,12 +1128,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Autodesk ACC Build",
-          description: "Cloud-based construction management platform connecting design to fabrication. • RFI Management: Streamlined request for information with automatic routing • Submittal Tracking: Manage shop drawings, samples, and approval workflows • Issue Management: Field issues with photo documentation and GPS location • Daily Logs: Digital reports with weather, labor, equipment, and progress notes • Photo Documentation: Organized project photos with markup and comparison • Meeting Minutes: Collaborative agenda and action item tracking • Cost Management: Track budget, change orders, and commitments • Real-time collaboration between engineering and shop floor teams",
-          shortDescription: "Design-to-fabrication collaboration",
+          text: "Autodesk Build Unlimited",
+          description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • RFI Management with automatic routing • Submittal Tracking for shop drawings and approval workflows • Issue Management with photo documentation and GPS • Quality management with customizable checklists • Cost control connecting field data to financial impacts • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ integrations",
+          shortDescription: "Unlimited construction management platform",
           condition: true,
           type: "autodesk",
-          price: 1990,
+          price: 1695,
           scoreRange: [0, 6] as [number, number]
         },
         {
@@ -1706,13 +1706,13 @@ export const generateSuccessOutcomes = (
               metric: "Field Productivity",
               current: score < 3 ? "Manual processes" : "Partial digital",
               target: "3x improvement",
-              benchmark: "CPPI case study: ACC Build delivers 3x productivity increase for field teams"
+              benchmark: "CPPI case study: Autodesk Build delivers 3x productivity increase for field teams"
             },
             {
               metric: "Drawing Distribution",
               current: score < 3 ? "Days (manual)" : "Hours",
               target: "75% faster",
-              benchmark: "ACC Build users report 75% faster drawing distribution to field"
+              benchmark: "Autodesk Build users report 75% faster drawing distribution to field"
             },
             {
               metric: "Field Team Efficiency",

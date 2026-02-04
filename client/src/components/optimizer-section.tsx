@@ -47,7 +47,7 @@ const AUTODESK_PRODUCT_URLS: Record<string, string> = {
   "Autodesk Inventor Professional": "https://www.autodesk.com/products/inventor",
   "AEC Collection": "https://www.autodesk.com/collections/architecture-engineering-construction",
   "Product Design & Manufacturing Collection": "https://www.autodesk.com/collections/product-design-manufacturing",
-  "Autodesk ACC Build": "https://construction.autodesk.com/products/autodesk-build/"
+  "Autodesk Build Unlimited": "https://construction.autodesk.com/products/autodesk-build/"
 };
 
 interface OptimizerSectionProps {
