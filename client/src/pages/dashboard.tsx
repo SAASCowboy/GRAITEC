@@ -313,7 +313,7 @@ export default function Dashboard() {
                     <div className="flex justify-between items-center">
                     <h2 className="text-2xl font-bold tracking-tight text-white">Dashboard Overview</h2>
                     <button 
-                        onClick={() => setData(null)}
+                        onClick={() => { setData(null); setCompanyName(""); }}
                         className="text-sm text-slate-300 hover:text-white transition-colors underline"
                     >
                         Upload new file
