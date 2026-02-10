@@ -543,15 +543,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 5] as [number, number]
         },
         {
-          text: "ACC Advanced Administration",
-          description: "Training for BIM managers on advanced ACC features that unlock enterprise-level control. Learn to create custom attributes for project-specific metadata, build automated workflows using ACC Bridge that trigger actions based on document events, leverage API integrations to connect ACC with your ERP, CRM, or BI systems, and configure enterprise permission templates for rapid project setup. The course covers member management strategies for large organizations, cross-project reporting using Data Connector, and governance best practices for multi-region deployments. Participants receive hands-on exercises with their own data and a reference guide for ongoing administration.",
-          shortDescription: "Master advanced cloud administration",
-          condition: _hasUsage(['construction cloud', 'bim 360']),
-          type: "training",
-          price: 2000,
-          scoreRange: [4, 5] as [number, number]
-        },
-        {
           text: "Autodesk Vault Professional",
           description: "Enterprise-grade data management for CAD/engineering files. • 1,700 hours/month saved through automated BOM transfers • 54% of engineer time typically wasted on file searches—PDM eliminates this waste • 90% reduction in manufacturing errors from outdated drawings • Revision control, lifecycle management, Bill of Materials (BOM), and secure access across distributed teams with multi-site synchronization.",
           shortDescription: "Enterprise PDM for engineering data",
@@ -584,24 +575,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "BIM Management Services",
-          description: "GRAITEC provides dedicated BIM coordinators and management for your projects. • $7M savings achieved in 6 months on MEP coordination project • Rework reduced from industry average 8-10% to under 1% • 5-15% of project costs typically lost to rework—coordination prevents this • Weekly clash detection runs, coordination meeting facilitation with documented action items, issue tracking through Autodesk Build, and trend reporting. Our coordinators integrate with your team for design reviews and milestone meetings. Custom proposal based on project scope.",
-          shortDescription: "Outsourced BIM management expertise",
-          condition: _hasUsage(['navisworks']) || _hasUsage(['revit', 'civil']),
-          type: "service",
-          price: 5000,
-          scoreRange: [1, 3] as [number, number]
-        },
-        {
-          text: "Model Coordination Intermediate Training",
-          description: "Advanced training covering 4D simulation, Clash Detective automation, search sets, and integration with issue tracking for coordinators ready to optimize their workflow. Master the art of clash grouping to reduce noise from thousands of clashes to actionable items, create automated clash tests that run on schedule, build smart search sets using object properties for precise selections, and link clashes directly to ACC Issues for seamless tracking. The course includes 4D scheduling with Timeliner, connecting project schedules to model objects for construction sequence visualization. Participants work through real coordination scenarios and leave with templates they can apply immediately.",
-          shortDescription: "Advanced clash detection techniques",
-          condition: _hasUsage(['navisworks']),
-          type: "training",
-          price: 1000,
-          scoreRange: [2, 3] as [number, number]
-        },
-        {
           text: "Autodesk BIM Collaborate Pro Essentials Training",
           description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in ACC, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
           shortDescription: "Enable real-time cloud worksharing",
@@ -609,33 +582,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "training",
           price: 1500,
           scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Autodesk Build Empower Up",
-          description: "Optimization engagement for teams already using Autodesk Build who want to maximize their ROI. Our experts review your current Build workflows, analyze usage metrics to identify adoption gaps, and recommend improvements based on industry benchmarks. Deliverables include optimized RFI and submittal workflow configurations, automated reporting templates with executive summaries, enhanced issue tracking with custom statuses and routing rules, and documented standard operating procedures for your project teams. We benchmark your process against industry standards and provide a roadmap for continuous improvement.",
-          shortDescription: "Optimize Build platform usage",
-          condition: _hasUsage(['build', 'construction cloud', 'bim 360']),
-          type: "service",
-          price: 14125,
-          scoreRange: [3, 5] as [number, number]
-        },
-        {
-          text: "Autodesk Build Essentials Training",
-          description: "Training on Autodesk Build covering document management, RFIs, submittals, quality checklists, and issue tracking that move your team from paper-based processes to efficient digital field management. Learn to create custom forms tailored to your projects, configure automated routing and notifications, use mobile apps for field data capture with offline capabilities, and run coordinated reviews with distributed teams. The course covers best practices for document control, quality management, and safety workflows.",
-          shortDescription: "Build platform fundamentals training",
-          condition: _hasUsage(['revit', 'civil', 'autocad']) && !_hasUsage(['build']),
-          type: "training",
-          price: 6250,
-          scoreRange: [1, 2] as [number, number]
-        },
-        {
-          text: "Autodesk Build Up and Ready",
-          description: "Full implementation of Autodesk Build for field collaboration that connects design coordination directly to construction activities. Our consultants configure project templates including custom RFI forms, submittal workflows, and quality checklists aligned to your standards. The engagement covers mobile deployment for field teams with offline capabilities, issue type configuration with automated routing rules, integration with design review workflows in Docs, and training for both office and field personnel. We establish reporting dashboards tracking RFI cycle times, issue resolution rates, and quality trends. Your team leaves with a fully configured platform and the knowledge to onboard future projects independently.",
-          shortDescription: "Complete Build platform deployment",
-          condition: _hasUsage(['collaborate', 'bim 360']),
-          type: "service",
-          price: 8375,
-          scoreRange: [4, 5] as [number, number]
         },
         {
           text: "Autodesk Navisworks Manage",
@@ -686,15 +632,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 18000,
           scoreRange: [1, 2] as [number, number]
-        },
-        {
-          text: "Revit Template Creation Services",
-          description: "Custom Revit template creation with project parameters, view templates, schedules, and annotation families precisely aligned to your company standards and deliverable requirements. Our template specialists analyze your typical projects to identify common elements, create shared parameter files ensuring data consistency, build view templates for each drawing type (plans, sections, elevations, details), and develop schedules with proper formatting and filters. We include starter views, scope boxes, reference planes, and workset structures for multi-user projects. The engagement produces templates for each project type you deliver, with documentation and training to ensure proper adoption across your team.",
-          shortDescription: "Custom Revit template creation",
-          condition: _hasUsage(['revit']),
-          type: "service",
-          price: 13500,
-          scoreRange: [2, 3] as [number, number]
         },
         {
           text: "IDEATE Software Bundle by GRAITEC",
@@ -833,24 +770,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Revit Productivity Training",
-          description: "Advanced techniques for experienced Revit users to maximize efficiency. BIM Coordinators learn advanced worksharing and model management; Designers focus on productivity techniques including advanced families, Dynamo automation, and template optimization; Project leads master view management and documentation workflows. Each topic is tailored to actual job responsibilities and daily workflows, ensuring relevance and immediate applicability. Training includes hands-on exercises, peer collaboration sessions, and take-home resources aligned to your company's technology stack and project types.",
-          shortDescription: "Advanced Revit productivity techniques",
-          condition: _hasUsage(['revit']),
-          type: "training",
-          price: 3000,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Revit Architecture Advanced Training",
-          description: "Advanced Revit training covering complex modeling, advanced families, phasing, design options, and coordination workflows. Each topic includes practice exercises that mirror real project scenarios, advanced family creation with nested and shared parameters, and instructor-led sessions where experienced professionals share workflow strategies. Participants receive access to hands-on lab environments for practice. Advanced certification validates expertise to clients and employers, differentiating your team in competitive markets.",
-          shortDescription: "Advanced Revit techniques",
-          condition: _hasUsage(['revit']),
-          type: "training",
-          price: 4000,
-          scoreRange: [3, 5] as [number, number]
-        },
-        {
           text: "Autodesk Civil 3D Essentials Training",
           description: "Comprehensive Civil 3D training covering survey, surfaces, alignments, profiles, corridors, grading, and pipe networks. The program includes hands-on exercises covering real-world project scenarios, immediate access to practice files and reference materials, and full coverage of current Civil 3D workflows. Covers points and survey, surface creation, alignment and profile design, assembly and corridor modeling, grading, and plan production workflows.",
           shortDescription: "Core Civil 3D training",
@@ -890,33 +809,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "product",
           price: 5500,
           scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Model Review",
-          description: "Expert review of your Revit/Civil 3D models to identify quality issues and optimization opportunities. Our specialists examine model organization, family usage, workset structure, warning counts, and performance bottlenecks. Deliverables include a detailed findings report with prioritized recommendations for model health improvement, standards compliance assessment, and best practices for your project types. Essential for complex projects with multiple consultants or organizations pursuing ISO 19650 compliance.",
-          shortDescription: "Expert model quality assessment",
-          condition: _hasUsage(['revit', 'civil 3d']),
-          type: "service",
-          price: 500,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Autodesk Build and Cost Up and Ready",
-          description: "Full implementation of Autodesk Build and Cost Management for field teams that connects your office design and coordination workflows directly to jobsite activities and cost tracking. Our deployment includes custom RFI forms with automated routing and escalation rules, submittal workflows, quality inspection checklists, safety management modules, cost tracking with budget-to-actual reporting, change order management, and daily log templates tailored to your documentation requirements. Training covers both office administrators and field personnel to ensure adoption.",
-          shortDescription: "Complete Build & Cost deployment",
-          condition: _hasUsage(['construction cloud', 'bim 360']),
-          type: "service",
-          price: 15000,
-          scoreRange: [3, 5] as [number, number]
-        },
-        {
-          text: "Autodesk Build and Cost Empower Up",
-          description: "Optimization consultancy for organizations already using Autodesk Build and Cost who want to maximize platform ROI. We assess your current platform usage, identify high-value workflow improvements, optimize RFI cycle times and submittal processes, enhance cost reporting and change order management, and design integration pathways between Build, Cost, and your existing systems. Deliverables include usage analysis, workflow optimization recommendations, custom dashboard configurations, and a continuous improvement roadmap.",
-          shortDescription: "Optimize Build & Cost platform",
-          condition: _hasUsage(['build', 'construction cloud']),
-          type: "service",
-          price: 21125,
-          scoreRange: [4, 5] as [number, number]
         },
         {
           text: "Autodesk Build",
@@ -1041,15 +933,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Vault Professional with Data Standard Empower Up",
-          description: "Implement data standards and naming conventions in Vault Professional. • Data Standard Configuration: Automated property population and validation on file creation • Naming Schemes: Enforce consistent file naming across all users • Category Properties: Standardize metadata for search and reporting • Workflow Integration: Connect data standards to lifecycle transitions • User Interface Customization: Tailored Vault client dialogs for data entry • Eliminates manual data entry errors and ensures consistent metadata across engineering teams",
-          shortDescription: "Vault data standards automation",
-          condition: _hasUsage(['vault']),
-          type: "service",
-          price: 12250,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
           text: "Vault Professional with Engineering Change Orders Empower Up",
           description: "Implement engineering change order workflows in Vault Professional. • Change Order Setup: Configure ECO form fields and workflow stages • Item Master: Establish released item management with revision control • Impact Analysis: Set up where-used tracking for change assessment • Approval Workflows: Configure multi-stage approvals with notifications • Effectivity Dating: Manage revision cut-in dates for production • Integration: Connect ECO process to ERP and MRP systems • Reporting: Create change history and approval tracking reports",
           shortDescription: "Engineering change management",
@@ -1066,15 +949,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 1116,
           scoreRange: [1, 4] as [number, number]
-        },
-        {
-          text: "Vault PLM Bundle",
-          description: "Combined Vault Professional + Fusion Manage for complete PDM/PLM solution. Desktop CAD management with cloud lifecycle visibility.",
-          shortDescription: "Integrated PDM + cloud PLM",
-          condition: !_hasUsage(['vault']) && !_hasUsage(['fusion manage']),
-          type: "autodesk",
-          price: 1700,
-          scoreRange: [1, 3] as [number, number]
         },
         {
           text: "Autodesk Upchain",
@@ -1127,15 +1001,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "Vault Professional with Autodesk Construction Cloud Innovate",
-          description: "Connect your engineering data to the cloud for external collaboration and field access. • Selective Publishing: Share simplified models and shop drawings from Vault to ACC without exposing internal engineering data • Submittal Workflows: Contractors and installers review and approve fabrication submittals in a centralized cloud hub • Permission Controls: Project-level access ensures external stakeholders see only what they need • Mobile Access: Field crews view 3D fabrication models and installation drawings on tablets/phones • RFI Integration: Installation questions link directly to fabrication models for faster resolution • Deliverable: Configured Vault-to-ACC pipeline with team training and workflow documentation",
-          shortDescription: "Vault to ACC cloud integration",
-          condition: _hasUsage(['inventor', 'fusion']),
-          type: "service",
-          price: 9500,
-          scoreRange: [1, 3] as [number, number]
-        },
-        {
           text: "Autodesk Fusion 360 with HSMWorks",
           description: "Integrated CAD/CAM/CAE platform with professional machining capabilities. • Parametric Modeling: Full 3D CAD with assembly and drawing capabilities • HSMWorks CAM: 2.5-axis to 5-axis simultaneous milling, turning, and mill-turn operations • Adaptive Clearing: High-efficiency roughing with constant tool engagement • Simulation: FEA stress analysis, motion studies, and full toolpath verification • Generative Design: AI-driven topology optimization for weight reduction • Electronics: PCB design and 3D enclosure integration • Cloud Collaboration: Team access to designs from anywhere • Post-Processor Library: Support for major CNC controller brands • Single platform eliminates file translation between design and manufacturing",
           shortDescription: "Unified CAD/CAM/CAE platform",
@@ -1152,15 +1017,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 4280,
           scoreRange: [2, 4] as [number, number]
-        },
-        {
-          text: "Autodesk Build Up and Ready",
-          description: "Full implementation of Autodesk Build for manufacturing organizations bridging factory and field. • Submittal Management: Track shop drawing approvals, fabrication submittals, and material certifications • RFI Tracking: Field installation teams raise questions linked directly to engineering models and specs • Mobile Access: Installers access fabrication models on mobile devices without CAD software • Issue Management: Photo-documented field issues with GPS pinning for precise location tracking • Quality Checklists: Customizable inspection forms for fabrication QC and installation verification • Document Control: Version control and transmittal notifications • Training for both office and field personnel included",
-          shortDescription: "Build platform deployment for MFG",
-          condition: _hasUsage(['vault', 'inventor', 'advance steel']),
-          type: "service",
-          price: 8375,
-          scoreRange: [1, 4] as [number, number]
         },
         {
           text: "Autodesk Build Unlimited",
@@ -1195,15 +1051,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Vault Basic Admin Training",
-          description: "Master Vault configuration and PDM administration. • Server Configuration: Installation, backup, and performance tuning • Lifecycle Management: States, transitions, and security permissions • Custom Properties: Define and manage item and file properties • Search Optimization: Configure quick-find and saved searches • Workflow Automation: Job server, actions, and notifications • User Management: Roles, groups, and permission inheritance • Troubleshooting: Log analysis, common issues, and resolution • Best Practices: Naming conventions, folder structures, and governance",
-          shortDescription: "PDM administration mastery",
-          condition: _hasUsage(['vault']),
-          type: "training",
-          price: 1000,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
           text: "AutoCAD Electrical Essentials Training",
           description: "Foundational training for electrical control design automation. • Project Management: Create and manage multi-sheet electrical projects with cross-referencing • Schematic Design: Insert ladder logic, power, and control components with automatic wire numbering • Component Insertion: Catalog-based symbol placement with automatic tagging and annotation • Wire Management: Intelligent wire routing with automatic conductor labeling and tracking • Panel Layout: Generate and link panel footprints from schematic symbols • Reports: Bill of Materials, wire from/to lists, terminal plans, and PLC I/O reports • Title Blocks: Customize project-wide title block data with auto-updating fields • 3-day instructor-led training with hands-on exercises using industry scenarios",
           shortDescription: "Electrical design fundamentals",
@@ -1211,15 +1058,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "training",
           price: 5000,
           scoreRange: [1, 3] as [number, number]
-        },
-        {
-          text: "AutoCAD Electrical Intermediate Training",
-          description: "Advanced techniques for experienced electrical designers. • Circuit Builder: Create multi-phase circuits with automatic wire numbering and component tagging • Terminal Strips: Design multi-level terminals with jumper configuration and destination tracking • Custom Symbols: Create company-specific schematic and panel symbols with attributes • Catalog Database: Customize manufacturer catalog data and create new catalog entries • PLC I/O: Advanced programmable controller import/export with address assignment • Cross-Reference: Fine-tune component cross-referencing and contact lists • Dynamic Blocks: Create flexible symbols with parameter-driven behavior • 2-day intensive course building on Essentials knowledge",
-          shortDescription: "Advanced electrical techniques",
-          condition: _hasUsage(['autocad electrical', 'electrical']),
-          type: "training",
-          price: 4000,
-          scoreRange: [2, 4] as [number, number]
         },
         {
           text: "AutoCAD Electrical Up and Ready",
@@ -1303,15 +1141,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [4, 5] as [number, number]
         },
         {
-          text: "Vault Basic User Training",
-          description: "Essential PDM training for Vault Basic users. • Vault Interface: Navigate folders, search, and access files • Check In/Out: Version control workflow and conflict resolution • Lifecycle States: Understand WIP, review, and released states • File Properties: Viewing and editing metadata • Search: Find files by name, property, or content • Revision History: Access previous versions and compare changes • Integration: Using Vault from within AutoCAD and Inventor • 1-day instructor-led training for design team members",
-          shortDescription: "PDM user fundamentals",
-          condition: _hasUsage(['vault']),
-          type: "training",
-          price: 1000,
-          scoreRange: [1, 3] as [number, number]
-        },
-        {
           text: "Vault Professional with Numbering Up and Ready",
           description: "Vault Professional deployment with automated part numbering. • Numbering Schemes: Configure category-based sequential numbering • Number Generation: Automatic part number assignment on lifecycle promotion • Category Setup: Organize files by type with category-specific properties • Naming Conventions: Enforce file naming standards with validation rules • Property Mapping: Auto-populate iProperties from Vault categories • Search Configuration: Set up quick-find and saved searches for fast retrieval • Standard Up and Ready: Includes lifecycle, permissions, and integration setup • Ideal for teams transitioning from manual numbering systems",
           shortDescription: "PDM with auto-numbering",
@@ -1384,15 +1213,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Plant 3D P&ID Administrator Training",
-          description: "Advanced training for P&ID project administrators. • Symbol Library: Create and manage custom P&ID symbols • Tag Formats: Configure intelligent tagging schemes for equipment and instruments • Data Manager: Synchronize P&ID data with external databases and specifications • Validation Rules: Implement design rules for standards compliance • Report Templates: Customize data export formats for engineering deliverables • Tool Palette Configuration: Organize symbols and components for user efficiency • Project Templates: Create reusable project structures",
-          shortDescription: "P&ID administration mastery",
-          condition: _hasUsage(['plant 3d', 'autocad plant']),
-          type: "training",
-          price: 5000,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
           text: "Plant 3D with BIM Collaborate Pro Up and Ready",
           description: "Cloud-connected Plant 3D implementation for distributed teams. • Project Setup: Configure cloud-hosted projects with role-based access • P&ID Standards: Implement symbol libraries and tag formats • Piping Specifications: Configure spec-driven component selection • Collaboration Workflows: Set up check-in/check-out and conflict resolution • Isometric Configuration: Customize fabrication isometric styles and outputs • Integration: Connect with Navisworks for coordination and clash detection • Includes User Training for design team",
           shortDescription: "Cloud plant design deployment",
@@ -1411,15 +1231,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [3, 5] as [number, number]
         },
         {
-          text: "Plant 3D Content Services",
-          description: "Custom piping component and equipment catalog development. • Spec Analysis: Review your piping specifications and catalog requirements • Component Modeling: Create parametric 3D components matching manufacturer data • Catalog Integration: Add components to Plant 3D spec catalogs • Equipment Templates: Develop parametric equipment models for common vendors • Validation Testing: Verify component behavior in routing and isometric generation • Documentation: Provide maintenance guides for ongoing catalog updates",
-          shortDescription: "Custom catalog development",
-          condition: _hasUsage(['plant 3d', 'autocad plant']),
-          type: "service",
-          price: 4500,
-          scoreRange: [2, 4] as [number, number]
-        },
-        {
           text: "GRAITEC ASA Premium Support",
           description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
           shortDescription: "Priority technical support",
@@ -1433,24 +1244,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
     {
       title: "Project Delivery",
       recommendations: filterByScore([
-        {
-          text: "Digital Manufacturing Assessment",
-          description: "Evaluate your design-to-production workflow and identify optimization opportunities. • Current State Mapping: Document design, detailing, and manufacturing handoffs • Bottleneck Analysis: Find delays in approvals, data translation, and machine programming • Digital Thread Gaps: Identify broken links between CAD models and shop floor • Automation Opportunities: Assess repetitive tasks for rule-based automation • Technology Fit: Evaluate current tools against manufacturing requirements • Integration Assessment: Review data flow between PDM, ERP, and MES systems • Deliverable: Prioritized roadmap with ROI projections • Average 25% improvement in design-to-production cycle time",
-          shortDescription: "Manufacturing workflow analysis",
-          condition: _hasUsage(['inventor', 'vault', 'fusion']),
-          type: "service",
-          price: 3500,
-          scoreRange: [1, 3] as [number, number]
-        },
-        {
-          text: "Strucsoft Onyx",
-          description: "Cloud-based shop floor management for steel and metal fabrication. • Bundle Management: Organize production into logical groups by assembly or shipment • CNC Output: Direct machine code generation from CAD models • Production Tracking: Real-time visibility into work-in-progress status • Material Optimization: Nesting and cut-list management for waste reduction • Quality Control: In-process checkpoints with documentation • Shipping Coordination: Truck loading optimization and delivery scheduling • Mobile Access: View production status from anywhere • Integrates with Inventor and Advance Steel for seamless design-to-fabrication workflow",
-          shortDescription: "Cloud shop floor management",
-          condition: _hasUsage(['inventor', 'advance steel']),
-          type: "product",
-          price: 2400,
-          scoreRange: [2, 5] as [number, number]
-        },
         {
           text: "PDMC Collection",
           description: "Product Design & Manufacturing Collection - complete software suite for product development. • Inventor Professional: Parametric 3D CAD for mechanical design • AutoCAD: 2D drafting and documentation • Fusion 360: Integrated CAD/CAM/CAE with cloud collaboration • Vault Basic: Workgroup PDM for version control • Nastran: Advanced FEA simulation • HSM CAM: 2.5-axis to 5-axis machining • Factory Design Utilities: Layout optimization • 20% cost savings vs. individual subscriptions • Single license for complete design-through-manufacturing workflow",

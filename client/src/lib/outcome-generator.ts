@@ -210,7 +210,7 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '35%', 
     action: 'process optimization' 
   },
-  'Inventor Essentials Training': { 
+  'Inventor Professional Essentials Training': { 
     metric: '3D design proficiency', 
     improvement: '45%', 
     action: 'foundational skills training' 
@@ -229,21 +229,6 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     metric: 'design-to-manufacturing cycle', 
     improvement: '50%', 
     action: 'digital transformation' 
-  },
-  'Vault Basic User Training': { 
-    metric: 'PDM adoption rate', 
-    improvement: '70%', 
-    action: 'user onboarding' 
-  },
-  'Vault Professional with Numbering': { 
-    metric: 'part number consistency', 
-    improvement: '95%', 
-    action: 'automated numbering' 
-  },
-  'Vault Professional ECO Empower Up': { 
-    metric: 'ECO cycle time', 
-    improvement: '45%', 
-    action: 'change workflow automation' 
   },
   'Vault Health Check': { 
     metric: 'PDM system performance', 
@@ -265,22 +250,17 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '40%', 
     action: 'transformation planning' 
   },
-  'AutoCAD Electrical Intermediate Training': { 
-    metric: 'electrical design capability', 
-    improvement: '35%', 
-    action: 'advanced techniques training' 
-  },
   'AutoCAD Electrical Innovate': { 
     metric: 'electrical design digital thread', 
     improvement: '55%', 
     action: 'strategic transformation' 
   },
-  'Inventor Intermediate Training': { 
+  'Inventor Professional Intermediate Training': { 
     metric: 'advanced modeling skills', 
     improvement: '40%', 
     action: 'frame and routing training' 
   },
-  'Inventor Productivity Training': { 
+  'Inventor Professional Productivity Training': { 
     metric: 'design automation capability', 
     improvement: '50%', 
     action: 'iLogic automation training' 
@@ -290,17 +270,17 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '95%', 
     action: 'automated numbering deployment' 
   },
-  'Vault Professional with Data Loading': { 
+  'Vault Professional with Numbering and Data Loading Up and Ready': { 
     metric: 'legacy data accessibility', 
     improvement: '80%', 
     action: 'data migration services' 
   },
-  'Vault Professional Items Empower Up': { 
+  'Vault Professional with Items Empower Up': { 
     metric: 'BOM management efficiency', 
     improvement: '45%', 
     action: 'item-based workflows' 
   },
-  'Vault Upgrade Service': { 
+  'Vault One Step Upgrade': { 
     metric: 'system currency', 
     improvement: '100%', 
     action: 'managed version upgrade' 
@@ -310,15 +290,10 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '60%', 
     action: 'PDM to cloud PLM connection' 
   },
-  'Plant 3D P&ID Administrator Training': { 
-    metric: 'P&ID administration capability', 
+  'Vault Professional with Engineering Change Orders Empower Up': { 
+    metric: 'ECO cycle time', 
     improvement: '45%', 
-    action: 'symbol library management training' 
-  },
-  'Plant 3D Content Services': { 
-    metric: 'catalog completeness', 
-    improvement: '70%', 
-    action: 'custom component development' 
+    action: 'change workflow automation' 
   }
 };
 
