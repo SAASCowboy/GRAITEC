@@ -376,7 +376,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     ];
     
     // Cloud Products - ACC, BIM 360, and cloud collaboration tools
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
     let days2D = 0;
     let days3D = 0;
@@ -425,7 +425,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   // IMPORTANT: Only use keywords that are ALSO in the main productsCloud list to ensure alignment
   const cloudSubCategoryData = useMemo(() => {
     // Main Cloud products list (must match productsCloud in categoryData above)
-    const mainCloudProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+    const mainCloudProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
     
     // Category A: Cloud SaaS Platforms & Applications (End-User Tools)
     const cloudSaasProducts = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'construction cloud', 'acc', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'tandem', 'workshop xr', 'forma', 'cloud models'];
@@ -434,7 +434,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     const cloudApiProducts = ['aps', 'forge', 'platform services'];
     
     // Category C: Cloud Services for Desktop Products
-    const desktopCloudProducts = ['drive', 'rendering cloud', 'desktop connector', 'web', 'mobile'];
+    const desktopCloudProducts = ['rendering cloud', 'web', 'mobile'];
 
     let daysSaas = 0;
     let daysApi = 0;
@@ -491,7 +491,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     ];
     
     // Cloud products that should NOT be counted
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
     
     // AutoCAD LT - Lightweight 2D drafting
     const autocadLT = ['autocad lt'];
@@ -621,7 +621,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       'autocad architecture', 'autocad mep', 'autocad electrical', 'autocad map', 'map 3d',
       'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
     ];
-    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'drive', 'web', 'mobile', 'desktop connector', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+    const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
     // Sub-categories for "Other"
     const utilityProducts = ['vault', 'a360', 'viewer', 'design review', 'configurator', 'fbx review', 'stingray'];
