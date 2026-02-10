@@ -167,14 +167,14 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           const days = _getDays(['model management bundle', 'model management']);
           rationale = `**Enterprise-grade Model Management Bundle** detected with **${days} days** of usage. This comprehensive solution includes Autodesk Docs, Model Coordination, Design Collaboration, Navisworks Manage, Assemble, Tandem, ReCap Pro, and Insight - providing unlimited access for the entire team. Your organization has achieved **optimal model management maturity** with automated clash detection, quantity takeoff, and digital twin capabilities.`;
       }
-      else if (_hasUsage(['vault professional', 'construction cloud', 'bim 360'])) {
+      else if (_hasUsage(['vault professional', 'construction cloud', 'bim 360', 'cloud models'])) {
           score = 5;
-          const days = _getDays(['vault professional', 'construction cloud', 'bim 360']);
+          const days = _getDays(['vault professional', 'construction cloud', 'bim 360', 'cloud models']);
           rationale = `**Advanced CDE adoption** detected with **${days} days** of usage across the team. This indicates a **high level of maturity** in handling secure, centralized model management, ensuring data integrity and facilitating sophisticated cloud-based workflows. The organization is effectively leveraging premium data environments to mitigate risk and streamline project delivery.`;
       }
-      else if (_hasUsage(['vault', 'docs', 'autodesk docs'])) {
+      else if (_hasUsage(['vault', 'docs', 'autodesk docs', 'cloud models'])) {
           score = 3;
-          const days = _getDays(['vault', 'docs', 'autodesk docs']);
+          const days = _getDays(['vault', 'docs', 'autodesk docs', 'cloud models']);
           rationale = `**Basic data management tools** are in use (**${days} days**), providing a fundamental layer of security. However, there are **significant opportunities** to deepen cloud integration and automation. Consider upgrading to the Autodesk Model Management Bundle for unlimited access to comprehensive CDE capabilities, automatic clash detection, and digital twin functionality.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
@@ -199,9 +199,9 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           const days = _getDays(['collaborate pro', 'bim 360 design']);
           rationale = `**Real-time cloud worksharing** is actively used (**${days} days**), demonstrating a **mature collaborative environment**. The team is effectively breaking down silos between disciplines, enabling simultaneous co-authoring and reducing coordination latency. This high level of alignment minimizes rework and accelerates project timelines.`;
       }
-      else if (_hasUsage(['collaborate', 'bim 360 coordinate'])) {
+      else if (_hasUsage(['collaborate', 'bim 360 coordinate', 'cloud models'])) {
           score = 4;
-          const days = _getDays(['collaborate', 'bim 360 coordinate']);
+          const days = _getDays(['collaborate', 'bim 360 coordinate', 'cloud models']);
           rationale = `**Cloud coordination is active** with **${days} days** of usage, showing a strong commitment to issue resolution. Consider upgrading to the Autodesk Model Management Bundle for unlimited team access to Design Collaboration, Model Coordination, and Navisworks Manage in one comprehensive package.`;
       }
       else if (_hasUsage(['navisworks manage'])) {
