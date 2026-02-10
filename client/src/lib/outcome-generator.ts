@@ -381,12 +381,12 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Cross-functional Visibility": { metric: "stakeholder visibility", target: "real-time" },
   
   // MFG - Construction Convergence
-  "CAD-to-CAM Integration": { metric: "programming time reduction", target: "50%" },
-  "CNC Programming Automation": { metric: "NC code automation rate", target: "80%" },
-  "Shop Floor Management (MES)": { metric: "production visibility", target: "real-time" },
-  "Design-for-Manufacturability": { metric: "design iteration reduction", target: "30%" },
-  "Digital Thread Implementation": { metric: "traceability coverage", target: "100%" },
-  "Production Bundle Management": { metric: "bundle efficiency", target: "25%" }
+  "Vault-to-Cloud Publishing & Data Sharing": { metric: "external stakeholder data access time", target: "90% reduction" },
+  "Submittal & Shop Drawing Management": { metric: "submittal cycle time", target: "60% reduction" },
+  "Field Installation Coordination": { metric: "field RFI resolution time", target: "50% reduction" },
+  "CAD-to-CAM & CNC Integration": { metric: "CNC programming automation rate", target: "80%" },
+  "Factory-to-Field Digital Thread": { metric: "factory-to-field traceability", target: "100%" },
+  "Modular/Prefab Cloud Workflows": { metric: "prefab coordination rework", target: "40% reduction" }
 };
 
 // Focus area primary metrics with measurable outcomes
@@ -423,8 +423,8 @@ const FOCUS_AREA_METRICS: Record<string, {
     reductionType: 'reduce'
   },
   'Construction Convergence': { 
-    primary: 'design-to-manufacturing handoff time', 
-    secondary: 'CNC programming errors',
+    primary: 'factory-to-field coordination time', 
+    secondary: 'submittal approval cycle time',
     reductionType: 'reduce'
   },
   // Shared categories

@@ -127,12 +127,12 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Cross-functional Visibility"
   ],
   "Construction Convergence": [
-    "CAD-to-CAM Integration",
-    "CNC Programming Automation",
-    "Shop Floor Management (MES)",
-    "Design-for-Manufacturability",
-    "Digital Thread Implementation",
-    "Production Bundle Management"
+    "Vault-to-Cloud Publishing & Data Sharing",
+    "Submittal & Shop Drawing Management",
+    "Field Installation Coordination",
+    "CAD-to-CAM & CNC Integration",
+    "Factory-to-Field Digital Thread",
+    "Modular/Prefab Cloud Workflows"
   ]
 };
 
@@ -194,12 +194,12 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "Cross-functional Visibility": "Real-time dashboards and KPIs for engineering, manufacturing, and management. Provides insight into project status and resource utilization.",
   
   // MFG - Construction Convergence
-  "CAD-to-CAM Integration": "Seamless transition from 3D design to toolpath generation. Eliminates manual programming and reduces machining errors.",
-  "CNC Programming Automation": "Direct generation of NC code from CAD models. Supports DSTV, NC1, and G-code formats for various machine types.",
-  "Shop Floor Management (MES)": "Manufacturing Execution System for production scheduling, bundle management, and real-time tracking from design through fabrication.",
-  "Design-for-Manufacturability": "Early analysis of designs for production feasibility. Identifies issues before they reach the shop floor.",
-  "Digital Thread Implementation": "End-to-end data connectivity from design through manufacturing to service. Enables traceability and continuous improvement.",
-  "Production Bundle Management": "Organizing production work into logical bundles for efficient shop floor execution. Optimizes material usage and machine utilization."
+  "Vault-to-Cloud Publishing & Data Sharing": "Selectively publish engineering data from Vault to Autodesk Build/ACC for external stakeholders. Contractors, installers, and clients access models and shop drawings without VPN or direct Vault access, with project-level permissions protecting internal IP.",
+  "Submittal & Shop Drawing Management": "Cloud-based submittal tracking for fabrication approvals. Shop drawings, material certifications, and fabrication specs flow through centralized review cycles with automatic notifications, version control, and full audit trails via Autodesk Build.",
+  "Field Installation Coordination": "Mobile 3D model access enables field crews to view fabrication models on tablets/phones during installation. RFIs link directly to engineering models, photo-documented issues include GPS pinning, and real-time status updates connect jobsite to factory.",
+  "CAD-to-CAM & CNC Integration": "Seamless transition from 3D design to toolpath generation and CNC machine code. Supports DSTV, NC1, and G-code formats with direct output from Inventor, Advance Steel, and Fusion 360 models.",
+  "Factory-to-Field Digital Thread": "End-to-end data connectivity from engineering design through fabrication to on-site installation and commissioning. Autodesk Build serves as the cloud backbone connecting Vault, CAM tools, and field teams in a single source of truth.",
+  "Modular/Prefab Cloud Workflows": "Cloud coordination for modular and prefabricated construction. Factory-built components tracked from production through delivery to installation using ACC, with BIM model coordination ensuring clash-free assembly on site."
 };
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
@@ -1219,9 +1219,9 @@ function getActionForCategory(category: string, level: "foundation" | "developme
       optimization: "Enable real-time cross-functional visibility with custom dashboards"
     },
     "Construction Convergence": {
-      foundation: "Establish CAD-to-CAM integration with direct NC code generation",
-      development: "Implement shop floor management with bundle tracking and scheduling",
-      optimization: "Deploy end-to-end digital thread from design through fabrication"
+      foundation: "Deploy Autodesk Build for cloud-based submittal management and field coordination",
+      development: "Integrate Vault-to-ACC publishing with CAM workflows for factory-to-field connectivity",
+      optimization: "Achieve end-to-end digital thread from engineering design through fabrication to on-site installation"
     }
   };
 

@@ -380,44 +380,60 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const advanceSteelDays = _getDays(['advance steel']);
       const hasMoldflow = _hasUsage(['moldflow']);
       const moldflowDays = _getDays(['moldflow']);
+      const hasAccBuild = _hasUsage(['build', 'construction cloud', 'bim 360', 'docs']);
+      const accBuildDays = _getDays(['build', 'construction cloud', 'bim 360', 'docs']);
+      const hasCloudCollab = _hasUsage(['collaborate', 'cloud models']);
+      const cloudCollabDays = _getDays(['collaborate', 'cloud models']);
 
-      if (hasAdvanceWorkshop && hasCamTools) {
+      if (hasAccBuild && hasCamTools && (hasAdvanceWorkshop || hasMoldflow)) {
           score = 5;
-          rationale = `**Full design-to-manufacturing integration** achieved. Advance Workshop MES combined with CAM tools creates a **seamless digital thread** from 3D design through CNC machining to shop floor execution.`;
+          rationale = `**Full factory-to-field digital thread** achieved with **${accBuildDays} days** of Autodesk Build usage combined with CAM tools and ${hasAdvanceWorkshop ? 'Advance Workshop MES' : 'Moldflow simulation'}. Cloud collaboration via ACC connects engineering data to field installation teams through centralized submittals, RFI tracking, and mobile 3D model access. This **end-to-end integration** from Vault through fabrication to on-site installation represents best-in-class construction convergence.`;
+      }
+      else if (hasAccBuild && (hasCamTools || hasAdvanceWorkshop)) {
+          score = 5;
+          rationale = `**Cloud-connected manufacturing** with **${accBuildDays} days** of Autodesk Build usage alongside ${hasCamTools ? 'CAM tools' : 'Advance Workshop MES'}. ACC bridges the gap between factory and field — fabrication submittals, shop drawing approvals, and installation coordination flow through a **single cloud platform**. Field crews access 3D models on mobile devices, ensuring they build from current data.`;
           if (hasAdvanceSteel) {
-            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication capabilities.`;
-          }
-          if (hasMoldflow) {
-            rationale += ` Moldflow simulation (**${moldflowDays} days**) validates plastic part designs before tooling.`;
+            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication-to-field workflows.`;
           }
       }
-      else if (hasMoldflow) {
+      else if (hasAccBuild && (inventorLevel === 'High' || fusionLevel === 'High' || hasAdvanceSteel)) {
           score = 4;
-          rationale = `**Moldflow simulation** is active (**${moldflowDays} days**). Plastic part designs are validated before tooling investment, reducing costly mold rework. Consider adding **CAM tools** to complete the design-to-manufacturing digital thread.`;
+          rationale = `**Autodesk Build adoption** (**${accBuildDays} days**) establishes cloud collaboration for sharing engineering data with external stakeholders. Combined with strong design tool usage (**${inventorDays + fusionDays + advanceSteelDays} days**), your organization is positioned to leverage ACC for **submittal tracking, RFI management, and field installation coordination**. Adding CAM integration would complete the design-to-fabrication-to-field digital thread.`;
       }
-      else if (hasCamTools) {
+      else if (hasCamTools && hasAdvanceWorkshop) {
           score = 4;
           const days = _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
-          rationale = `**CAM integration** is active (**${days} days**). Design-to-machining workflows are established. Adding **Advance Workshop** would complete the digital thread with shop floor scheduling, bundle management, and production tracking.`;
+          rationale = `**Strong internal manufacturing integration** with CAM tools (**${days} days**) and Advance Workshop MES. However, **factory-to-field collaboration relies on manual handoffs**. **Autodesk Build** would add cloud-based submittal tracking, mobile 3D model access for installers, and centralized RFI management — connecting your shop floor to the jobsite.`;
+      }
+      else if (hasMoldflow || hasCamTools) {
+          score = 3;
+          const toolName = hasMoldflow ? 'Moldflow simulation' : 'CAM integration';
+          const toolDays = hasMoldflow ? moldflowDays : _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
+          rationale = `**${toolName}** is active (**${toolDays} days**), establishing design-to-manufacturing workflows. However, **no cloud collaboration platform** connects fabrication output to field teams. **Autodesk Build** would enable cloud-based shop drawing submittals, installation RFIs, and mobile access to fabrication models — closing the gap between factory production and on-site installation.`;
           if (hasAdvanceSteel) {
-            rationale += ` **PowerPack for Advance Steel** would accelerate steel detailing with 60+ productivity tools.`;
+            rationale += ` **PowerPack for Advance Steel** would further accelerate steel detailing with 60+ productivity tools.`;
           }
       }
       else if (hasAdvanceSteel) {
           score = 3;
-          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**). **PowerPack for Advance Steel** would add stairs/railings designer, advanced connections, and batch plotting to accelerate documentation. **GRAITEC CMS** would automate DSTV/NC1 output for direct machine fabrication.`;
+          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**). **Autodesk Build** would transform how fabrication data reaches the field — submittals for shop drawings, RFI tracking for installation questions, and mobile 3D model viewing for steel erection crews. **GRAITEC CMS** would automate DSTV/NC1 output for direct machine fabrication.`;
+      }
+      else if (hasAccBuild || hasCloudCollab) {
+          const cloudDays = accBuildDays + cloudCollabDays;
+          score = 3;
+          rationale = `**Cloud collaboration foundation** established (**${cloudDays} days**) via Autodesk Build/ACC. Document sharing and basic coordination are active, but **limited integration with manufacturing workflows**. Connecting Vault data to ACC through selective publishing would enable external stakeholders to access fabrication models, track submittals, and coordinate installation without direct Vault access.`;
       }
       else if (inventorLevel === 'High' || fusionLevel === 'High') {
-          score = 3;
-          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**). However, **manufacturing handoff appears manual**. GRAITEC CMS (CAD to Machine) solutions would automate DSTV/NC1 generation for direct CNC machine output.`;
+          score = 2;
+          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**) but **no cloud collaboration platform** bridges factory and field. **Autodesk Build** would publish engineering data from Vault to a centralized cloud environment where contractors, installers, and clients can review models, submit RFIs, and track fabrication submittals — all without VPN or direct Vault access.`;
       }
       else if (inventorLevel === 'Medium' || fusionLevel === 'Medium') {
           score = 2;
-          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**). Manufacturing likely relies on 2D drawings rather than 3D model-based processes. **Fusion 360** with integrated CAM would bridge design and manufacturing.`;
+          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**). Manufacturing handoffs likely rely on emailed PDFs and manual coordination. **Autodesk Build** would establish a cloud-based common data environment for sharing shop drawings, tracking submittals, and managing installation RFIs — creating a digital bridge between engineering and field teams.`;
       }
       else {
           score = 1;
-          rationale = "**Limited 3D design adoption** detected. Manufacturing processes likely depend on manual 2D interpretation. The **PDMC Collection** with Inventor and Fusion 360 would establish model-based manufacturing workflows.";
+          rationale = "**No cloud collaboration or CAM integration** detected. Manufacturing-to-field handoffs likely depend on manual processes, emailed drawings, and disconnected file sharing. **Autodesk Build** provides a cloud platform for submittal management, RFI tracking, and mobile 3D model access — enabling fabricators and installers to collaborate from a single source of truth.";
       }
       break;
   }
@@ -1101,9 +1117,9 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "CAM Integration Assessment",
-          description: "Evaluate your design-to-manufacturing workflow and identify CAM integration opportunities. • Current State Analysis: Map existing toolpath generation and NC programming processes • Machine Utilization Review: Analyze spindle time, setup efficiency, and idle periods • Software Evaluation: Assess CAM tool capabilities vs. manufacturing requirements • Skills Assessment: Identify programmer competency gaps and training needs • Integration Opportunities: Find automation points between CAD models and machining • ROI Projection: Calculate payback for CAM software and training investments • Deliverable: Prioritized roadmap with implementation timeline",
-          shortDescription: "Evaluate CAM workflow optimization",
+          text: "Factory-to-Field Convergence Assessment",
+          description: "Evaluate your design-to-fabrication-to-installation workflow and identify cloud collaboration opportunities. • Current State Analysis: Map how engineering data flows from design through fabrication to field installation • Cloud Readiness: Assess readiness for Autodesk Build adoption and Vault-to-ACC integration • Submittal Workflow Review: Evaluate shop drawing approval processes and identify automation opportunities • Field Coordination Gap Analysis: Identify disconnects between factory production and on-site installation teams • CAM Integration Review: Analyze toolpath generation, NC programming, and machine utilization • ROI Projection: Calculate payback for cloud collaboration, CAM tools, and workflow automation • Deliverable: Prioritized roadmap with factory-to-field digital thread implementation timeline",
+          shortDescription: "Factory-to-field workflow assessment",
           condition: _hasUsage(['inventor', 'fusion']),
           type: "service",
           price: 3000,
@@ -1128,9 +1144,18 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
+          text: "Vault-to-ACC Cloud Deployment",
+          description: "Connect your engineering data to the cloud for external collaboration. • Selective Publishing: Share simplified models and shop drawings from Vault to ACC without exposing internal engineering data • Submittal Workflows: Contractors and installers review and approve fabrication submittals in a centralized cloud hub • Permission Controls: Project-level access ensures external stakeholders see only what they need • Bidirectional Sync: Updates flow between Vault and ACC automatically via Desktop Connector or coolOrange powerSync • Mobile Access: Field crews view 3D fabrication models and installation drawings on tablets/phones • RFI Integration: Installation questions link directly to fabrication models for faster resolution • Deliverable: Configured Vault-to-ACC pipeline with team training and workflow documentation",
+          shortDescription: "Vault to ACC cloud integration",
+          condition: _hasUsage(['vault', 'inventor', 'advance steel']),
+          type: "service",
+          price: 5000,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
           text: "Autodesk Build Unlimited",
-          description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • RFI Management with automatic routing • Submittal Tracking for shop drawings and approval workflows • Issue Management with photo documentation and GPS • Quality management with customizable checklists • Cost control connecting field data to financial impacts • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ integrations",
-          shortDescription: "Unlimited construction management platform",
+          description: "Cloud platform bridging factory and field for manufacturing organizations. • Submittal Management: Track shop drawing approvals, fabrication submittals, and material certifications in one place • RFI Tracking: Field installation teams raise questions linked directly to engineering models and specs • 3D Model Viewing: Installers access fabrication models on mobile devices without CAD software • Issue Management: Photo-documented field issues with GPS pinning for precise location tracking • Quality Checklists: Customizable inspection forms for fabrication QC and installation verification • Document Control: Unlimited sheets with automatic version control and transmittal notifications • 200+ Integrations: Connect to ERP, scheduling, and material tracking systems • 24/5 expert support with best-in-class iOS/Android mobile app and offline sync",
+          shortDescription: "Cloud collaboration for factory-to-field",
           condition: true,
           type: "autodesk",
           price: 1695,
