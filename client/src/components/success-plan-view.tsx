@@ -127,12 +127,12 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Cross-functional Visibility"
   ],
   "Construction Convergence": [
-    "Vault-to-Cloud Publishing & Data Sharing",
-    "Submittal & Shop Drawing Management",
-    "Field Installation Coordination",
-    "CAD-to-CAM & CNC Integration",
-    "Factory-to-Field Digital Thread",
-    "Modular/Prefab Cloud Workflows"
+    "ACC Build Document Control & Publishing",
+    "Submittal Management (ACC Build)",
+    "RFI Workflows (ACC Build)",
+    "Issues & Quality Tracking (ACC Build)",
+    "Design Review & Markup (ACC Build)",
+    "Field Coordination & Mobile Access (ACC Build)"
   ]
 };
 
@@ -193,13 +193,13 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "PDM-to-PLM Integration": "Connecting desktop PDM (Vault) to cloud PLM (Fusion Manage) for seamless data flow. Synchronizes items, BOMs, and lifecycle states.",
   "Cross-functional Visibility": "Real-time dashboards and KPIs for engineering, manufacturing, and management. Provides insight into project status and resource utilization.",
   
-  // MFG - Construction Convergence
-  "Vault-to-Cloud Publishing & Data Sharing": "Selectively publish engineering data from Vault to Autodesk Build/ACC for external stakeholders. Contractors, installers, and clients access models and shop drawings without VPN or direct Vault access, with project-level permissions protecting internal IP.",
-  "Submittal & Shop Drawing Management": "Cloud-based submittal tracking for fabrication approvals. Shop drawings, material certifications, and fabrication specs flow through centralized review cycles with automatic notifications, version control, and full audit trails via Autodesk Build.",
-  "Field Installation Coordination": "Mobile 3D model access enables field crews to view fabrication models on tablets/phones during installation. RFIs link directly to engineering models, photo-documented issues include GPS pinning, and real-time status updates connect jobsite to factory.",
-  "CAD-to-CAM & CNC Integration": "Seamless transition from 3D design to toolpath generation and CNC machine code. Supports DSTV, NC1, and G-code formats with direct output from Inventor, Advance Steel, and Fusion 360 models.",
-  "Factory-to-Field Digital Thread": "End-to-end data connectivity from engineering design through fabrication to on-site installation and commissioning. Autodesk Build serves as the cloud backbone connecting Vault, CAM tools, and field teams in a single source of truth.",
-  "Modular/Prefab Cloud Workflows": "Cloud coordination for modular and prefabricated construction. Factory-built components tracked from production through delivery to installation using ACC, with BIM model coordination ensuring clash-free assembly on site."
+  // MFG - Construction Convergence (ACC Build capabilities for manufacturing)
+  "ACC Build Document Control & Publishing": "Centralized cloud document management via ACC Build. Selectively publish engineering data from Vault to ACC for external stakeholders — contractors, installers, and clients access shop drawings, fabrication models, and specs without VPN. Folder structures mirror manufacturing workflows with automated version control, permission-based access, and full audit trails.",
+  "Submittal Management (ACC Build)": "ACC Build's submittal workflows manage the full lifecycle of shop drawing approvals, material certifications, and fabrication spec reviews. Configurable review cycles with automatic notifications, deadline tracking, ball-in-court visibility, and complete audit trails. Fabricators submit, reviewers approve/reject with markups, and all parties see real-time status.",
+  "RFI Workflows (ACC Build)": "ACC Build's RFI module manages questions between factory and field teams. Installation crews submit RFIs linked directly to fabrication models and drawings, with automatic routing to the responsible engineer or detailer. Track response times, overdue items, and resolution history. RFIs reference specific model elements for unambiguous communication.",
+  "Issues & Quality Tracking (ACC Build)": "ACC Build's issues module enables field crews to log defects, non-conformances, and installation problems with photo documentation, GPS pinning, and direct links to fabrication models. Track root cause, assign corrective actions, and monitor resolution. Quality checklists ensure inspection steps are completed and documented before sign-off.",
+  "Design Review & Markup (ACC Build)": "ACC Build's design review workflows enable cloud-based review of fabrication models, shop drawings, and assembly details. Reviewers add 2D/3D markups, comments, and stamps directly on models without downloading files. Compare design versions side-by-side, track review status, and ensure all stakeholders sign off before fabrication begins.",
+  "Field Coordination & Mobile Access (ACC Build)": "ACC Build's mobile app gives field installation crews tablet/phone access to current 3D fabrication models, shop drawings, and project documents. Daily logs capture crew activities, weather, and equipment. Photo documentation links to specific locations. Offline mode ensures access on jobsites without connectivity. Real-time sync keeps factory and field aligned."
 };
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
@@ -1219,9 +1219,9 @@ function getActionForCategory(category: string, level: "foundation" | "developme
       optimization: "Enable real-time cross-functional visibility with custom dashboards"
     },
     "Construction Convergence": {
-      foundation: "Deploy Autodesk Build for cloud-based submittal management and field coordination",
-      development: "Integrate Vault-to-ACC publishing with CAM workflows for factory-to-field connectivity",
-      optimization: "Achieve end-to-end digital thread from engineering design through fabrication to on-site installation"
+      foundation: "Deploy ACC Build with document control, submittal management, and RFI workflows for factory-to-field coordination",
+      development: "Activate ACC Build issues tracking, design reviews, and mobile field access with Vault-to-ACC publishing integration",
+      optimization: "Leverage full ACC Build platform — submittals, RFIs, issues, reviews, daily logs — as the cloud backbone for end-to-end construction convergence"
     }
   };
 

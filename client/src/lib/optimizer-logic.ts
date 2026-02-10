@@ -385,55 +385,65 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       const hasCloudCollab = _hasUsage(['collaborate', 'cloud models']);
       const cloudCollabDays = _getDays(['collaborate', 'cloud models']);
 
+      // ACC Build is the primary scoring driver for Construction Convergence.
+      // Without ACC Build, the maximum score is capped at 3 regardless of other tools.
       if (hasAccBuild && hasCamTools && (hasAdvanceWorkshop || hasMoldflow)) {
           score = 5;
-          rationale = `**Full factory-to-field digital thread** achieved with **${accBuildDays} days** of Autodesk Build usage combined with CAM tools and ${hasAdvanceWorkshop ? 'Advance Workshop MES' : 'Moldflow simulation'}. Cloud collaboration via ACC connects engineering data to field installation teams through centralized submittals, RFI tracking, and mobile 3D model access. This **end-to-end integration** from Vault through fabrication to on-site installation represents best-in-class construction convergence.`;
+          rationale = `**Full factory-to-field digital thread** achieved with **Autodesk Build** (**${accBuildDays} days**) as the cloud backbone, combined with CAM tools and ${hasAdvanceWorkshop ? 'Advance Workshop MES' : 'Moldflow simulation'}. ACC Build connects engineering data to field teams through **submittal management, RFI tracking, issues logging, design reviews, and mobile 3D model access**. Document control and quality workflows flow through a single cloud platform from Vault through fabrication to on-site installation.`;
       }
       else if (hasAccBuild && (hasCamTools || hasAdvanceWorkshop)) {
           score = 5;
-          rationale = `**Cloud-connected manufacturing** with **${accBuildDays} days** of Autodesk Build usage alongside ${hasCamTools ? 'CAM tools' : 'Advance Workshop MES'}. ACC bridges the gap between factory and field — fabrication submittals, shop drawing approvals, and installation coordination flow through a **single cloud platform**. Field crews access 3D models on mobile devices, ensuring they build from current data.`;
+          rationale = `**Cloud-connected manufacturing** powered by **Autodesk Build** (**${accBuildDays} days**) alongside ${hasCamTools ? 'CAM tools' : 'Advance Workshop MES'}. ACC Build serves as the **central hub** for fabrication submittals, shop drawing approvals, RFI resolution, issues tracking, and field installation coordination. Field crews access 3D fabrication models on mobile devices with markup and photo documentation capabilities.`;
           if (hasAdvanceSteel) {
-            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication-to-field workflows.`;
+            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication-to-field workflows through ACC Build.`;
           }
       }
       else if (hasAccBuild && (inventorLevel === 'High' || fusionLevel === 'High' || hasAdvanceSteel)) {
           score = 4;
-          rationale = `**Autodesk Build adoption** (**${accBuildDays} days**) establishes cloud collaboration for sharing engineering data with external stakeholders. Combined with strong design tool usage (**${inventorDays + fusionDays + advanceSteelDays} days**), your organization is positioned to leverage ACC for **submittal tracking, RFI management, and field installation coordination**. Adding CAM integration would complete the design-to-fabrication-to-field digital thread.`;
+          rationale = `**Autodesk Build adopted** (**${accBuildDays} days**) with strong design tool usage (**${inventorDays + fusionDays + advanceSteelDays} days**). ACC Build capabilities in use or available: **document management, submittal workflows, RFI tracking, design reviews with markups, issues logging, and mobile field access**. Adding CAM integration would complete the design-to-fabrication-to-field digital thread through the ACC Build platform.`;
+      }
+      else if (hasAccBuild && (inventorLevel === 'Medium' || fusionLevel === 'Medium')) {
+          score = 4;
+          rationale = `**Autodesk Build foundation** established (**${accBuildDays} days**) with growing design tool adoption (**${inventorDays + fusionDays} days**). ACC Build provides the cloud platform for **submittal management, RFI workflows, document control, design review markups, and field coordination**. Increasing design tool usage and connecting Vault data to ACC would unlock the full factory-to-field digital thread.`;
+      }
+      else if (hasAccBuild) {
+          score = 3;
+          rationale = `**Autodesk Build active** (**${accBuildDays} days**) providing cloud-based **document management, submittal tracking, RFI workflows, issues logging, and design review** capabilities. However, limited integration with manufacturing design tools reduces the factory-to-field value. Connecting Vault data to ACC Build through selective publishing and adding CAM workflows would transform ACC Build into the complete construction convergence platform.`;
       }
       else if (hasCamTools && hasAdvanceWorkshop) {
-          score = 4;
+          // Without ACC Build, cap at 3 even with strong internal manufacturing
+          score = 3;
           const days = _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
-          rationale = `**Strong internal manufacturing integration** with CAM tools (**${days} days**) and Advance Workshop MES. However, **factory-to-field collaboration relies on manual handoffs**. **Autodesk Build** would add cloud-based submittal tracking, mobile 3D model access for installers, and centralized RFI management — connecting your shop floor to the jobsite.`;
+          rationale = `**Strong internal manufacturing integration** with CAM tools (**${days} days**) and Advance Workshop MES — but **no Autodesk Build** to connect factory to field. **ACC Build is essential** for construction convergence: it provides cloud-based submittal management, RFI tracking, issues logging, design review with markups, document control, and mobile 3D model access for field installation teams. Without ACC Build, factory-to-field handoffs remain manual.`;
       }
       else if (hasMoldflow || hasCamTools) {
           score = 3;
           const toolName = hasMoldflow ? 'Moldflow simulation' : 'CAM integration';
           const toolDays = hasMoldflow ? moldflowDays : _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
-          rationale = `**${toolName}** is active (**${toolDays} days**), establishing design-to-manufacturing workflows. However, **no cloud collaboration platform** connects fabrication output to field teams. **Autodesk Build** would enable cloud-based shop drawing submittals, installation RFIs, and mobile access to fabrication models — closing the gap between factory production and on-site installation.`;
+          rationale = `**${toolName}** is active (**${toolDays} days**), establishing design-to-manufacturing workflows. However, **Autodesk Build is not deployed** — the critical missing platform for construction convergence. ACC Build provides **submittal management** for shop drawing approvals, **RFI workflows** for installation questions, **issues tracking** for field defects, **design reviews** with cloud-based markups, and **mobile 3D access** for field crews. Adding ACC Build would connect factory output to field installation teams.`;
           if (hasAdvanceSteel) {
-            rationale += ` **PowerPack for Advance Steel** would further accelerate steel detailing with 60+ productivity tools.`;
+            rationale += ` Advance Steel detailing (**${advanceSteelDays} days**) would benefit significantly from ACC Build's submittal and field coordination capabilities.`;
           }
       }
       else if (hasAdvanceSteel) {
-          score = 3;
-          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**). **Autodesk Build** would transform how fabrication data reaches the field — submittals for shop drawings, RFI tracking for installation questions, and mobile 3D model viewing for steel erection crews. **GRAITEC CMS** would automate DSTV/NC1 output for direct machine fabrication.`;
+          score = 2;
+          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**) but **no Autodesk Build** for cloud collaboration. ACC Build would transform steel fabrication workflows with **submittal tracking** for shop drawing approvals, **RFI management** for erection crew questions, **issues logging** for field defects with photo documentation, and **mobile 3D model viewing** so crews install from current fabrication models.`;
       }
-      else if (hasAccBuild || hasCloudCollab) {
-          const cloudDays = accBuildDays + cloudCollabDays;
-          score = 3;
-          rationale = `**Cloud collaboration foundation** established (**${cloudDays} days**) via Autodesk Build/ACC. Document sharing and basic coordination are active, but **limited integration with manufacturing workflows**. Connecting Vault data to ACC through selective publishing would enable external stakeholders to access fabrication models, track submittals, and coordinate installation without direct Vault access.`;
+      else if (hasCloudCollab) {
+          score = 2;
+          rationale = `**Basic cloud collaboration** detected (**${cloudCollabDays} days**) but **Autodesk Build is not in use**. ACC Build is purpose-built for construction convergence with **submittal management, RFI workflows, issues tracking, design review markups, document control, daily logs, and mobile field access**. Upgrading to ACC Build would provide the full platform needed to connect factory production with field installation.`;
       }
       else if (inventorLevel === 'High' || fusionLevel === 'High') {
           score = 2;
-          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**) but **no cloud collaboration platform** bridges factory and field. **Autodesk Build** would publish engineering data from Vault to a centralized cloud environment where contractors, installers, and clients can review models, submit RFIs, and track fabrication submittals — all without VPN or direct Vault access.`;
+          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**) but **no Autodesk Build** to bridge factory and field. ACC Build provides the cloud platform for **submittal management, RFI tracking, issues logging, design reviews, document control, and mobile 3D model access** — publishing engineering data from Vault so contractors, installers, and clients can collaborate without VPN or direct Vault access.`;
       }
       else if (inventorLevel === 'Medium' || fusionLevel === 'Medium') {
           score = 2;
-          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**). Manufacturing handoffs likely rely on emailed PDFs and manual coordination. **Autodesk Build** would establish a cloud-based common data environment for sharing shop drawings, tracking submittals, and managing installation RFIs — creating a digital bridge between engineering and field teams.`;
+          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**) and **Autodesk Build is not deployed**. ACC Build is the foundation for construction convergence — it provides **submittal management, RFI workflows, issues tracking, design review markups, document control, daily logs, and mobile field access**. Start with ACC Build to establish the cloud platform, then connect Vault and design tools for a complete factory-to-field digital thread.`;
       }
       else {
           score = 1;
-          rationale = "**No cloud collaboration or CAM integration** detected. Manufacturing-to-field handoffs likely depend on manual processes, emailed drawings, and disconnected file sharing. **Autodesk Build** provides a cloud platform for submittal management, RFI tracking, and mobile 3D model access — enabling fabricators and installers to collaborate from a single source of truth.";
+          rationale = "**No Autodesk Build or manufacturing tools** detected. ACC Build is the essential platform for construction convergence — providing **submittal management, RFI workflows, issues tracking with photo documentation, design review markups, document control, daily logs, and mobile 3D model access**. Deploying ACC Build establishes the cloud foundation that connects factory production with field installation teams.";
       }
       break;
   }

@@ -380,13 +380,13 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "PDM-to-PLM Integration": { metric: "data sync accuracy", target: "100%" },
   "Cross-functional Visibility": { metric: "stakeholder visibility", target: "real-time" },
   
-  // MFG - Construction Convergence
-  "Vault-to-Cloud Publishing & Data Sharing": { metric: "external stakeholder data access time", target: "90% reduction" },
-  "Submittal & Shop Drawing Management": { metric: "submittal cycle time", target: "60% reduction" },
-  "Field Installation Coordination": { metric: "field RFI resolution time", target: "50% reduction" },
-  "CAD-to-CAM & CNC Integration": { metric: "CNC programming automation rate", target: "80%" },
-  "Factory-to-Field Digital Thread": { metric: "factory-to-field traceability", target: "100%" },
-  "Modular/Prefab Cloud Workflows": { metric: "prefab coordination rework", target: "40% reduction" }
+  // MFG - Construction Convergence (ACC Build capabilities)
+  "ACC Build Document Control & Publishing": { metric: "document access time for external stakeholders", target: "90% reduction" },
+  "Submittal Management (ACC Build)": { metric: "submittal cycle time", target: "60% reduction" },
+  "RFI Workflows (ACC Build)": { metric: "RFI resolution time", target: "50% reduction" },
+  "Issues & Quality Tracking (ACC Build)": { metric: "field issue resolution time", target: "45% reduction" },
+  "Design Review & Markup (ACC Build)": { metric: "design review cycle time", target: "55% reduction" },
+  "Field Coordination & Mobile Access (ACC Build)": { metric: "field coordination rework", target: "40% reduction" }
 };
 
 // Focus area primary metrics with measurable outcomes
