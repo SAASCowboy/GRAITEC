@@ -74,7 +74,13 @@ export function FlexCandidates({
   const uniqueProducts = useMemo(() => {
     const products = new Set<string>();
     candidates.forEach(c => {
-      if (c.product) products.add(c.product);
+      if (c.product) {
+        const parts = c.product.split(',');
+        parts.forEach(part => {
+          const name = part.replace(/\s*\(\d+d\)\s*/g, '').trim();
+          if (name) products.add(name);
+        });
+      }
     });
     return Array.from(products).sort();
   }, [candidates]);
@@ -94,7 +100,7 @@ export function FlexCandidates({
           return false;
         }
       }
-      if (productFilter !== "all" && c.product !== productFilter) return false;
+      if (productFilter !== "all" && !c.product.toLowerCase().includes(productFilter.toLowerCase())) return false;
       if (dateCutoff && c.lastUsageDate) {
         const candidateDate = new Date(c.lastUsageDate);
         if (candidateDate < dateCutoff) return false;
