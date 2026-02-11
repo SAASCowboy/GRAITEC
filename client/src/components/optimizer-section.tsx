@@ -217,14 +217,14 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                   <div className="p-1.5 bg-[#1E0F69]/10 rounded-lg shrink-0">
                     <Icon className="h-4 w-4 text-[#1E0F69]" />
                   </div>
-                  <CardTitle className="text-sm text-[#1E0F69] leading-snug font-semibold line-clamp-2 min-h-[2.5rem] flex-1">
+                  <CardTitle className="text-sm text-[#1E0F69] leading-snug font-semibold flex-1 break-words">
                     {section.title}
                   </CardTitle>
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <span className="text-[10px] text-slate-400 font-medium">CSP Focus</span>
+                          <span className="text-[10px] text-slate-400 font-medium whitespace-nowrap">CSP Focus</span>
                           <Checkbox
                             id={`focus-${index}`}
                             checked={focusAreas.has(section.title)}
