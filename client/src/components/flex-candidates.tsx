@@ -100,7 +100,7 @@ export function FlexCandidates({
       }
       if (productFilter !== "all") {
         const candidateProducts = parseProductNames(c.product);
-        if (!candidateProducts.some(p => p === productFilter)) return false;
+        if (candidateProducts.length !== 1 || candidateProducts[0] !== productFilter) return false;
       }
       if (dateCutoff && c.lastUsageDate) {
         const candidateDate = new Date(c.lastUsageDate);
@@ -170,12 +170,12 @@ export function FlexCandidates({
   };
 
   const toggleAll = () => {
-    const allSelected = filteredCandidates.every(c => selectedCandidates[c.email]);
+    const allSelected = displayCandidates.every(c => selectedCandidates[c.email]);
     if (allSelected) {
       onSelectionChange({});
     } else {
       const newSelected: Record<string, boolean> = {};
-      filteredCandidates.forEach(c => newSelected[c.email] = true);
+      displayCandidates.forEach(c => newSelected[c.email] = true);
       onSelectionChange(newSelected);
     }
   };
@@ -184,9 +184,8 @@ export function FlexCandidates({
     const newVal = values[0];
     setThreshold(newVal);
     
-    // Auto-select candidates under the threshold
     const newSelected: Record<string, boolean> = {};
-    filteredCandidates.forEach(c => {
+    displayCandidates.forEach(c => {
       if (c.daysUsed <= newVal) {
         newSelected[c.email] = true;
       }
@@ -286,9 +285,8 @@ export function FlexCandidates({
     let totalSubscriptionCost = 0;
     let totalFlexCost = 0;
 
-    filteredCandidates.forEach(c => {
+    displayCandidates.forEach(c => {
       if (selectedCandidates[c.email]) {
-        // Use M2S override price if assigned, otherwise standard subscription cost
         const subCost = m2sAssignments.has(c.email) 
           ? m2sAssignments.get(c.email)! 
           : getSubscriptionCost(c.currentSubscription);
