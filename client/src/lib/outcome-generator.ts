@@ -361,7 +361,15 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "RFI Workflows (ACC Build)": { metric: "RFI resolution time", target: "50% reduction" },
   "Issues & Quality Tracking (ACC Build)": { metric: "field issue resolution time", target: "45% reduction" },
   "Design Review & Markup (ACC Build)": { metric: "design review cycle time", target: "55% reduction" },
-  "Field Coordination & Mobile Access (ACC Build)": { metric: "field coordination rework", target: "40% reduction" }
+  "Field Coordination & Mobile Access (ACC Build)": { metric: "field coordination rework", target: "40% reduction" },
+  
+  // MFG - Digital Factory
+  "CAD-to-CAM Digital Thread": { metric: "design-to-production handoff time", target: "50% reduction" },
+  "Factory Layout & Process Optimization": { metric: "factory throughput efficiency", target: "20% improvement" },
+  "CNC Programming & Machine Integration": { metric: "CNC programming time", target: "30% reduction" },
+  "Manufacturing Execution (MES) & Production Tracking": { metric: "production visibility", target: "real-time" },
+  "Digital Twin & Simulation": { metric: "production planning accuracy", target: "95%" },
+  "Smart Factory Automation & IoT": { metric: "asset utilization rate", target: "85%" }
 };
 
 // Focus area primary metrics with measurable outcomes
@@ -411,6 +419,11 @@ const FOCUS_AREA_METRICS: Record<string, {
   'Project Delivery': { 
     primary: 'project delivery timeline', 
     secondary: 'field rework',
+    reductionType: 'reduce'
+  },
+  'Digital Factory': { 
+    primary: 'design-to-production cycle time', 
+    secondary: 'manufacturing errors and rework',
     reductionType: 'reduce'
   }
 };

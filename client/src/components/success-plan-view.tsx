@@ -16,6 +16,7 @@ import {
   Database,
   GraduationCap,
   Briefcase,
+  Factory,
   ArrowRight,
   Calendar,
   Lightbulb,
@@ -109,6 +110,14 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Sustainability & Lifecycle Performance",
     "Digital Twin & Facilities Handover"
   ],
+  "Digital Factory": [
+    "CAD-to-CAM Digital Thread",
+    "Factory Layout & Process Optimization",
+    "CNC Programming & Machine Integration",
+    "Manufacturing Execution (MES) & Production Tracking",
+    "Digital Twin & Simulation",
+    "Smart Factory Automation & IoT"
+  ],
   // MFG categories
   "Data Management": [
     "PDM Strategy & Implementation",
@@ -199,7 +208,15 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "RFI Workflows (ACC Build)": "ACC Build's RFI module manages questions between factory and field teams. Installation crews submit RFIs linked directly to fabrication models and drawings, with automatic routing to the responsible engineer or detailer. Track response times, overdue items, and resolution history. RFIs reference specific model elements for unambiguous communication.",
   "Issues & Quality Tracking (ACC Build)": "ACC Build's issues module enables field crews to log defects, non-conformances, and installation problems with photo documentation, GPS pinning, and direct links to fabrication models. Track root cause, assign corrective actions, and monitor resolution. Quality checklists ensure inspection steps are completed and documented before sign-off.",
   "Design Review & Markup (ACC Build)": "ACC Build's design review workflows enable cloud-based review of fabrication models, shop drawings, and assembly details. Reviewers add 2D/3D markups, comments, and stamps directly on models without downloading files. Compare design versions side-by-side, track review status, and ensure all stakeholders sign off before fabrication begins.",
-  "Field Coordination & Mobile Access (ACC Build)": "ACC Build's mobile app gives field installation crews tablet/phone access to current 3D fabrication models, shop drawings, and project documents. Daily logs capture crew activities, weather, and equipment. Photo documentation links to specific locations. Offline mode ensures access on jobsites without connectivity. Real-time sync keeps factory and field aligned."
+  "Field Coordination & Mobile Access (ACC Build)": "ACC Build's mobile app gives field installation crews tablet/phone access to current 3D fabrication models, shop drawings, and project documents. Daily logs capture crew activities, weather, and equipment. Photo documentation links to specific locations. Offline mode ensures access on jobsites without connectivity. Real-time sync keeps factory and field aligned.",
+  
+  // MFG - Digital Factory
+  "CAD-to-CAM Digital Thread": "Seamless connection from 3D CAD design to CNC machine programming. GRAITEC CMS converts Inventor/AutoCAD geometry directly to DSTV (NC1) machine files, eliminating manual re-entry. Fusion 360 CAM and HSMWorks provide integrated toolpath generation. Reduces programming errors and accelerates time from design approval to first part off the machine.",
+  "Factory Layout & Process Optimization": "Autodesk Factory Design Utilities enables 2D/3D factory layout planning with parametric equipment libraries. Optimize material flow, equipment placement, and workspace ergonomics. FlexSim simulation validates layouts before physical implementation, identifying bottlenecks and testing what-if scenarios to maximize throughput.",
+  "CNC Programming & Machine Integration": "Advanced CNC programming with PowerMill (5-axis), Fusion 360 CAM (2.5-5 axis), and HSMWorks. Optimized toolpath strategies reduce machining cycle time by 30%. Direct post-processor output to CNC controllers. GRAITEC CMS bridges non-CAM workflows by converting CAD geometry to machine-ready DSTV files.",
+  "Manufacturing Execution (MES) & Production Tracking": "GRAITEC Advance Workshop provides real-time production tracking via TouchBox terminals on the shop floor. Track material from goods receipt through production to delivery. Automated CNC downloads, cutting optimization, stock management, subcontractor coordination, and ERP integration for accurate job costing.",
+  "Digital Twin & Simulation": "Create virtual replicas of factory equipment, production lines, and workflows synchronized with real-time operational data. Autodesk FlexSim enables discrete event simulation to forecast throughput, test process changes, and optimize resource allocation before committing to physical modifications.",
+  "Smart Factory Automation & IoT": "Connect design tools to IIoT sensors and factory automation systems for Industry 4.0 readiness. AutoCAD Electrical designs control systems; Fusion Operations monitors real-time machine performance. AI/ML analytics enable predictive maintenance and demand-driven production scheduling."
 };
 
 const getSliderColorVariant = (value: number): "red" | "yellow" | "lightgreen" | "green" | "grey" => {
@@ -235,7 +252,8 @@ const CATEGORY_ICONS: Record<string, any> = {
   "Collaboration & Coordination": Users,
   "CAD/BIM Standards": Layers,
   "Support and Training": GraduationCap,
-  "Project Delivery": Briefcase
+  "Project Delivery": Briefcase,
+  "Digital Factory": Factory
 };
 
 const PHASE_TIMELINE = [
@@ -1222,6 +1240,11 @@ function getActionForCategory(category: string, level: "foundation" | "developme
       foundation: "Deploy ACC Build with document control, submittal management, and RFI workflows for factory-to-field coordination",
       development: "Activate ACC Build issues tracking, design reviews, and mobile field access with Vault-to-ACC publishing integration",
       optimization: "Leverage full ACC Build platform — submittals, RFIs, issues, reviews, daily logs — as the cloud backbone for end-to-end construction convergence"
+    },
+    "Digital Factory": {
+      foundation: "Establish CAD-to-CAM digital thread with GRAITEC CMS and integrated CNC programming workflows",
+      development: "Deploy Advance Workshop MES for production tracking, optimize factory layouts with Factory Design Utilities",
+      optimization: "Implement digital twins with FlexSim simulation and connect IoT sensors for predictive manufacturing intelligence"
     }
   };
 

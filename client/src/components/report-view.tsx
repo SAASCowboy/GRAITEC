@@ -45,7 +45,8 @@ const CATEGORY_ICONS: Record<string, any> = {
   "Construction Convergence": Factory,
   // Shared categories
   "Support and Training": GraduationCap,
-  "Project Delivery": Briefcase
+  "Project Delivery": Briefcase,
+  "Digital Factory": Factory
 };
 
 const SUCCESS_OUTCOMES = [
@@ -169,7 +170,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   const currentDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const categories = getCategoriesForMode(industryMode);
   
-  const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings);
+  const successOutcomes = generateSuccessOutcomes(data, userScores, selectedServices, flexSavings, industryMode);
   
   const aiMetrics = generatedMetrics.slice(0, 2);
   const filledUserMetrics = userMetrics.filter(m => m.metric.trim() && m.target.trim());
@@ -177,14 +178,7 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
   
   const displayPhases = generatedPhases.length > 0 ? generatedPhases : EXECUTION_PHASES;
   
-  // Sections for Strategic Recommendations
-  const sections = [
-    "Model Management",
-    "Collaboration & Coordination",
-    "CAD/BIM Standards",
-    "Support and Training",
-    "Project Delivery"
-  ];
+  const sections = [...getCategoriesForMode(industryMode)];
 
   const getWeightedScore = (section: string) => {
     const { score: dataScore, rationale } = calculateSectionScore(section, data);

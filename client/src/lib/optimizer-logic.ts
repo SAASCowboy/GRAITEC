@@ -17,7 +17,7 @@ export const MFG_CATEGORIES = [
   "PLM",
   "Construction Convergence",
   "Support and Training",
-  "Project Delivery"
+  "Digital Factory"
 ] as const;
 
 // Get categories based on industry mode
@@ -31,7 +31,7 @@ export const AEC_TO_MFG_CATEGORY_MAP: Record<string, string> = {
   "Collaboration & Coordination": "PLM",
   "CAD/BIM Standards": "Construction Convergence",
   "Support and Training": "Support and Training",
-  "Project Delivery": "Project Delivery"
+  "Project Delivery": "Digital Factory"
 };
 
 export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
@@ -39,7 +39,7 @@ export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
   "PLM": "Collaboration & Coordination",
   "Construction Convergence": "CAD/BIM Standards",
   "Support and Training": "Support and Training",
-  "Project Delivery": "Project Delivery"
+  "Digital Factory": "Project Delivery"
 };
 
 // ASA Premium Support tiered pricing
@@ -286,6 +286,43 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       } else {
           score = 1;
           rationale = `**Critical skill gaps** are likely present, with **${strugglingUsers} users** showing minimal usage of complex software. This **widespread lack of adoption** points to a systemic issue with onboarding or training that requires a comprehensive skills assessment and education program.`;
+      }
+      break;
+
+    case "Digital Factory":
+      const hasCAM = _hasUsage(['powermill', 'hsmworks', 'hsm', 'cam']);
+      const hasFusion = _hasUsage(['fusion', 'fusion 360']);
+      const hasFactoryDesign = _hasUsage(['factory design', 'factory']);
+      const hasElectrical = _hasUsage(['autocad electrical', 'electrical']);
+      const hasInventorDF = _hasUsage(['inventor']);
+      
+      if ((hasCAM || hasFactoryDesign) && hasInventorDF && hasFusion) {
+          score = 5;
+          const camDays = _getDays(['powermill', 'hsmworks', 'hsm', 'cam', 'fusion', 'fusion 360']);
+          rationale = `**Advanced digital factory ecosystem** detected with **${camDays} days** of integrated CAD/CAM usage. Your team leverages **end-to-end design-to-manufacturing workflows** with CNC programming, factory layout optimization, and cloud-connected collaboration. This mature digital thread connects design intent directly to production equipment.`;
+      }
+      else if (hasInventorDF && (hasFusion || hasCAM)) {
+          score = 4;
+          const totalDays = _getDays(['inventor', 'fusion', 'fusion 360', 'powermill', 'hsmworks', 'hsm', 'cam']);
+          rationale = `**Strong design-to-manufacturing capability** with **${totalDays} days** of usage. Your team has established **solid 3D design workflows** with CAM integration. Adding **Factory Design Utilities** for layout optimization and **GRAITEC CMS** for direct CAD-to-CNC output would complete your digital factory transformation.`;
+      }
+      else if (hasInventorDF || hasFusion) {
+          score = 3;
+          const designDays = _getDays(['inventor', 'fusion', 'fusion 360']);
+          rationale = `**3D design tools** are established (**${designDays} days**) but the **design-to-manufacturing bridge is incomplete**. CAM programming, factory layout planning, and CNC integration are likely handled through disconnected tools or manual processes. **Inventor Innovate** or **Fusion 360 CAM** would close this gap.`;
+          if (hasElectrical) {
+            const elecDays = _getDays(['autocad electrical', 'electrical']);
+            rationale += ` AutoCAD Electrical usage (**${elecDays} days**) detected—**AutoCAD Electrical Innovate** would standardize control system design for factory automation.`;
+          }
+      }
+      else if (hasElectrical) {
+          score = 2;
+          const elecDays = _getDays(['autocad electrical', 'electrical']);
+          rationale = `**Electrical design capability** detected (**${elecDays} days**) but **no 3D mechanical design or CAM tools** are in use. The digital factory requires integrated mechanical and electrical design workflows to connect design intent to production equipment.`;
+      }
+      else {
+          score = 1;
+          rationale = "**No digital factory tools** detected. Manufacturing workflows likely rely on **manual processes** for design-to-production handoff, CNC programming, and factory planning. Implementing integrated CAD/CAM tools and a Manufacturing Execution System would dramatically improve throughput and reduce errors.";
       }
       break;
 
@@ -1242,18 +1279,72 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       ], "Support and Training")
     },
     {
-      title: "Project Delivery",
+      title: "Digital Factory",
       recommendations: filterByScore([
         {
+          text: "Inventor Innovate",
+          description: "Comprehensive design-to-manufacturing transformation package. Includes discovery of current standards, Inventor Essentials/Intermediate/Productivity Training, configuration assistance, and pilot project support. Jump-starts your Autodesk Inventor implementation with expert-led training and workflow optimization covering parametric modeling, iLogic automation, and frame/routing design.",
+          shortDescription: "Full Inventor implementation package",
+          condition: _hasUsage(['inventor']) && !_hasUsage(['factory design']),
+          type: "service",
+          price: 23500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Innovate",
+          description: "End-to-end AutoCAD Electrical implementation for factory automation design. Includes AutoCAD Basics for Electrical Training, Essentials/Intermediate/Productivity Training, configuration assistance, and template development. Covers schematic design, panel layout, PLC I/O, wire numbering, and report generation for complete electrical control system documentation.",
+          shortDescription: "Complete electrical design implementation",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "service",
+          price: 37000,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "GRAITEC Advance Workshop",
+          description: "Manufacturing Execution System (MES) for steel, rebar, and precast fabrication. • 25-40% reduction in material waste • 30% improvement in production throughput • Real-time production tracking via TouchBox terminals • Import from Revit/Advance Steel/Tekla, generate optimized cutting lists and CNC files • Subcontracting management, stock traceability, delivery route optimization with Google Maps, and ERP integration.",
+          shortDescription: "Fabrication MES platform",
+          condition: true,
+          type: "product",
+          price: 5500,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC CMS",
+          description: "CAD-to-Machine conversion software connecting design directly to CNC equipment. Available for AutoCAD, Inventor, and SolidWorks. Converts 2D/3D CAD geometry to DSTV (NC1) machine-readable files for automated steel fabrication. Eliminates manual re-entry of part geometry, reduces programming errors, and accelerates time from design to production.",
+          shortDescription: "CAD-to-CNC file conversion",
+          condition: _hasUsage(['inventor', 'autocad']),
+          type: "product",
+          price: 2400,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Autodesk Fusion 360",
+          description: "Integrated CAD/CAM/CAE platform for product design and manufacturing. Combines parametric and freeform modeling, simulation, generative design, and 2.5-axis to 5-axis CNC programming in a single cloud-connected tool. Enables design-to-manufacturing continuity without file translation.",
+          shortDescription: "Integrated CAD/CAM/CAE platform",
+          condition: !_hasUsage(['fusion']),
+          type: "autodesk",
+          price: 680,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
           text: "PDMC Collection",
-          description: "Product Design & Manufacturing Collection - complete software suite for product development. • Inventor Professional: Parametric 3D CAD for mechanical design • AutoCAD: 2D drafting and documentation • Fusion 360: Integrated CAD/CAM/CAE with cloud collaboration • Vault Basic: Workgroup PDM for version control • Nastran: Advanced FEA simulation • HSM CAM: 2.5-axis to 5-axis machining • Factory Design Utilities: Layout optimization • 20% cost savings vs. individual subscriptions • Single license for complete design-through-manufacturing workflow",
+          description: "Product Design & Manufacturing Collection — complete software suite for product development. Includes Inventor Professional, AutoCAD, Fusion 360, Vault Basic, Nastran, HSM CAM, and Factory Design Utilities for layout optimization. • 20% cost savings vs. individual subscriptions • Single license for complete design-through-manufacturing workflow.",
           shortDescription: "Complete manufacturing software suite",
           condition: !_hasUsage(['inventor']) || !_hasUsage(['fusion']),
           type: "autodesk",
           price: 3265,
           scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Autodesk PowerMill",
+          description: "Advanced 5-axis CNC programming software for high-speed and multi-axis machining of complex parts. Industry-leading toolpath strategies for aerospace, automotive, and mold & die manufacturing. Reduces machining cycle time by up to 30% with optimized toolpaths and collision avoidance.",
+          shortDescription: "Advanced 5-axis CNC programming",
+          condition: !_hasUsage(['powermill']),
+          type: "autodesk",
+          price: 4860,
+          scoreRange: [3, 5] as [number, number]
         }
-      ], "Project Delivery")
+      ], "Digital Factory")
     }
   ];
 
@@ -1284,19 +1375,14 @@ export const generateSuccessOutcomes = (
   data: AnalysisResult,
   userScores: Record<string, number>,
   selectedServices: Set<string>,
-  flexSavings: number
+  flexSavings: number,
+  industryMode: IndustryMode = 'AEC'
 ): SuccessOutcome[] => {
   const usageMap = data.usage.totalDaysByProduct;
   const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
   const _getDays = (kw: string[]) => getDays(usageMap, kw);
 
-  const sections = [
-    "Model Management",
-    "Collaboration & Coordination", 
-    "CAD/BIM Standards",
-    "Support and Training",
-    "Project Delivery"
-  ];
+  const sections = [...getCategoriesForMode(industryMode)];
 
   const getEffectiveScore = (section: string) => {
     const { score: dataScore } = calculateSectionScore(section, data);
@@ -1511,6 +1597,53 @@ export const generateSuccessOutcomes = (
             }
           ],
           timeframe: "90 days",
+          priority: index === 0 ? "high" : "medium",
+          category: section
+        });
+        break;
+
+      case "Digital Factory":
+        outcomes.push({
+          title: "Design-to-Manufacturing Digital Thread",
+          description: "Establish a seamless digital thread from product design through CNC production, connecting CAD/CAM tools, factory layout optimization, and manufacturing execution to eliminate manual handoffs and reduce time-to-production.",
+          targetMetrics: [
+            {
+              metric: "Design-to-Production Time",
+              current: score < 3 ? "Manual handoff" : "Partial automation",
+              target: "50% reduction",
+              benchmark: "Integrated CAD/CAM workflows reduce design-to-production time by 40-60%"
+            },
+            {
+              metric: "CNC Programming Efficiency",
+              current: score < 3 ? "Manual/disconnected" : "Semi-automated",
+              target: "30% faster",
+              benchmark: "Direct CAD-to-CNC output via GRAITEC CMS eliminates manual geometry re-entry"
+            },
+            {
+              metric: "Manufacturing Errors",
+              current: score < 3 ? "Frequent rework" : "Occasional issues",
+              target: "75% reduction",
+              benchmark: "Digital thread continuity reduces manufacturing errors by 60-80%"
+            }
+          ],
+          roiBenchmarks: [
+            {
+              label: "Material Waste Reduction",
+              value: "25-40%",
+              industry: "MES systems with optimized cutting reduce material waste by 25-40%"
+            },
+            {
+              label: "Production Throughput",
+              value: "30% improvement",
+              industry: "Advance Workshop customers report 30% improvement in production throughput"
+            },
+            {
+              label: "Asset Efficiency",
+              value: "10-20% increase",
+              industry: "Deloitte: Smart factory implementations improve asset efficiency by 10-20%"
+            }
+          ],
+          timeframe: "120 days",
           priority: index === 0 ? "high" : "medium",
           category: section
         });

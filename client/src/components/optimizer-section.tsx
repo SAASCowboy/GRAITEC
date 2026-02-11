@@ -33,7 +33,7 @@ const MFG_CATEGORIES = [
   { key: "PLM", icon: GitBranch },
   { key: "Construction Convergence", icon: Factory },
   { key: "Support and Training", icon: GraduationCap },
-  { key: "Project Delivery", icon: Briefcase }
+  { key: "Digital Factory", icon: Factory }
 ];
 
 const AUTODESK_PRODUCT_URLS: Record<string, string> = {
@@ -114,6 +114,7 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
         // Shared categories
         case "Support and Training": return GraduationCap;
         case "Project Delivery": return Briefcase;
+        case "Digital Factory": return Factory;
         default: return Layers;
     }
   };
