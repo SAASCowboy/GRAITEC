@@ -1343,6 +1343,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 4860,
           scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Autodesk FlexSim",
+          description: "Discrete event simulation software for factory layout and process optimization. Build 3D digital twins of production lines, warehouses, and logistics systems to test what-if scenarios before physical implementation. Identify bottlenecks, optimize material flow, validate throughput targets, and reduce capital expenditure risk with data-driven simulation.",
+          shortDescription: "Factory simulation & digital twin",
+          condition: true,
+          type: "autodesk",
+          price: 0,
+          scoreRange: [1, 5] as [number, number]
         }
       ], "Digital Factory")
     }
