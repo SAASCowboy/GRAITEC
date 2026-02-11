@@ -71,22 +71,20 @@ export function FlexCandidates({
     }
   };
 
+  const parseProductNames = (productSummary: string): string[] => {
+    return productSummary.split(',').map(part => part.replace(/\s*\(\d+d\)\s*/g, '').trim()).filter(Boolean);
+  };
+
   const uniqueProducts = useMemo(() => {
     const products = new Set<string>();
     candidates.forEach(c => {
       if (c.product) {
-        const parts = c.product.split(',');
-        parts.forEach(part => {
-          const name = part.replace(/\s*\(\d+d\)\s*/g, '').trim();
-          if (name) products.add(name);
-        });
+        parseProductNames(c.product).forEach(name => products.add(name));
       }
     });
     return Array.from(products).sort();
   }, [candidates]);
 
-  // Filter candidates - Always suppress Unknown/missing subscriptions
-  // When hideFlex is on, hide users who are already on Flex (check subscription AND product)
   const filteredCandidates = useMemo(() => {
     const dateCutoff = getDateCutoff(dateFilter);
     
@@ -100,7 +98,10 @@ export function FlexCandidates({
           return false;
         }
       }
-      if (productFilter !== "all" && !c.product.toLowerCase().includes(productFilter.toLowerCase())) return false;
+      if (productFilter !== "all") {
+        const candidateProducts = parseProductNames(c.product);
+        if (!candidateProducts.some(p => p === productFilter)) return false;
+      }
       if (dateCutoff && c.lastUsageDate) {
         const candidateDate = new Date(c.lastUsageDate);
         if (candidateDate < dateCutoff) return false;
