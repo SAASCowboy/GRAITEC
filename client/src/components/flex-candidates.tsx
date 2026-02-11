@@ -110,6 +110,23 @@ export function FlexCandidates({
     });
   }, [candidates, hideFlex, dateFilter, productFilter]);
 
+  const displayCandidates = useMemo(() => {
+    if (productFilter === "all") return filteredCandidates;
+    return filteredCandidates.map(c => {
+      const parts = c.product.split(',').map(p => p.trim());
+      const match = parts.find(p => {
+        const name = p.replace(/\s*\(\d+d\)\s*$/, '').trim();
+        return name === productFilter;
+      });
+      if (match) {
+        const daysMatch = match.match(/\((\d+)d\)$/);
+        const days = daysMatch ? parseInt(daysMatch[1]) : c.daysUsed;
+        return { ...c, product: `${productFilter} (${days}d)`, daysUsed: days };
+      }
+      return c;
+    });
+  }, [filteredCandidates, productFilter]);
+
   // Compute M2S assignments from filtered Flex candidates (only overflow seats after non-Flex assets consume their share)
   const m2sAssignments = useMemo(() => {
     if (m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
@@ -518,7 +535,7 @@ export function FlexCandidates({
                 <tr className="border-b transition-colors">
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground w-[50px]">
                     <Checkbox 
-                      checked={filteredCandidates.length > 0 && selectedCount === filteredCandidates.length}
+                      checked={displayCandidates.length > 0 && selectedCount === displayCandidates.length}
                       onCheckedChange={toggleAll}
                     />
                   </th>
@@ -533,14 +550,14 @@ export function FlexCandidates({
                 </tr>
               </thead>
               <tbody className="[&_tr:last-child]:border-0">
-              {filteredCandidates.length === 0 ? (
+              {displayCandidates.length === 0 ? (
                 <tr className="border-b">
                   <td colSpan={9} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
               ) : (
-                filteredCandidates.map((candidate, i) => {
+                displayCandidates.map((candidate, i) => {
                   // Use M2S override price if this user is M2S-assigned
                   const isM2SAssigned = m2sAssignments.has(candidate.email);
                   const subCost = isM2SAssigned 
