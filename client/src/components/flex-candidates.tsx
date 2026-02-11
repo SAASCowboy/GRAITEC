@@ -124,7 +124,7 @@ export function FlexCandidates({
         return { ...c, product: `${productFilter} (${days}d)`, daysUsed: days };
       }
       return c;
-    });
+    }).sort((a, b) => a.daysUsed - b.daysUsed);
   }, [filteredCandidates, productFilter]);
 
   // Compute M2S assignments from filtered Flex candidates (only overflow seats after non-Flex assets consume their share)
