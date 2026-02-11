@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users, Filter } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +55,7 @@ export function FlexCandidates({
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
   const [dateFilter, setDateFilter] = useState<string>("all");
+  const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
 
   // Calculate date cutoffs
@@ -69,6 +70,14 @@ export function FlexCandidates({
       default: return null;
     }
   };
+
+  const uniqueProducts = useMemo(() => {
+    const products = new Set<string>();
+    candidates.forEach(c => {
+      if (c.product) products.add(c.product);
+    });
+    return Array.from(products).sort();
+  }, [candidates]);
 
   // Filter candidates - Always suppress Unknown/missing subscriptions
   // When hideFlex is on, hide users who are already on Flex (check subscription AND product)
@@ -85,14 +94,14 @@ export function FlexCandidates({
           return false;
         }
       }
-      // Apply date filter
+      if (productFilter !== "all" && c.product !== productFilter) return false;
       if (dateCutoff && c.lastUsageDate) {
         const candidateDate = new Date(c.lastUsageDate);
         if (candidateDate < dateCutoff) return false;
       }
       return true;
     });
-  }, [candidates, hideFlex, dateFilter]);
+  }, [candidates, hideFlex, dateFilter, productFilter]);
 
   // Compute M2S assignments from filtered Flex candidates (only overflow seats after non-Flex assets consume their share)
   const m2sAssignments = useMemo(() => {
@@ -320,6 +329,20 @@ export function FlexCandidates({
                 <SelectItem value="90">90 Days</SelectItem>
                 <SelectItem value="180">6 Months</SelectItem>
                 <SelectItem value="365">1 Year</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Product Filter - Compact */}
+            <Select value={productFilter} onValueChange={setProductFilter}>
+              <SelectTrigger className="w-[140px] h-7 text-xs px-2" data-testid="select-product-filter">
+                <Filter className="h-3 w-3 mr-1" />
+                <SelectValue placeholder="Product" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Products</SelectItem>
+                {uniqueProducts.map(product => (
+                  <SelectItem key={product} value={product}>{product}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
 
