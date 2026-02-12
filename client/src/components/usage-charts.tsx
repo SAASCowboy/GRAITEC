@@ -330,6 +330,8 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     return findings.slice(0, 8);
   }, [data]);
 
+  const totalFilteredDays = data.reduce((sum, d) => sum + d.value, 0);
+
   // Extract version data and summarize by year
   const versionData = useMemo(() => {
     const productVersions = fullData.usage.productVersions || {};
@@ -712,8 +714,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
               </Button>
             </CollapsibleTrigger>
             <div className="space-y-1.5">
-              <CardTitle>Usage Distribution</CardTitle>
-              <CardDescription>Top products by days of usage & version analysis</CardDescription>
+              <div className="flex items-center gap-3">
+                <CardTitle>Usage Distribution</CardTitle>
+                <span className="text-sm font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full" data-testid="usage-total-days">
+                  {totalFilteredDays.toLocaleString()} days
+                </span>
+              </div>
+              <CardDescription>Top {data.length} products by days of usage & version analysis</CardDescription>
             </div>
           </div>
         </div>
