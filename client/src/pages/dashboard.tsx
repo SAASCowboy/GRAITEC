@@ -135,28 +135,36 @@ export default function Dashboard() {
     return names;
   }, [data, selectedSubscriptions]);
 
-  // Build set of users belonging to selected subscriptions
-  const filteredUserEmails = useMemo(() => {
-    if (!data || !selectedOfferingNames) return null;
-    const emails = new Set<string>();
-    const userSubsList = data.users.userSubscriptionsList;
-    Object.entries(userSubsList).forEach(([email, subs]) => {
-      if (subs.some(sub => selectedOfferingNames.has(sub.toLowerCase().trim()))) {
-        emails.add(email);
-      }
-    });
-    return emails;
-  }, [data, selectedOfferingNames]);
-
   // Create filtered data view when subscription filter is active
   const effectiveData = useMemo(() => {
-    if (!data || !filteredUserEmails) return data;
+    if (!data || !selectedOfferingNames) return data;
+
+    // Check if a user (by any key format) belongs to a selected subscription
+    const userBelongsToSelected = (userKey: string): boolean => {
+      const lowerKey = userKey.toLowerCase().trim();
+      
+      // Check userSubscriptionsList (email -> all offerings)
+      const allSubs = data.users.userSubscriptionsList[lowerKey];
+      if (allSubs && allSubs.some(sub => selectedOfferingNames.has(sub.toLowerCase().trim()))) {
+        return true;
+      }
+      
+      // Check userSubscriptions (email -> primary offering) as fallback
+      const primarySub = data.users.userSubscriptions[lowerKey];
+      if (primarySub && selectedOfferingNames.has(primarySub.toLowerCase().trim())) {
+        return true;
+      }
+      
+      return false;
+    };
 
     const filteredUsageByProduct: Record<string, number> = {};
     const filteredUsageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+    const matchedUsers = new Set<string>();
     
     Object.entries(data.usage.totalDaysByUserProduct).forEach(([user, products]) => {
-      if (filteredUserEmails.has(user.toLowerCase())) {
+      if (userBelongsToSelected(user)) {
+        matchedUsers.add(user.toLowerCase());
         filteredUsageByUserProduct[user] = products;
         Object.entries(products).forEach(([product, info]) => {
           filteredUsageByProduct[product] = (filteredUsageByProduct[product] || 0) + info.days;
@@ -169,7 +177,7 @@ export default function Dashboard() {
       .sort((a, b) => b.value - a.value);
 
     const filteredFlexCandidates = data.usage.flexCandidates.filter(c => 
-      filteredUserEmails.has(c.email.toLowerCase())
+      userBelongsToSelected(c.email)
     );
 
     let filteredHighUsageCount = 0;
@@ -184,6 +192,10 @@ export default function Dashboard() {
       }
     });
 
+    console.log('[Sub Filter] Selected offerings:', Array.from(selectedOfferingNames));
+    console.log('[Sub Filter] Matched users:', matchedUsers.size, 'of', Object.keys(data.usage.totalDaysByUserProduct).length);
+    console.log('[Sub Filter] Flex candidates:', filteredFlexCandidates.length, 'of', data.usage.flexCandidates.length);
+
     return {
       ...data,
       usage: {
@@ -197,10 +209,10 @@ export default function Dashboard() {
       },
       users: {
         ...data.users,
-        totalUsers: filteredUserEmails.size,
+        totalUsers: matchedUsers.size,
       }
     } as AnalysisResult;
-  }, [data, filteredUserEmails]);
+  }, [data, selectedOfferingNames]);
 
   // Filter candidates same way as FlexCandidates component (ignore unknown subs)
   const validFlexCandidates = useMemo(() => {

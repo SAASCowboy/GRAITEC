@@ -115,7 +115,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const qty = Number(qtyVal);
             
             // Extract subscription ID
-            const subscriptionId = getValue(row, ['Subscription ID', 'SubscriptionID', 'Subscription Id', 'Sub ID', 'Contract ID', 'Contract Number', 'Serial Number', 'Serial']);
+            const subscriptionId = getValue(row, ['subscription_id', 'Subscription ID', 'SubscriptionID', 'Subscription Id', 'Sub ID', 'Contract ID', 'Contract Number', 'Serial Number', 'Serial']);
             
             // Extract subscription details first to check for Build Unlimited
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
@@ -182,6 +182,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
           result.users.details = userData;
+          
+          if (userData.length > 0) {
+            console.log('Users tab columns found:', Object.keys(userData[0]));
+          }
           
           let verified = 0;
           let unverified = 0;
@@ -253,6 +257,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.users.unverified = unverified;
           result.users.userSubscriptions = userSubscriptions;
           result.users.userSubscriptionsList = userSubscriptionsList;
+          
+          console.log('[Parser] userSubscriptionsList entries:', Object.keys(userSubscriptionsList).length);
+          console.log('[Parser] userSubscriptions entries:', Object.keys(userSubscriptions).length);
+          if (Object.keys(userSubscriptionsList).length > 0) {
+            const sample = Object.entries(userSubscriptionsList).slice(0, 3);
+            console.log('[Parser] Sample userSubscriptionsList:', sample);
+          }
         }
 
         // 3. Process "Usage" Tab
@@ -284,12 +295,29 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
           usageData.forEach((row: any) => {
-            const product = getValue(row, ['Product', 'Item', 'Service']) || 'Unknown Product';
+            const product = getValue(row, ['product_name', 'Product', 'Item', 'Service']) || 'Unknown Product';
             const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
             
             // Track unique users from usage data
             if (user && user !== 'Unknown User') {
               allUniqueUsers.add(String(user).toLowerCase().trim());
+            }
+            
+            // Extract offering name from usage row to map users to subscriptions
+            const usageOffering = getValue(row, ['offering_name', 'Offering Name', 'Offering']);
+            if (user && user !== 'Unknown User' && usageOffering) {
+              const lowerUser = String(user).toLowerCase().trim();
+              const offeringStr = String(usageOffering);
+              if (!userSubscriptionsList[lowerUser]) {
+                userSubscriptionsList[lowerUser] = [];
+              }
+              if (!userSubscriptionsList[lowerUser].includes(offeringStr)) {
+                userSubscriptionsList[lowerUser].push(offeringStr);
+              }
+              // Also populate userSubscriptions if not already set
+              if (!userSubscriptions[lowerUser]) {
+                userSubscriptions[lowerUser] = offeringStr;
+              }
             }
             const version = getValue(row, ['Version', 'Ver', 'Release', 'Year']) || 'Unknown';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
@@ -379,6 +407,24 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           result.usage.totalDaysByProduct = usageByProduct;
           result.usage.totalDaysByUserProduct = usageByUserProduct;
+          
+          // Cross-reference usage user keys with userSubscriptions to ensure
+          // userSubscriptionsList has entries for usage-tab identifiers too
+          Object.keys(usageByUserProduct).forEach(user => {
+            const lowerUser = user.toLowerCase().trim();
+            const sub = userSubscriptions[lowerUser];
+            if (sub && !userSubscriptionsList[lowerUser]) {
+              userSubscriptionsList[lowerUser] = [sub];
+            } else if (sub && userSubscriptionsList[lowerUser] && !userSubscriptionsList[lowerUser].includes(sub)) {
+              userSubscriptionsList[lowerUser].push(sub);
+            }
+          });
+          result.users.userSubscriptionsList = userSubscriptionsList;
+          
+          const usageUserKeys = Object.keys(usageByUserProduct).slice(0, 5);
+          console.log('[Parser] Usage tab user keys (sample):', usageUserKeys);
+          console.log('[Parser] Total usage users:', Object.keys(usageByUserProduct).length);
+          console.log('[Parser] userSubscriptionsList entries (after merge):', Object.keys(userSubscriptionsList).length);
           result.usage.productVersions = productVersions;
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           result.usage.usageByDate = usageByDate;
