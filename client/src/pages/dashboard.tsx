@@ -25,6 +25,7 @@ export default function Dashboard() {
   const [viewMode, setViewMode] = useState<'dashboard' | 'successplan' | 'report'>('dashboard');
   const [isOptimizerOpen, setIsOptimizerOpen] = useState(false);
   const [hideFlex, setHideFlex] = useState(false);
+  const [selectedSubscriptions, setSelectedSubscriptions] = useState<Set<string>>(new Set());
   const [industryMode, setIndustryMode] = useState<'AEC' | 'MFG'>('AEC');
   // M2S (Move to Subscription) state
   const [m2sConfig, setM2sConfig] = useState<{
@@ -80,6 +81,7 @@ export default function Dashboard() {
       setServicesCost(0); // Reset service cost
       setViewMode('dashboard'); // Reset view
       setHideFlex(false); // Reset flex filter
+      setSelectedSubscriptions(new Set()); // Reset subscription filter
       setM2sConfig({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 }); // Reset M2S config
       setM2sAssignments(new Map()); // Reset M2S assignments
       setTouchedSliders(new Set()); // Reset touched sliders
@@ -120,13 +122,93 @@ export default function Dashboard() {
     }
   };
 
+  // Build set of offering names from selected subscription keys (normalized lowercase)
+  const selectedOfferingNames = useMemo(() => {
+    if (!data || selectedSubscriptions.size === 0) return null;
+    const names = new Set<string>();
+    selectedSubscriptions.forEach(key => {
+      const parts = key.split('||');
+      if (parts.length >= 2) {
+        names.add(parts[1].toLowerCase().trim());
+      }
+    });
+    return names;
+  }, [data, selectedSubscriptions]);
+
+  // Build set of users belonging to selected subscriptions
+  const filteredUserEmails = useMemo(() => {
+    if (!data || !selectedOfferingNames) return null;
+    const emails = new Set<string>();
+    const userSubsList = data.users.userSubscriptionsList;
+    Object.entries(userSubsList).forEach(([email, subs]) => {
+      if (subs.some(sub => selectedOfferingNames.has(sub.toLowerCase().trim()))) {
+        emails.add(email);
+      }
+    });
+    return emails;
+  }, [data, selectedOfferingNames]);
+
+  // Create filtered data view when subscription filter is active
+  const effectiveData = useMemo(() => {
+    if (!data || !filteredUserEmails) return data;
+
+    const filteredUsageByProduct: Record<string, number> = {};
+    const filteredUsageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+    
+    Object.entries(data.usage.totalDaysByUserProduct).forEach(([user, products]) => {
+      if (filteredUserEmails.has(user.toLowerCase())) {
+        filteredUsageByUserProduct[user] = products;
+        Object.entries(products).forEach(([product, info]) => {
+          filteredUsageByProduct[product] = (filteredUsageByProduct[product] || 0) + info.days;
+        });
+      }
+    });
+
+    const filteredChartData = Object.entries(filteredUsageByProduct)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+
+    const filteredFlexCandidates = data.usage.flexCandidates.filter(c => 
+      filteredUserEmails.has(c.email.toLowerCase())
+    );
+
+    let filteredHighUsageCount = 0;
+    Object.entries(filteredUsageByUserProduct).forEach(([user]) => {
+      const isFlexCandidate = filteredFlexCandidates.some(fc => fc.email.toLowerCase() === user.toLowerCase());
+      if (!isFlexCandidate) {
+        const hasRelevantUsage = Object.keys(filteredUsageByUserProduct[user] || {}).some(p => {
+          const lp = p.toLowerCase();
+          return ['autocad', 'civil 3d', 'revit', 'inventor', 'navisworks', '3ds max', 'fusion', 'maya', 'infraworks', 'plant 3d'].some(a => lp.includes(a));
+        });
+        if (hasRelevantUsage) filteredHighUsageCount++;
+      }
+    });
+
+    return {
+      ...data,
+      usage: {
+        ...data.usage,
+        totalDaysByProduct: filteredUsageByProduct,
+        totalDaysByUserProduct: filteredUsageByUserProduct,
+        totalUsageDays: Object.values(filteredUsageByProduct).reduce((s, d) => s + d, 0),
+        chartData: filteredChartData,
+        flexCandidates: filteredFlexCandidates,
+        highUsageCount: filteredHighUsageCount,
+      },
+      users: {
+        ...data.users,
+        totalUsers: filteredUserEmails.size,
+      }
+    } as AnalysisResult;
+  }, [data, filteredUserEmails]);
+
   // Filter candidates same way as FlexCandidates component (ignore unknown subs)
   const validFlexCandidates = useMemo(() => {
-    if (!data) return [];
-    return data.usage.flexCandidates.filter(c => 
+    if (!effectiveData) return [];
+    return effectiveData.usage.flexCandidates.filter(c => 
       c.currentSubscription && c.currentSubscription !== 'Unknown'
     );
-  }, [data]);
+  }, [effectiveData]);
 
   // Calculate optimized budget (Flex Savings) - uses m2sAssignments from FlexCandidates
   const optimizedBudget = useMemo(() => {
@@ -189,14 +271,23 @@ export default function Dashboard() {
   const filteredTotalAssets = useMemo(() => {
     if (!data) return 0;
     
+    let subs = data.subscriptions.list;
+    
     if (hideFlex) {
-      return data.subscriptions.list
-        .filter(sub => !sub.offeringName.toLowerCase().includes('flex'))
-        .reduce((sum, sub) => sum + (sub.quantity || 0), 0);
+      subs = subs.filter(sub => !sub.offeringName.toLowerCase().includes('flex'));
     }
     
-    return data.subscriptions.totalAssets;
-  }, [data, hideFlex]);
+    if (selectedSubscriptions.size > 0) {
+      const selectedNames = new Set<string>();
+      selectedSubscriptions.forEach(key => {
+        const parts = key.split('||');
+        if (parts.length >= 2) selectedNames.add(parts[1].toLowerCase().trim());
+      });
+      subs = subs.filter(sub => selectedNames.has(sub.offeringName.toLowerCase().trim()));
+    }
+    
+    return subs.reduce((sum, sub) => sum + (sub.quantity || 0), 0);
+  }, [data, hideFlex, selectedSubscriptions]);
 
   return (
     <div className="min-h-screen relative">
@@ -325,8 +416,8 @@ export default function Dashboard() {
                     <StatsCards 
                     stats={{
                         totalAssets: filteredTotalAssets,
-                        totalUsageDays: data.usage.totalUsageDays,
-                        totalUsers: data.users.totalUsers,
+                        totalUsageDays: effectiveData!.usage.totalUsageDays,
+                        totalUsers: effectiveData!.users.totalUsers,
                         flexCandidatesCount: validFlexCandidates.length,
                         optimizedBudget: optimizedBudget,
                         serviceCost: servicesCost
@@ -338,10 +429,12 @@ export default function Dashboard() {
                     <SubscriptionList 
                         subscriptions={data.subscriptions.list} 
                         hideFlex={hideFlex}
+                        selectedSubscriptions={selectedSubscriptions}
+                        onSelectedSubscriptionsChange={setSelectedSubscriptions}
                     />
-                    <UsageCharts data={data} />
+                    <UsageCharts data={effectiveData!} />
                     <FlexCandidates 
-                        candidates={data.usage.flexCandidates} 
+                        candidates={effectiveData!.usage.flexCandidates} 
                         selectedCandidates={selectedCandidates}
                         onSelectionChange={setSelectedCandidates}
                         hideFlex={hideFlex}
@@ -349,8 +442,8 @@ export default function Dashboard() {
                         m2sConfig={m2sConfig}
                         onM2sConfigChange={setM2sConfig}
                         onM2sAssignmentsChange={setM2sAssignments}
-                        totalAssets={data.subscriptions.totalAssets}
-                        usageByUserProduct={data.usage.totalDaysByUserProduct}
+                        totalAssets={filteredTotalAssets}
+                        usageByUserProduct={effectiveData!.usage.totalDaysByUserProduct}
                     />
                     <OptimizerSection 
                         data={data} 

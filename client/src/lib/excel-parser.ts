@@ -11,6 +11,7 @@ export interface FlexCandidate {
 }
 
 export interface SubscriptionDetail {
+  subscriptionId?: string;
   offeringName: string;
   startDate?: string;
   endDate?: string;
@@ -29,7 +30,8 @@ export interface AnalysisResult {
     unverified: number;
     totalUsers: number;
     details: any[];
-    userSubscriptions: Record<string, string>; // Email -> Subscription Name
+    userSubscriptions: Record<string, string>; // Email -> Subscription Name (primary/best)
+    userSubscriptionsList: Record<string, string[]>; // Email -> All offering names assigned
   };
   usage: {
     totalDaysByProduct: Record<string, number>;
@@ -55,7 +57,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [], list: [] },
-          users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {} },
+          users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {}, userSubscriptionsList: {} },
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
@@ -112,6 +114,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const qtyVal = getValue(row, ['Seats', 'Seat', 'Quantity', 'Qty']);
             const qty = Number(qtyVal);
             
+            // Extract subscription ID
+            const subscriptionId = getValue(row, ['Subscription ID', 'SubscriptionID', 'Subscription Id', 'Sub ID', 'Contract ID', 'Contract Number', 'Serial Number', 'Serial']);
+            
             // Extract subscription details first to check for Build Unlimited
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
             
@@ -149,6 +154,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             }
 
             subscriptionsList.push({
+                subscriptionId: subscriptionId ? String(subscriptionId) : undefined,
                 offeringName: String(offeringName),
                 startDate,
                 endDate,
@@ -170,6 +176,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         // 2. Process "Users" Tab
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
         const userSubscriptions: Record<string, string> = {};
+        const userSubscriptionsList: Record<string, string[]> = {};
         const allUniqueUsers = new Set<string>(); // Track all unique users across tabs
 
         if (userSheetName) {
@@ -196,8 +203,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             } else if (status.includes('verified')) {
               verified++;
             } else {
-              // Fallback heuristic if column name isn't obvious
-              unverified++; // Assume unverified if unknown for now, or just leave?
+              unverified++;
             }
 
             // Extract Subscription info if available
@@ -214,6 +220,16 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             if (email && subscription) {
                 const subName = String(subscription);
                 const subLower = subName.toLowerCase();
+                const emailKey = String(email).toLowerCase();
+                
+                // Track ALL subscriptions per user for filtering
+                if (!userSubscriptionsList[emailKey]) {
+                  userSubscriptionsList[emailKey] = [];
+                }
+                if (!userSubscriptionsList[emailKey].includes(subName)) {
+                  userSubscriptionsList[emailKey].push(subName);
+                }
+                
                 // Filter out Cloud/Web subscriptions from being primary
                 const isCloud = subLower.includes('cloud') || 
                                 subLower.includes('acc') || 
@@ -226,16 +242,17 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                                 subLower.includes('connect');
                                 
                 // Only overwrite if it's NOT a cloud subscription, OR if we don't have one yet
-                const existing = userSubscriptions[String(email).toLowerCase()];
+                const existing = userSubscriptions[emailKey];
                 
                 if (!existing || (!isCloud && existing)) {
-                     userSubscriptions[String(email).toLowerCase()] = subName;
+                     userSubscriptions[emailKey] = subName;
                 }
             }
           });
           result.users.verified = verified;
           result.users.unverified = unverified;
           result.users.userSubscriptions = userSubscriptions;
+          result.users.userSubscriptionsList = userSubscriptionsList;
         }
 
         // 3. Process "Usage" Tab
