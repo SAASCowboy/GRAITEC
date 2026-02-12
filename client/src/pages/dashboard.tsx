@@ -340,7 +340,7 @@ export default function Dashboard() {
             <div className="bg-primary/10 p-2 rounded-lg">
                 <img src="/graitec-logo.png" alt="Graitec Logo" className="h-12 object-contain" />
             </div>
-            <h1 className="font-bold text-2xl tracking-tight text-black border-l border-black/20 pl-4 ml-1">Usage Optimizer <span className="text-base font-normal text-black/60">ver 3.1</span></h1>
+            <h1 className="font-bold text-2xl tracking-tight text-black border-l border-black/20 pl-4 ml-1">Usage Optimizer <span className="text-base font-normal text-black/60">ver 4.0</span></h1>
             <div className="flex items-center gap-1 ml-4 bg-gray-100 rounded-full p-1" data-testid="toggle-industry-mode">
               <button
                 onClick={() => setIndustryMode('AEC')}
