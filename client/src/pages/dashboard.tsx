@@ -123,39 +123,55 @@ export default function Dashboard() {
   };
 
   // Build set of offering names from selected subscription keys (normalized lowercase)
-  const selectedOfferingNames = useMemo(() => {
+  const selectedSubIds = useMemo(() => {
     if (!data || selectedSubscriptions.size === 0) return null;
-    const names = new Set<string>();
+    const ids = new Set<string>();
     selectedSubscriptions.forEach(key => {
       const parts = key.split('||');
       if (parts.length >= 2) {
-        names.add(parts[1].toLowerCase().trim());
+        const subId = parts[0].trim();
+        if (subId && !subId.startsWith('idx_')) {
+          ids.add(subId);
+        }
       }
     });
-    return names;
+    if (ids.size === 0) {
+      const names = new Set<string>();
+      selectedSubscriptions.forEach(key => {
+        const parts = key.split('||');
+        if (parts.length >= 2) {
+          names.add(parts[1].toLowerCase().trim());
+        }
+      });
+      return { type: 'offering' as const, names };
+    }
+    return { type: 'subId' as const, ids };
   }, [data, selectedSubscriptions]);
 
   // Create filtered data view when subscription filter is active
   const effectiveData = useMemo(() => {
-    if (!data || !selectedOfferingNames) return data;
+    if (!data || !selectedSubIds) return data;
 
-    // Check if a user (by any key format) belongs to a selected subscription
     const userBelongsToSelected = (userKey: string): boolean => {
       const lowerKey = userKey.toLowerCase().trim();
       
-      // Check userSubscriptionsList (email -> all offerings)
-      const allSubs = data.users.userSubscriptionsList[lowerKey];
-      if (allSubs && allSubs.some(sub => selectedOfferingNames.has(sub.toLowerCase().trim()))) {
-        return true;
+      if (selectedSubIds.type === 'subId') {
+        const userIds = data.users.userSubscriptionIds[lowerKey];
+        if (userIds && userIds.some(id => selectedSubIds.ids.has(id))) {
+          return true;
+        }
+        return false;
+      } else {
+        const allSubs = data.users.userSubscriptionsList[lowerKey];
+        if (allSubs && allSubs.some(sub => selectedSubIds.names.has(sub.toLowerCase().trim()))) {
+          return true;
+        }
+        const primarySub = data.users.userSubscriptions[lowerKey];
+        if (primarySub && selectedSubIds.names.has(primarySub.toLowerCase().trim())) {
+          return true;
+        }
+        return false;
       }
-      
-      // Check userSubscriptions (email -> primary offering) as fallback
-      const primarySub = data.users.userSubscriptions[lowerKey];
-      if (primarySub && selectedOfferingNames.has(primarySub.toLowerCase().trim())) {
-        return true;
-      }
-      
-      return false;
     };
 
     const filteredUsageByProduct: Record<string, number> = {};
@@ -192,7 +208,10 @@ export default function Dashboard() {
       }
     });
 
-    console.log('[Sub Filter] Selected offerings:', Array.from(selectedOfferingNames));
+    const filterDesc = selectedSubIds.type === 'subId' 
+      ? Array.from(selectedSubIds.ids) 
+      : Array.from(selectedSubIds.names);
+    console.log('[Sub Filter] Filter by:', selectedSubIds.type, filterDesc);
     console.log('[Sub Filter] Matched users:', matchedUsers.size, 'of', Object.keys(data.usage.totalDaysByUserProduct).length);
     console.log('[Sub Filter] Flex candidates:', filteredFlexCandidates.length, 'of', data.usage.flexCandidates.length);
 
@@ -212,7 +231,7 @@ export default function Dashboard() {
         totalUsers: matchedUsers.size,
       }
     } as AnalysisResult;
-  }, [data, selectedOfferingNames]);
+  }, [data, selectedSubIds]);
 
   // Filter candidates same way as FlexCandidates component (ignore unknown subs)
   const validFlexCandidates = useMemo(() => {

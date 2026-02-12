@@ -32,6 +32,7 @@ export interface AnalysisResult {
     details: any[];
     userSubscriptions: Record<string, string>; // Email -> Subscription Name (primary/best)
     userSubscriptionsList: Record<string, string[]>; // Email -> All offering names assigned
+    userSubscriptionIds: Record<string, string[]>; // Email -> All subscription IDs assigned
   };
   usage: {
     totalDaysByProduct: Record<string, number>;
@@ -57,7 +58,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [], list: [] },
-          users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {}, userSubscriptionsList: {} },
+          users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {}, userSubscriptionsList: {}, userSubscriptionIds: {} },
           usage: { 
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
@@ -177,6 +178,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
         const userSubscriptions: Record<string, string> = {};
         const userSubscriptionsList: Record<string, string[]> = {};
+        const userSubscriptionIds: Record<string, string[]> = {};
         const allUniqueUsers = new Set<string>(); // Track all unique users across tabs
 
         if (userSheetName) {
@@ -221,6 +223,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Priority given to "Offering Name" if available, then fallback to other keys
             const subscription = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service', 'Subscription', 'Access', 'License']);
             
+            const userSubId = getValue(row, ['subscription_id', 'Subscription ID', 'SubscriptionID', 'Sub ID']);
+            
             if (email && subscription) {
                 const subName = String(subscription);
                 const subLower = subName.toLowerCase();
@@ -232,6 +236,19 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 }
                 if (!userSubscriptionsList[emailKey].includes(subName)) {
                   userSubscriptionsList[emailKey].push(subName);
+                }
+                
+                // Track subscription IDs per user for filtering by specific subscription
+                if (userSubId) {
+                  const subIdStr = String(userSubId).trim();
+                  if (subIdStr) {
+                    if (!userSubscriptionIds[emailKey]) {
+                      userSubscriptionIds[emailKey] = [];
+                    }
+                    if (!userSubscriptionIds[emailKey].includes(subIdStr)) {
+                      userSubscriptionIds[emailKey].push(subIdStr);
+                    }
+                  }
                 }
                 
                 // Filter out Cloud/Web subscriptions from being primary
@@ -257,8 +274,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.users.unverified = unverified;
           result.users.userSubscriptions = userSubscriptions;
           result.users.userSubscriptionsList = userSubscriptionsList;
+          result.users.userSubscriptionIds = userSubscriptionIds;
           
           console.log('[Parser] userSubscriptionsList entries:', Object.keys(userSubscriptionsList).length);
+          console.log('[Parser] userSubscriptionIds entries:', Object.keys(userSubscriptionIds).length);
           console.log('[Parser] userSubscriptions entries:', Object.keys(userSubscriptions).length);
           if (Object.keys(userSubscriptionsList).length > 0) {
             const sample = Object.entries(userSubscriptionsList).slice(0, 3);
@@ -420,6 +439,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             }
           });
           result.users.userSubscriptionsList = userSubscriptionsList;
+          result.users.userSubscriptionIds = userSubscriptionIds;
           
           const usageUserKeys = Object.keys(usageByUserProduct).slice(0, 5);
           console.log('[Parser] Usage tab user keys (sample):', usageUserKeys);
