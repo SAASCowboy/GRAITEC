@@ -42,7 +42,6 @@ export default function Dashboard() {
     // MFG categories
     "Data Management": 1,
     "PLM": 1,
-    "Construction Convergence": 1,
     // Shared categories
     "Support and Training": 1,
     "Project Delivery": 1,
@@ -93,7 +92,6 @@ export default function Dashboard() {
         // MFG categories
         "Data Management": 1,
         "PLM": 1,
-        "Construction Convergence": 1,
         // Shared categories
         "Support and Training": 1,
         "Project Delivery": 1,

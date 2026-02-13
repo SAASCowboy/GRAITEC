@@ -42,7 +42,6 @@ const CATEGORY_ICONS: Record<string, any> = {
   // MFG categories
   "Data Management": HardDrive,
   "PLM": GitBranch,
-  "Construction Convergence": Factory,
   // Shared categories
   "Support and Training": GraduationCap,
   "Project Delivery": Briefcase,

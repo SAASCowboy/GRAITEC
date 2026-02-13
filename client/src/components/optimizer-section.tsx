@@ -31,7 +31,7 @@ const AEC_CATEGORIES = [
 const MFG_CATEGORIES = [
   { key: "Data Management", icon: HardDrive },
   { key: "PLM", icon: GitBranch },
-  { key: "Construction Convergence", icon: Factory },
+  { key: "Collaboration & Coordination", icon: Users },
   { key: "Support and Training", icon: GraduationCap },
   { key: "Digital Factory", icon: Factory }
 ];
@@ -110,7 +110,6 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
         // MFG categories
         case "Data Management": return HardDrive;
         case "PLM": return GitBranch;
-        case "Construction Convergence": return Factory;
         // Shared categories
         case "Support and Training": return GraduationCap;
         case "Project Delivery": return Briefcase;

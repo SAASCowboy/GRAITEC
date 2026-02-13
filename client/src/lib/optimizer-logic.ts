@@ -15,7 +15,7 @@ export const AEC_CATEGORIES = [
 export const MFG_CATEGORIES = [
   "Data Management",
   "PLM",
-  "Construction Convergence",
+  "Collaboration & Coordination",
   "Support and Training",
   "Digital Factory"
 ] as const;
@@ -28,16 +28,16 @@ export const getCategoriesForMode = (mode: IndustryMode): readonly string[] => {
 // Map AEC categories to MFG categories
 export const AEC_TO_MFG_CATEGORY_MAP: Record<string, string> = {
   "Model Management": "Data Management",
-  "Collaboration & Coordination": "PLM",
-  "CAD/BIM Standards": "Construction Convergence",
+  "Collaboration & Coordination": "Collaboration & Coordination",
+  "CAD/BIM Standards": "PLM",
   "Support and Training": "Support and Training",
   "Project Delivery": "Digital Factory"
 };
 
 export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
   "Data Management": "Model Management",
-  "PLM": "Collaboration & Coordination",
-  "Construction Convergence": "CAD/BIM Standards",
+  "Collaboration & Coordination": "Collaboration & Coordination",
+  "PLM": "CAD/BIM Standards",
   "Support and Training": "Support and Training",
   "Digital Factory": "Project Delivery"
 };
@@ -406,83 +406,6 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       }
       break;
 
-    case "Construction Convergence":
-      const inventorLevel = _getUsageLevel(['inventor']);
-      const fusionLevel = _getUsageLevel(['fusion']);
-      const inventorDays = _getDays(['inventor']);
-      const fusionDays = _getDays(['fusion']);
-      const hasCamTools = _hasUsage(['powermill', 'featurecam', 'cam', 'hsm']);
-      const hasAdvanceWorkshop = _hasUsage(['advance workshop', 'mes']);
-      const hasAdvanceSteel = _hasUsage(['advance steel']);
-      const advanceSteelDays = _getDays(['advance steel']);
-      const hasMoldflow = _hasUsage(['moldflow']);
-      const moldflowDays = _getDays(['moldflow']);
-      const hasAccBuild = _hasUsage(['build', 'construction cloud', 'bim 360', 'docs']);
-      const accBuildDays = _getDays(['build', 'construction cloud', 'bim 360', 'docs']);
-      const hasCloudCollab = _hasUsage(['collaborate', 'cloud models']);
-      const cloudCollabDays = _getDays(['collaborate', 'cloud models']);
-
-      // ACC Build is the primary scoring driver for Construction Convergence.
-      // Without ACC Build, the maximum score is capped at 3 regardless of other tools.
-      if (hasAccBuild && hasCamTools && (hasAdvanceWorkshop || hasMoldflow)) {
-          score = 5;
-          rationale = `**Full factory-to-field digital thread** achieved with **Autodesk Build** (**${accBuildDays} days**) as the cloud backbone, combined with CAM tools and ${hasAdvanceWorkshop ? 'Advance Workshop MES' : 'Moldflow simulation'}. ACC Build connects engineering data to field teams through **submittal management, RFI tracking, issues logging, design reviews, and mobile 3D model access**. Document control and quality workflows flow through a single cloud platform from Vault through fabrication to on-site installation.`;
-      }
-      else if (hasAccBuild && (hasCamTools || hasAdvanceWorkshop)) {
-          score = 5;
-          rationale = `**Cloud-connected manufacturing** powered by **Autodesk Build** (**${accBuildDays} days**) alongside ${hasCamTools ? 'CAM tools' : 'Advance Workshop MES'}. ACC Build serves as the **central hub** for fabrication submittals, shop drawing approvals, RFI resolution, issues tracking, and field installation coordination. Field crews access 3D fabrication models on mobile devices with markup and photo documentation capabilities.`;
-          if (hasAdvanceSteel) {
-            rationale += ` Advance Steel usage (**${advanceSteelDays} days**) enhances steel fabrication-to-field workflows through ACC Build.`;
-          }
-      }
-      else if (hasAccBuild && (inventorLevel === 'High' || fusionLevel === 'High' || hasAdvanceSteel)) {
-          score = 4;
-          rationale = `**Autodesk Build adopted** (**${accBuildDays} days**) with strong design tool usage (**${inventorDays + fusionDays + advanceSteelDays} days**). ACC Build capabilities in use or available: **document management, submittal workflows, RFI tracking, design reviews with markups, issues logging, and mobile field access**. Adding CAM integration would complete the design-to-fabrication-to-field digital thread through the ACC Build platform.`;
-      }
-      else if (hasAccBuild && (inventorLevel === 'Medium' || fusionLevel === 'Medium')) {
-          score = 4;
-          rationale = `**Autodesk Build foundation** established (**${accBuildDays} days**) with growing design tool adoption (**${inventorDays + fusionDays} days**). ACC Build provides the cloud platform for **submittal management, RFI workflows, document control, design review markups, and field coordination**. Increasing design tool usage and connecting Vault data to ACC would unlock the full factory-to-field digital thread.`;
-      }
-      else if (hasAccBuild) {
-          score = 3;
-          rationale = `**Autodesk Build active** (**${accBuildDays} days**) providing cloud-based **document management, submittal tracking, RFI workflows, issues logging, and design review** capabilities. However, limited integration with manufacturing design tools reduces the factory-to-field value. Connecting Vault data to ACC Build through selective publishing and adding CAM workflows would transform ACC Build into the complete construction convergence platform.`;
-      }
-      else if (hasCamTools && hasAdvanceWorkshop) {
-          // Without ACC Build, cap at 3 even with strong internal manufacturing
-          score = 3;
-          const days = _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
-          rationale = `**Strong internal manufacturing integration** with CAM tools (**${days} days**) and Advance Workshop MES — but **no Autodesk Build** to connect factory to field. **ACC Build is essential** for construction convergence: it provides cloud-based submittal management, RFI tracking, issues logging, design review with markups, document control, and mobile 3D model access for field installation teams. Without ACC Build, factory-to-field handoffs remain manual.`;
-      }
-      else if (hasMoldflow || hasCamTools) {
-          score = 3;
-          const toolName = hasMoldflow ? 'Moldflow simulation' : 'CAM integration';
-          const toolDays = hasMoldflow ? moldflowDays : _getDays(['powermill', 'featurecam', 'cam', 'hsm']);
-          rationale = `**${toolName}** is active (**${toolDays} days**), establishing design-to-manufacturing workflows. However, **Autodesk Build is not deployed** — the critical missing platform for construction convergence. ACC Build provides **submittal management** for shop drawing approvals, **RFI workflows** for installation questions, **issues tracking** for field defects, **design reviews** with cloud-based markups, and **mobile 3D access** for field crews. Adding ACC Build would connect factory output to field installation teams.`;
-          if (hasAdvanceSteel) {
-            rationale += ` Advance Steel detailing (**${advanceSteelDays} days**) would benefit significantly from ACC Build's submittal and field coordination capabilities.`;
-          }
-      }
-      else if (hasAdvanceSteel) {
-          score = 2;
-          rationale = `**Steel detailing workflows** active (**${advanceSteelDays} days**) but **no Autodesk Build** for cloud collaboration. ACC Build would transform steel fabrication workflows with **submittal tracking** for shop drawing approvals, **RFI management** for erection crew questions, **issues logging** for field defects with photo documentation, and **mobile 3D model viewing** so crews install from current fabrication models.`;
-      }
-      else if (hasCloudCollab) {
-          score = 2;
-          rationale = `**Basic cloud collaboration** detected (**${cloudCollabDays} days**) but **Autodesk Build is not in use**. ACC Build is purpose-built for construction convergence with **submittal management, RFI workflows, issues tracking, design review markups, document control, daily logs, and mobile field access**. Upgrading to ACC Build would provide the full platform needed to connect factory production with field installation.`;
-      }
-      else if (inventorLevel === 'High' || fusionLevel === 'High') {
-          score = 2;
-          rationale = `**Strong 3D design adoption** (**${inventorDays + fusionDays} days**) but **no Autodesk Build** to bridge factory and field. ACC Build provides the cloud platform for **submittal management, RFI tracking, issues logging, design reviews, document control, and mobile 3D model access** — publishing engineering data from Vault so contractors, installers, and clients can collaborate without VPN or direct Vault access.`;
-      }
-      else if (inventorLevel === 'Medium' || fusionLevel === 'Medium') {
-          score = 2;
-          rationale = `Design tools are in transition (**${inventorDays + fusionDays} days**) and **Autodesk Build is not deployed**. ACC Build is the foundation for construction convergence — it provides **submittal management, RFI workflows, issues tracking, design review markups, document control, daily logs, and mobile field access**. Start with ACC Build to establish the cloud platform, then connect Vault and design tools for a complete factory-to-field digital thread.`;
-      }
-      else {
-          score = 1;
-          rationale = "**No Autodesk Build or manufacturing tools** detected. ACC Build is the essential platform for construction convergence — providing **submittal management, RFI workflows, issues tracking with photo documentation, design review markups, document control, daily logs, and mobile 3D model access**. Deploying ACC Build establishes the cloud foundation that connects factory production with field installation teams.";
-      }
-      break;
   }
 
   let label = "High Risk";
@@ -999,81 +922,54 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       ], "PLM")
     },
     {
-      title: "Construction Convergence",
+      title: "Collaboration & Coordination",
       recommendations: filterByScore([
         {
-          text: "GRAITEC CMS (CAD to Machine)",
-          description: "Convert CAD files directly to CNC machine code. • Multi-format Support: Process Inventor, SolidWorks, AutoCAD, Advance Steel, and MBS files • DSTV/NC1 Output: Industry-standard formats for steel fabrication equipment • Automatic Nesting: Optimize material usage with intelligent part placement • Machine Library: Pre-configured post-processors for major CNC manufacturers • Batch Processing: Queue multiple parts for overnight NC generation • Visual Verification: 3D preview of toolpaths before machine output • 50% reduction in CNC programming time • Eliminate manual programming errors and reduce scrap",
-          shortDescription: "CAD to CNC automation",
-          condition: _hasUsage(['inventor', 'autocad', 'solidworks']),
-          type: "product",
-          price: 3500,
-          scoreRange: [1, 4] as [number, number]
+          text: "Navisworks Manage Essentials Training",
+          description: "Comprehensive instruction on model aggregation, basic clash detection, and viewpoint creation. • 10x ROI documented: $200K investment → $2.76M savings on single project • 20% construction time reduction through simulated schedules • 38% fewer change orders with early clash detection • Covers importing models from Revit/Civil 3D/IFC, running clash tests with appropriate tolerances, and creating viewpoints for team communication. Establish a sustainable weekly coordination cadence with real project exercises.",
+          shortDescription: "Foundation for model coordination",
+          condition: _hasUsage(['revit', 'civil']) && !_hasUsage(['navisworks']),
+          type: "training",
+          price: 1000,
+          scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "GRAITEC Advance Workshop",
-          description: "Manufacturing Execution System (MES) for steel, rebar, or precast fabrication. • Bundle Management: Organize parts into logical production groups by assembly or shipping sequence • Production Scheduling: Visual Gantt charts with drag-and-drop job sequencing • Real-time Tracking: Barcode/RFID scanning for work-in-progress visibility • Machine Integration: Direct connection to saws, drills, and plasma cutters • Quality Checkpoints: In-process inspection with photo documentation • Shipping & Logistics: Truck loading optimization and delivery tracking • Report Generation: Production KPIs, material utilization, and labor efficiency • 25% improvement in shop floor throughput",
-          shortDescription: "Shop floor MES platform",
-          condition: _hasUsage(['advance steel', 'inventor', 'revit']),
-          type: "product",
-          price: 8500,
-          scoreRange: [2, 5] as [number, number]
+          text: "Autodesk BIM Collaborate Pro Essentials Training",
+          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in ACC, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
+          shortDescription: "Enable real-time cloud worksharing",
+          condition: _hasUsage(['revit', 'civil 3d']),
+          type: "training",
+          price: 1500,
+          scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "GRAITEC PowerPack for Inventor",
-          description: "Hundreds of productivity tools for Inventor. • Frame Generator Extensions: Additional profiles, miters, and connection types • Sheet Metal Tools: Advanced unfold, corner relief, and flat pattern export • BOM Management: Multi-level BOM with custom columns and Excel export • Batch Operations: Mass file operations, property updates, and exports • Drawing Automation: Auto-dimensioning, balloon placement, and revision tables • iProperty Tools: Bulk edit and synchronize properties across assemblies • File Utilities: Find/replace, purge unused, and file cleanup • 30% productivity improvement on typical design tasks",
-          shortDescription: "Inventor productivity add-on",
-          condition: _hasUsage(['inventor']),
-          type: "product",
-          price: 1800,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
-          text: "GRAITEC PowerPack for Advance Steel",
-          description: "60+ advanced tools for steel detailing and fabrication. • Stairs & Railings Module: Single to multi-flight arrangements with plate/grating landings, open/closed stringers, cage ladders • Advanced Connections: Threaded rod, tube-to-tube, purlin, plates on profile, curved end plates • Platform Cover Creator: Auto-generate grating/plate covers with edge bolts • Easy Batch Plot: Token-based PDF naming with background plotting and DSD file creation • Transmission Tower Designer: Create complex tower frameworks with cage arrangements and bracing schemes • IGES/STEP Export: Send files to fabricators for moulds, pricing, and manufacturing • BIM Sync: Seamless model synchronization with Revit without data loss • Camera Creator: Manage multiple camera instances for documentation • Annual subscription—contact GRAITEC for pricing",
-          shortDescription: "Steel detailing productivity add-on",
-          condition: _hasUsage(['advance steel']),
-          type: "product",
-          price: 980,
-          scoreRange: [1, 4] as [number, number]
-        },
-        {
-          text: "Autodesk Fusion 360 with HSMWorks",
-          description: "Integrated CAD/CAM/CAE platform with professional machining capabilities. • Parametric Modeling: Full 3D CAD with assembly and drawing capabilities • HSMWorks CAM: 2.5-axis to 5-axis simultaneous milling, turning, and mill-turn operations • Adaptive Clearing: High-efficiency roughing with constant tool engagement • Simulation: FEA stress analysis, motion studies, and full toolpath verification • Generative Design: AI-driven topology optimization for weight reduction • Electronics: PCB design and 3D enclosure integration • Cloud Collaboration: Team access to designs from anywhere • Post-Processor Library: Support for major CNC controller brands • Single platform eliminates file translation between design and manufacturing",
-          shortDescription: "Unified CAD/CAM/CAE platform",
-          condition: !_hasUsage(['fusion']),
+          text: "Autodesk Navisworks Manage",
+          description: "Industry-leading clash detection and model coordination software. • 10x ROI documented: $200K VDC investment → $2.76M savings • 23% reduction in rework costs through virtual conflict resolution • $420K-$7M savings documented on individual projects • Aggregate models from multiple disciplines, run automated clash tests, and create 4D simulations for construction sequence visualization.",
+          shortDescription: "Advanced clash detection & 4D simulation",
+          condition: !_hasUsage(['navisworks']),
           type: "autodesk",
-          price: 680,
-          scoreRange: [1, 4] as [number, number]
+          price: 3555,
+          scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Autodesk PowerMill",
-          description: "Advanced CAM software for complex 5-axis machining. • High-Speed Machining: Optimized toolpaths for maximum material removal rates • 5-Axis Strategies: Swarf, flowline, and projection finishing for complex surfaces • Collision Avoidance: Automatic tool and holder interference detection • Robot Machining: Program 6+ axis industrial robots for large-scale parts • Electrode Manufacturing: Specialized EDM electrode workflows • Verification: Full machine simulation with G-code backplot • Post-Processor Library: Support for major CNC controller brands • Ideal for molds, dies, aerospace, and automotive tooling",
-          shortDescription: "Advanced 5-axis CAM",
-          condition: !_hasUsage(['powermill']),
+          text: "Autodesk BIM Collaborate Pro",
+          description: "Real-time cloud worksharing for Revit and Civil 3D. • 83% faster model syncing (Designer Group case study) • 30% improvement in project coordination (Jacobs Engineering) • 79% of BIM users report improved project outcomes • Co-author models simultaneously across offices with automatic synchronization, design review tools, and package publishing for consultant coordination.",
+          shortDescription: "Real-time cloud design collaboration",
+          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
-          price: 4280,
+          price: 944,
           scoreRange: [2, 4] as [number, number]
         },
         {
           text: "Autodesk Build Unlimited",
-          description: "Cloud platform bridging factory and field for manufacturing organizations. • Submittal Management: Track shop drawing approvals, fabrication submittals, and material certifications in one place • RFI Tracking: Field installation teams raise questions linked directly to engineering models and specs • 3D Model Viewing: Installers access fabrication models on mobile devices without CAD software • Issue Management: Photo-documented field issues with GPS pinning for precise location tracking • Quality Checklists: Customizable inspection forms for fabrication QC and installation verification • Document Control: Unlimited sheets with automatic version control and transmittal notifications • 200+ Integrations: Connect to ERP, scheduling, and material tracking systems • 24/5 expert support with best-in-class iOS/Android mobile app and offline sync",
-          shortDescription: "Cloud collaboration for factory-to-field",
-          condition: true,
+          description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • Project management hub for RFIs, submittals, meeting minutes • Quality management with customizable checklists and issue tracking • Safety management with standardized forms and mobile access • Cost control connecting field data to financial impacts in real-time • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ pre-built integrations • Single source of truth reducing rework and miscommunication",
+          shortDescription: "Unlimited construction management platform",
+          condition: !_hasUsage(['build', 'bim 360 field']),
           type: "autodesk",
           price: 1695,
-          scoreRange: [0, 6] as [number, number]
-        },
-        {
-          text: "Autodesk Moldflow",
-          description: "Plastic injection molding simulation for design validation and process optimization. • Fill Analysis: Visualize material flow, weld lines, and air traps before tooling • Cooling Optimization: Design conformal cooling channels to reduce cycle time • Warpage Prediction: Identify and correct distortion caused by uneven cooling or packing • Gate Location: Optimize injection point placement for balanced fill • Pack & Hold: Fine-tune packing pressure profiles for dimensional accuracy • Material Database: Thousands of thermoplastic grades with accurate processing data • DOE Studies: Automate design of experiments for process optimization • Reduces costly mold rework by validating designs before tooling investment",
-          shortDescription: "Injection molding simulation",
-          condition: _hasUsage(['inventor', 'fusion', 'solidworks']) && !_hasUsage(['moldflow']),
-          type: "autodesk",
-          price: 8760,
-          scoreRange: [1, 4] as [number, number]
+          scoreRange: [2, 5] as [number, number]
         }
-      ], "Construction Convergence")
+      ], "Collaboration & Coordination")
     },
     {
       title: "Support and Training",
