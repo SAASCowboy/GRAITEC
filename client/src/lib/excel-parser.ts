@@ -180,6 +180,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const userSubscriptionsList: Record<string, string[]> = {};
         const userSubscriptionIds: Record<string, string[]> = {};
         const allUniqueUsers = new Set<string>(); // Track all unique users across tabs
+        const usageUniqueUsers = new Set<string>(); // Track unique users from Usage tab only
 
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
@@ -319,7 +320,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             
             // Track unique users from usage data
             if (user && user !== 'Unknown User') {
-              allUniqueUsers.add(String(user).toLowerCase().trim());
+              const userKey = String(user).toLowerCase().trim();
+              allUniqueUsers.add(userKey);
+              usageUniqueUsers.add(userKey);
             }
             
             // Extract offering name from usage row to map users to subscriptions
@@ -624,8 +627,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.usage.highUsageCount = highUsageCount;
         }
 
-        // Set total unique users from combined Users and Usage tabs
-        result.users.totalUsers = allUniqueUsers.size;
+        // Set total unique users from Usage tab only (people with actual product usage)
+        result.users.totalUsers = usageUniqueUsers.size;
 
         resolve(result);
       } catch (error) {
