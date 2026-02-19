@@ -467,6 +467,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
+          text: "Model Coordination Essentials Training",
+          description: "Training on Autodesk Model Coordination for automated clash detection in the cloud. • Learn to set up coordination spaces and configure clash detection rules • Understand clash grouping, filtering, and assignment workflows • Create and manage issues for team resolution tracking • Integrate with Autodesk Docs for seamless model publishing • Covers real-time coordination dashboards and reporting • Ideal foundation for teams beginning cloud-based model coordination",
+          shortDescription: "Cloud clash detection training",
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil', 'navisworks']),
+          type: "training",
+          price: 500,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
           text: "Vault Professional Up & Ready",
           description: "Expert-led implementation service designed to deploy Vault Professional quickly and correctly. • 1,700 engineering hours saved per month through automated BOM transfers • 54% of work week typically wasted searching files—PDM eliminates this • 2-6 month typical payback period • Our engineers configure lifecycle states matching ECO/ECN processes, set up ASME Y14.35M-aligned revision schemes, and establish category-based properties. Includes Inventor/AutoCAD integration, automated file naming, BOM management, and comprehensive training.",
           shortDescription: "Complete Vault deployment and configuration",
@@ -592,6 +601,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 18000,
           scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Revit Template Creation Services",
+          description: "Expert development of production-ready Revit templates tailored to your firm's standards. • Custom project templates with pre-configured view templates, filters, and schedules • Family library development aligned with company standards and workflows • Sheet layouts with automated title block data • Shared parameter files and naming conventions • Quality control checkpoints and validation rules • Documentation of template usage guidelines for team onboarding • Ensures consistency across all projects and reduces setup time for new projects",
+          shortDescription: "Custom Revit template development",
+          condition: _hasUsage(['revit']),
+          type: "service",
+          price: 13500,
+          scoreRange: [2, 4] as [number, number]
         },
         {
           text: "IDEATE Software Bundle by GRAITEC",
@@ -825,6 +843,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
+          text: "Vault Basic Up and Ready",
+          description: "Entry-level Vault deployment for teams new to PDM. • Server Configuration: Install and configure Vault Basic server and clients • Folder Structure: Design file organization matching team workflows • User Setup: Configure user accounts and basic permissions • CAD Integration: Set up Inventor and/or AutoCAD integration for check-in/check-out • File Naming: Establish naming conventions and folder templates • Search Configuration: Configure quick searches for common retrieval patterns • Training: Vault Basic user and admin essentials training included • Ideal starting point for teams transitioning from network file shares to managed PDM",
+          shortDescription: "Entry-level PDM deployment",
+          condition: !_hasUsage(['vault']),
+          type: "service",
+          price: 6500,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
           text: "GRAITEC PowerPack for Vault",
           description: "20+ productivity tools for Vault automation. • Property Sync: Automatic metadata population from CAD files • PDF Publisher: Batch generate PDFs with watermarks on lifecycle transitions • BOM Compare: Side-by-side assembly comparison with visual diff • Batch Editor: Mass update properties across thousands of files • Advanced Reporting: Custom reports with scheduling and email delivery • 40% reduction in administrative overhead • Automates repetitive tasks while ensuring data governance compliance",
           shortDescription: "Advanced Vault automation tools",
@@ -998,7 +1025,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Complete electrical design deployment",
           condition: _hasUsage(['autocad electrical', 'electrical']),
           type: "service",
-          price: 12000,
+          price: 7500,
           scoreRange: [1, 2] as [number, number]
         },
         {
@@ -1110,6 +1137,51 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [3, 5] as [number, number]
         },
         {
+          text: "Vault Professional with Data Standard Empower Up",
+          description: "Implement Vault Data Standard for custom UI and automation. • Data Standard Configuration: Customize file and folder creation dialogs with business rules • Property Mapping: Auto-populate metadata from CAD properties and user selections • Naming Rules: Enforce automated naming conventions through configurable logic • Category Assignment: Automatic file categorization based on project or discipline • Template Automation: Custom new-file workflows with pre-populated properties • Validation Rules: Prevent incorrect data entry with field-level validation • User Interface: Tailored dialogs matching your engineering workflows",
+          shortDescription: "Vault Data Standard customization",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 12250,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Vault Professional with Custom Objects Empower Up",
+          description: "Extend Vault with custom objects for specialized data management. • Custom Object Design: Create custom entities (e.g., projects, equipment, tooling) beyond standard file/item objects • Relationship Mapping: Link custom objects to files, items, and other objects with configurable associations • Property Configuration: Define custom properties and behaviors for each object type • Lifecycle Integration: Apply lifecycle management to custom objects with state transitions • Search & Reporting: Include custom objects in Vault search and report capabilities • Workflow Automation: Trigger actions based on custom object state changes • UI Integration: Custom object forms accessible from Vault client interface",
+          shortDescription: "Custom Vault object management",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 13000,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
+          text: "Vault Professional with Data Standard and Data Loading Services Empower Up",
+          description: "Combined Data Standard implementation with legacy data migration. • Data Standard Setup: Full configuration of custom dialogs, naming rules, and automation • Data Assessment: Analyze existing file structures, metadata, and reference chains • Migration Planning: Map source data to Vault categories, properties, and folder hierarchy • Bulk Loading: Import CAD files with preserved references, metadata, and revision history • Data Cleanup: Remove duplicates, resolve broken references, and standardize naming • Validation: Verify migrated data integrity with automated quality checks • Post-Migration Support: User training on new Data Standard workflows with migrated data",
+          shortDescription: "Data Standard + data migration",
+          condition: !_hasUsage(['vault professional']),
+          type: "service",
+          price: 23000,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "Vault Multi Step Upgrade",
+          description: "Complex Vault upgrade spanning multiple versions with full data migration. • Version Path Analysis: Determine required intermediate upgrade steps • Sequential Migration: Execute each upgrade step with validation between versions • Database Conversion: Handle schema changes across multiple version boundaries • Customization Audit: Document and migrate custom behaviors, reports, and integrations through each version • Compatibility Testing: Verify CAD application compatibility at each stage • Performance Baseline: Compare pre/post upgrade metrics to confirm improvements • Extended Support: 60-day post-upgrade support for multi-version transitions • Ideal for organizations that have deferred upgrades across several Vault releases",
+          shortDescription: "Multi-version Vault upgrade",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 6250,
+          scoreRange: [2, 4] as [number, number]
+        },
+        {
+          text: "Vault Professional with Autodesk Construction Cloud Innovate",
+          description: "Strategic integration connecting Vault Professional PDM to Autodesk Construction Cloud (ACC). • Architecture Design: Define data flow between manufacturing PDM and construction project management • Connector Setup: Configure bi-directional sync between Vault and ACC/BIM 360 • Document Publishing: Automate release of manufacturing documents to construction teams • Cross-Discipline Coordination: Bridge engineering design data with field construction workflows • Access Control: Configure role-based permissions across both platforms • Training: Role-based training for engineering and construction stakeholders • Ideal for firms bridging manufacturing and construction disciplines",
+          shortDescription: "Vault to ACC integration",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 9500,
+          scoreRange: [3, 5] as [number, number]
+        },
+        {
           text: "Vault Health Check",
           description: "Comprehensive audit of your Vault environment. • Server Health: Database performance, disk space, and backup verification • Configuration Review: Lifecycle states, permissions, and property mappings • Data Quality: Orphaned files, broken references, and duplicate detection • Usage Analysis: User activity patterns and adoption metrics • Security Audit: Permission inheritance and access control review • Performance Tuning: Identify and resolve slow search and access issues • Best Practice Gaps: Compare configuration against GRAITEC recommendations • Deliverable: Health report with prioritized remediation plan",
           shortDescription: "Vault environment audit",
@@ -1151,7 +1223,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Cloud plant design deployment",
           condition: _hasUsage(['plant 3d', 'autocad plant']),
           type: "service",
-          price: 14500,
+          price: 11000,
           scoreRange: [1, 2] as [number, number]
         },
         {
@@ -1160,7 +1232,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Plant engineering strategy",
           condition: _hasUsage(['plant 3d', 'autocad plant']) || _hasUsage(['autocad']),
           type: "service",
-          price: 2500,
+          price: 1000,
           scoreRange: [3, 5] as [number, number]
         },
         {
