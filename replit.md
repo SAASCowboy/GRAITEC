@@ -70,17 +70,21 @@ Preferred communication style: Simple, everyday language.
 
 ## Pricing Data
 
-### Sources (January 2025)
-- **Subscriptions**: autodesk.com/products, G2.com pricing pages, authorized resellers
+### Sources (October 2025)
+- **Subscriptions**: autodesk.com/products, PriceTimeline.com (verified Oct 2025), authorized resellers
 - **Flex Tokens**: Official Autodesk Flex Rate Sheet (damassets.autodesk.net)
 - **Token Price**: $3 USD per token (global SRP)
 
-### Key Pricing (Annual USD)
-- AutoCAD: $2,030 | AutoCAD LT: $515
-- Revit: $2,765 | Civil 3D: $2,640
-- Inventor: $2,585 | 3ds Max: $1,875 | Maya: $1,690
-- AEC Collection: $3,675 | PDMC Collection: $3,265
-- Fusion 360: $680
+### Key Pricing (Annual USD - October 2025)
+- AutoCAD: $2,095 | AutoCAD LT: $530
+- Revit: $3,005 | Civil 3D: $2,780
+- Inventor Professional: $2,585 | 3ds Max: $2,010 | Maya: $2,010
+- AEC Collection: $3,675 | PDMC Collection: $3,375
+- Fusion 360: $680 | Navisworks Manage: $2,835
+- Vault Professional: $870 | Autodesk Docs: $540
+- BIM Collaborate Pro: $925 | Autodesk Build: $1,680
+- InfraWorks: $2,155 | Takeoff: $1,250
+- PowerMill Standard: $7,760 | Fusion Manage Extension: $495
 
 ### Flex Token Rates (tokens/day)
 - AutoCAD/Toolsets: 7 | Revit: 10 | Civil 3D: 4

@@ -447,10 +447,20 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
 
   const filterByScore = (recs: Recommendation[], section: string) => {
     const effectiveScore = getEffectiveScore(section);
-    return recs
+    const matched = recs
       .filter(r => r.condition && effectiveScore >= r.scoreRange[0] && effectiveScore <= r.scoreRange[1])
-      .map(({ scoreRange, ...rest }) => rest)
-      .slice(0, 5);
+      .map(({ scoreRange, ...rest }) => rest);
+    const asaIndex = matched.findIndex(r => r.text === "GRAITEC ASA Premium Support");
+    if (asaIndex >= 0 && asaIndex < 5) {
+      return matched.slice(0, 5);
+    }
+    if (asaIndex >= 5) {
+      const [asa] = matched.splice(asaIndex, 1);
+      const result = matched.slice(0, 4);
+      result.push(asa);
+      return result;
+    }
+    return matched.slice(0, 5);
   };
 
   const aecRecommendations = [
@@ -517,7 +527,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Enterprise PDM for engineering data",
           condition: !_hasUsage(['vault']),
           type: "autodesk",
-          price: 595,
+          price: 870,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -526,7 +536,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Cloud document management platform",
           condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
           type: "autodesk",
-          price: 455,
+          price: 540,
           scoreRange: [1, 3] as [number, number]
         }
       ], "Model Management")
@@ -558,7 +568,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Advanced clash detection & 4D simulation",
           condition: !_hasUsage(['navisworks']),
           type: "autodesk",
-          price: 3555,
+          price: 2835,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -567,7 +577,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Real-time cloud design collaboration",
           condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
-          price: 944,
+          price: 925,
           scoreRange: [2, 4] as [number, number]
         },
         {
@@ -576,7 +586,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Unlimited construction management platform",
           condition: !_hasUsage(['build', 'bim 360 field']),
           type: "autodesk",
-          price: 1695,
+          price: 1680,
           scoreRange: [2, 5] as [number, number]
         }
       ], "Collaboration & Coordination")
@@ -694,7 +704,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "3D mechanical CAD & simulation",
           condition: !_hasUsage(['inventor']),
           type: "autodesk",
-          price: 2375,
+          price: 2585,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -712,7 +722,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Complete manufacturing software bundle",
           condition: !(_hasUsage(['product design', 'manufacturing collection', 'pdm collection']) || (_hasUsage(['inventor']) && _hasUsage(['autocad']))),
           type: "autodesk",
-          price: 3100,
+          price: 3375,
           scoreRange: [2, 5] as [number, number]
         }
       ], "CAD/BIM Standards")
@@ -794,7 +804,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "End-to-end construction management",
           condition: !_hasUsage(['build']),
           type: "autodesk",
-          price: 835,
+          price: 1680,
           scoreRange: [1, 4] as [number, number]
         },
         {
@@ -803,7 +813,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "2D/3D quantity takeoff for estimating",
           condition: !_hasUsage(['takeoff']),
           type: "autodesk",
-          price: 835,
+          price: 1250,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -812,7 +822,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Civil engineering BIM software",
           condition: !_hasUsage(['civil 3d', 'civil3d']),
           type: "autodesk",
-          price: 2920,
+          price: 2780,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -821,7 +831,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Infrastructure conceptual design",
           condition: !_hasUsage(['infraworks']),
           type: "autodesk",
-          price: 3095,
+          price: 2155,
           scoreRange: [2, 4] as [number, number]
         }
       ], "Project Delivery")
@@ -875,7 +885,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Enterprise PDM solution",
           condition: !_hasUsage(['vault']),
           type: "autodesk",
-          price: 595,
+          price: 870,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -898,11 +908,11 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "AutoCAD Plant 3D",
-          description: "Industrial plant and process design platform for oil & gas, chemical, and power generation. • P&ID Drafting: Create piping and instrumentation diagrams with PIP, ISA, ISO/DIN, JIS symbol libraries • Spec-Driven Design: Automated component selection based on ANSI/ASME B16 and DIN/ISO catalogs • 3D Piping Modeling: Rapid routing with industry-standard catalogs and parametric equipment templates • Auto Isometric Generation: Generate construction documentation directly from 3D models • Structural Modeling: AISC, CISC, DIN steel sections with stairs, ladders, and railings • Navisworks Integration: Clash detection and coordination with other disciplines • Cloud Collaboration: Real-time teamwork via Autodesk Docs • 74% faster than base AutoCAD for plant design tasks",
+          description: "Industrial plant and process design platform for oil & gas, chemical, and power generation. Plant 3D toolset is included with AutoCAD subscription. • P&ID Drafting: Create piping and instrumentation diagrams with PIP, ISA, ISO/DIN, JIS symbol libraries • Spec-Driven Design: Automated component selection based on ANSI/ASME B16 and DIN/ISO catalogs • 3D Piping Modeling: Rapid routing with industry-standard catalogs and parametric equipment templates • Auto Isometric Generation: Generate construction documentation directly from 3D models • Structural Modeling: AISC, CISC, DIN steel sections with stairs, ladders, and railings • Navisworks Integration: Clash detection and coordination with other disciplines • Cloud Collaboration: Real-time teamwork via Autodesk Docs • 74% faster than base AutoCAD for plant design tasks",
           shortDescription: "Industrial plant design platform",
           condition: !_hasUsage(['plant 3d', 'autocad plant']),
           type: "autodesk",
-          price: 1900,
+          price: 2095,
           scoreRange: [1, 3] as [number, number]
         }
       ], "Data Management")
@@ -930,11 +940,11 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "Autodesk Fusion Manage",
-          description: "Cloud PLM for distributed product teams. • Change Management: Full ECR/ECO workflow with configurable approval matrices • BOM Management: Multi-level BOMs with revision comparison and where-used analysis • NPI Workflows: Phase-gate processes with milestone tracking and task assignments • Supplier Collaboration: Secure portals for RFQs, specs, and document exchange • Quality Tracking: CAPA, NCR, and defect management with root cause analysis • Mobile Access: Review and approve changes from anywhere • Vault Integration: Native connector for PDM-to-PLM data flow • $93/user/month subscription",
+          description: "Cloud PLM for distributed product teams. • Change Management: Full ECR/ECO workflow with configurable approval matrices • BOM Management: Multi-level BOMs with revision comparison and where-used analysis • NPI Workflows: Phase-gate processes with milestone tracking and task assignments • Supplier Collaboration: Secure portals for RFQs, specs, and document exchange • Quality Tracking: CAPA, NCR, and defect management with root cause analysis • Mobile Access: Review and approve changes from anywhere • Vault Integration: Native connector for PDM-to-PLM data flow • Available as Fusion Manage Extension ($495/year) or standalone enterprise PLM (contact Autodesk for pricing)",
           shortDescription: "Cloud-based product lifecycle management",
           condition: !_hasUsage(['fusion manage', 'plm 360']),
           type: "autodesk",
-          price: 1116,
+          price: 495,
           scoreRange: [1, 4] as [number, number]
         },
         {
@@ -975,7 +985,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Advanced clash detection & 4D simulation",
           condition: !_hasUsage(['navisworks']),
           type: "autodesk",
-          price: 3555,
+          price: 2835,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -984,7 +994,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Real-time cloud design collaboration",
           condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
           type: "autodesk",
-          price: 944,
+          price: 925,
           scoreRange: [2, 4] as [number, number]
         },
         {
@@ -993,7 +1003,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Unlimited construction management platform",
           condition: !_hasUsage(['build', 'bim 360 field']),
           type: "autodesk",
-          price: 1695,
+          price: 1680,
           scoreRange: [2, 5] as [number, number]
         }
       ], "Collaboration & Coordination")
@@ -1300,7 +1310,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Complete manufacturing software suite",
           condition: !_hasUsage(['inventor']) || !_hasUsage(['fusion']),
           type: "autodesk",
-          price: 3265,
+          price: 3375,
           scoreRange: [1, 3] as [number, number]
         },
         {
@@ -1309,7 +1319,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Advanced 5-axis CNC programming",
           condition: !_hasUsage(['powermill']),
           type: "autodesk",
-          price: 4860,
+          price: 7760,
           scoreRange: [3, 5] as [number, number]
         },
         {
