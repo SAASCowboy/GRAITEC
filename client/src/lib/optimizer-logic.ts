@@ -368,7 +368,7 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           score = 2;
           const cadDays = _getDays(['inventor', 'fusion']);
           const totalDays = cadDays + plant3DDays;
-          rationale = `CAD tools are in use (**${totalDays} days**) but **no formal PDM system** detected. This creates risks around version control, overwrites, and lost work. **Vault Professional Up & Ready** would establish proper data management with revision control and BOM management.`;
+          rationale = `CAD tools are in use (**${totalDays} days**) but **no formal PDM system** detected. This creates risks around version control, overwrites, and lost work. **Vault Professional Up and Ready** would establish proper data management with revision control and BOM management.`;
           if (hasPlant3D) {
             rationale += ` **PowerPack for Plant 3D** would streamline equipment library management and ISO documentation.`;
           }
@@ -486,7 +486,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Vault Professional Up & Ready",
+          text: "Vault Professional Up and Ready",
           description: "Expert-led implementation service designed to deploy Vault Professional quickly and correctly. • 1,700 engineering hours saved per month through automated BOM transfers • 54% of work week typically wasted searching files—PDM eliminates this • 2-6 month typical payback period • Our engineers configure lifecycle states matching ECO/ECN processes, set up ASME Y14.35M-aligned revision schemes, and establish category-based properties. Includes Inventor/AutoCAD integration, automated file naming, BOM management, and comprehensive training.",
           shortDescription: "Complete Vault deployment and configuration",
           condition: _hasUsage(['inventor', 'autocad']),
@@ -844,7 +844,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "Data Management",
       recommendations: filterByScore([
         {
-          text: "Vault Professional Up & Ready",
+          text: "Vault Professional Up and Ready",
           description: "Expert-led PDM implementation for manufacturing teams. • 1,700 engineering hours/month saved through automated BOM transfers • 54% of work week typically wasted on file searches—eliminated • 2-6 month payback period • Configure lifecycle states, revision schemes, Inventor/AutoCAD integration, and comprehensive training.",
           shortDescription: "Complete Vault PDM deployment",
           condition: !_hasUsage(['vault professional']),
