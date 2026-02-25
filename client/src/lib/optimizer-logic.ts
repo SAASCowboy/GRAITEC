@@ -874,10 +874,10 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           text: "Vault Health Check",
           description: "Comprehensive audit of your Vault environment. • Server Health: Database performance, disk space, and backup verification • Configuration Review: Lifecycle states, permissions, and property mappings • Data Quality: Orphaned files, broken references, and duplicate detection • Usage Analysis: User activity patterns and adoption metrics • Security Audit: Permission inheritance and access control review • Performance Tuning: Identify and resolve slow search and access issues • Best Practice Gaps: Compare configuration against GRAITEC recommendations • Deliverable: Health report with prioritized remediation plan.",
           shortDescription: "Comprehensive Vault environment audit",
-          condition: _hasUsage(['vault']),
+          condition: true,
           type: "service",
           price: 3750,
-          scoreRange: [2, 4] as [number, number]
+          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "Autodesk Vault Professional",
