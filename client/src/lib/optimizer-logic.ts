@@ -451,16 +451,16 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       .filter(r => r.condition && effectiveScore >= r.scoreRange[0] && effectiveScore <= r.scoreRange[1])
       .map(({ scoreRange, ...rest }) => rest);
     const asaIndex = matched.findIndex(r => r.text === "GRAITEC ASA Premium Support");
-    if (asaIndex >= 0 && asaIndex < 5) {
-      return matched.slice(0, 5);
+    if (asaIndex >= 0 && asaIndex < 3) {
+      return matched.slice(0, 3);
     }
-    if (asaIndex >= 5) {
+    if (asaIndex >= 3) {
       const [asa] = matched.splice(asaIndex, 1);
-      const result = matched.slice(0, 4);
+      const result = matched.slice(0, 2);
       result.push(asa);
       return result;
     }
-    return matched.slice(0, 5);
+    return matched.slice(0, 3);
   };
 
   const aecRecommendations = [
@@ -907,12 +907,21 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "AutoCAD Plant 3D",
-          description: "Industrial plant and process design platform for oil & gas, chemical, and power generation. Plant 3D toolset is included with AutoCAD subscription. • P&ID Drafting: Create piping and instrumentation diagrams with PIP, ISA, ISO/DIN, JIS symbol libraries • Spec-Driven Design: Automated component selection based on ANSI/ASME B16 and DIN/ISO catalogs • 3D Piping Modeling: Rapid routing with industry-standard catalogs and parametric equipment templates • Auto Isometric Generation: Generate construction documentation directly from 3D models • Structural Modeling: AISC, CISC, DIN steel sections with stairs, ladders, and railings • Navisworks Integration: Clash detection and coordination with other disciplines • Cloud Collaboration: Real-time teamwork via Autodesk Docs • 74% faster than base AutoCAD for plant design tasks",
-          shortDescription: "Industrial plant design platform",
-          condition: !_hasUsage(['plant 3d', 'autocad plant']),
+          text: "Autodesk Docs Essentials Training",
+          description: "Foundational training to establish your Common Data Environment (CDE) for manufacturing teams. • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Covers folder structures, permission configuration, automated notifications, file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
+          shortDescription: "Cloud document management training",
+          condition: true,
+          type: "training",
+          price: 1000,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Autodesk Docs",
+          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
+          shortDescription: "Cloud document management platform",
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
           type: "autodesk",
-          price: 2095,
+          price: 540,
           scoreRange: [1, 3] as [number, number]
         }
       ], "Data Management")
@@ -1005,6 +1014,24 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 1680,
           scoreRange: [2, 5] as [number, number]
+        },
+        {
+          text: "Autodesk Docs Essentials Training",
+          description: "Foundational training to establish your Common Data Environment (CDE) for manufacturing teams. • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Covers folder structures, permission configuration, automated notifications, file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
+          shortDescription: "Cloud document management training",
+          condition: true,
+          type: "training",
+          price: 1000,
+          scoreRange: [1, 2] as [number, number]
+        },
+        {
+          text: "Autodesk Docs",
+          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
+          shortDescription: "Cloud document management platform",
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
+          type: "autodesk",
+          price: 540,
+          scoreRange: [1, 3] as [number, number]
         }
       ], "Collaboration & Coordination")
     },
