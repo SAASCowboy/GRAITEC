@@ -239,6 +239,16 @@ export default function Dashboard() {
     );
   }, [effectiveData]);
 
+  const displayedFlexCount = useMemo(() => {
+    if (!hideFlex) return validFlexCandidates.length;
+    return validFlexCandidates.filter(c => {
+      const subLower = c.currentSubscription?.toLowerCase() || '';
+      const productLower = c.product.toLowerCase();
+      return !(subLower.includes('flex') || subLower.includes('token') || 
+               productLower.includes('flex') || productLower.includes('token'));
+    }).length;
+  }, [validFlexCandidates, hideFlex]);
+
   // Calculate optimized budget (Flex Savings) - uses m2sAssignments from FlexCandidates
   const optimizedBudget = useMemo(() => {
     if (!data) return 0;
@@ -447,7 +457,7 @@ export default function Dashboard() {
                         totalAssets: filteredTotalAssets,
                         totalUsageDays: effectiveData!.usage.totalUsageDays,
                         totalUsers: effectiveData!.users.totalUsers,
-                        flexCandidatesCount: validFlexCandidates.length,
+                        flexCandidatesCount: displayedFlexCount,
                         optimizedBudget: optimizedBudget,
                         serviceCost: servicesCost
                     }}
