@@ -555,6 +555,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const userKey = String(user).toLowerCase().trim();
             const userMmbOfferings = mmbUserOfferings[userKey];
 
+            const subTier = userSubscriptionTier[userKey] || 0;
+            if (subTier <= 1) return;
+
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
 
@@ -566,6 +569,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'bim 360',
                  'bim360',
                  'collaborate',
+                 'collaboration',
                  'docs',
                  'acc -',
                  'acc - document management',
