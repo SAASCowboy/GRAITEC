@@ -75,6 +75,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         // Initialize list early to avoid undefined if sheet check fails
         result.subscriptions.list = [];
 
+        const mmbSubscriptionIds = new Set<string>();
+
         // 1. Process "Subscriptions" Tab
         const subSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('subscription'));
         if (subSheetName) {
@@ -120,6 +122,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             
             // Extract subscription details first to check for Build Unlimited
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
+
+            if (String(offeringName).toLowerCase().includes('model management bundle')) {
+              if (subscriptionId) mmbSubscriptionIds.add(String(subscriptionId));
+            }
             
             // Treat "Build Unlimited" enterprise licenses (9999 seats) as 1 seat
             const isBuildUnlimited = String(offeringName).toLowerCase().includes('build') && 
@@ -167,6 +173,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Fallback if loop didn't run or total is 0 (unlikely with subData.length > 0)
           if (totalAssets === 0 && subData.length > 0) totalAssets = subData.length;
           
+          if (mmbSubscriptionIds.size > 0) {
+            console.log('[Parser] Model Management Bundle subscription IDs detected:', [...mmbSubscriptionIds]);
+          }
+
           result.subscriptions.totalAssets = totalAssets;
           result.subscriptions.list = subscriptionsList;
         } else {
@@ -179,8 +189,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const userSubscriptions: Record<string, string> = {};
         const userSubscriptionsList: Record<string, string[]> = {};
         const userSubscriptionIds: Record<string, string[]> = {};
-        const allUniqueUsers = new Set<string>(); // Track all unique users across tabs
-        const usageUniqueUsers = new Set<string>(); // Track unique users from Usage tab only
+        const allUniqueUsers = new Set<string>();
+        const usageUniqueUsers = new Set<string>();
+        const mmbUserOfferings: Record<string, Set<string>> = {};
 
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
@@ -249,6 +260,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                     if (!userSubscriptionIds[emailKey].includes(subIdStr)) {
                       userSubscriptionIds[emailKey].push(subIdStr);
                     }
+                    if (mmbSubscriptionIds.has(subIdStr)) {
+                      if (!mmbUserOfferings[emailKey]) mmbUserOfferings[emailKey] = new Set();
+                      mmbUserOfferings[emailKey].add(subName);
+                    }
                   }
                 }
                 
@@ -284,6 +299,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const sample = Object.entries(userSubscriptionsList).slice(0, 3);
             console.log('[Parser] Sample userSubscriptionsList:', sample);
           }
+          if (Object.keys(mmbUserOfferings).length > 0) {
+            console.log('[Parser] Users with MMB-sourced offerings:', Object.keys(mmbUserOfferings).length);
+            const sampleMMB = Object.entries(mmbUserOfferings).slice(0, 3).map(([email, offs]) => [email, [...offs]]);
+            console.log('[Parser] Sample MMB user offerings:', sampleMMB);
+          }
         }
 
         // 3. Process "Usage" Tab
@@ -302,6 +322,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           const usageByProduct: Record<string, number> = {};
           const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+          const usageByUserProductOffering: Record<string, Record<string, Set<string>>> = {};
           const productVersions: Record<string, Record<string, number>> = {};
           const usageByDate: Record<string, number> = {};
           const usageByDateCategory: Record<string, { cad2d: number; bim3d: number; cloud: number }> = {};
@@ -425,6 +446,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 days: current.days + countedDays,
                 lastDate: newLastDate
             };
+
+            if (usageOffering) {
+              const userKey = String(user).toLowerCase().trim();
+              if (!usageByUserProductOffering[userKey]) usageByUserProductOffering[userKey] = {};
+              if (!usageByUserProductOffering[userKey][product]) usageByUserProductOffering[userKey][product] = new Set();
+              usageByUserProductOffering[userKey][product].add(String(usageOffering));
+            }
           });
 
           result.usage.totalDaysByProduct = usageByProduct;
@@ -505,12 +533,21 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             'Plant 3D'
           ];
 
+          const MMB_OFFERING_NAMES = new Set([
+            'recap pro',
+            'navisworks manage',
+            'bim collaborate',
+            'model management bundle',
+            'model management'
+          ]);
+
           Object.entries(usageByUserProduct).forEach(([user, products]) => {
-            // Filter to ONLY include allowed products for Flex calculation
+            const userKey = String(user).toLowerCase().trim();
+            const userMmbOfferings = mmbUserOfferings[userKey];
+
             const relevantEntries = Object.entries(products).filter(([productName]) => {
                const lowerName = productName.toLowerCase();
 
-               // Explicitly exclude specific non-flex products (cloud services, utilities, etc.)
                const EXCLUDED_TERMS = [
                  'cloud model',
                  'cloud models',
@@ -550,7 +587,24 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                
                if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
 
-               return ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()));
+               if (!ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()))) return false;
+
+               if (userMmbOfferings && userMmbOfferings.size > 0) {
+                 const productOfferings = usageByUserProductOffering[userKey]?.[productName];
+                 if (productOfferings) {
+                   const allFromMMB = [...productOfferings].every(off => {
+                     const offLower = off.toLowerCase().trim();
+                     if (MMB_OFFERING_NAMES.has(offLower)) return true;
+                     for (const mmbOff of userMmbOfferings) {
+                       if (mmbOff.toLowerCase().trim() === offLower) return true;
+                     }
+                     return false;
+                   });
+                   if (allFromMMB) return false;
+                 }
+               }
+
+               return true;
             });
 
             if (relevantEntries.length === 0) return;

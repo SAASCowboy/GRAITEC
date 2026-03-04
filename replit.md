@@ -41,6 +41,15 @@ Preferred communication style: Simple, everyday language.
 - **Utility-First CSS**: Tailwind with custom theme variables for GRAITEC branding
 - **Client-Side Processing**: Excel parsing and analysis happens in browser for privacy
 
+### Model Management Bundle (MMB) Handling
+- MMB is a variable-priced Autodesk bundle containing: Docs, Design Collaboration, Model Coordination/Navisworks, Assemble, Docs/ACC, Tandem, ReCap Pro
+- MMB subscription IDs are detected from the Subscriptions tab during parsing
+- Users assigned to MMB subscriptions are tracked via their subscription IDs in the Users tab
+- The offering_name for each user's product usage is tracked from the Usage tab
+- During Flex candidate analysis, products where ALL usage comes from MMB-sourced offerings are excluded
+- If a user has both MMB and a desktop subscription (AEC Collection, AutoCAD), their desktop product usage still counts for Flex analysis
+- This prevents false Flex candidates from appearing due to cloud-only MMB product access (e.g., Navisworks Manage from MMB showing as a standalone Flex candidate)
+
 ### File Structure
 - `client/` - React frontend application
 - `server/` - Express backend API
