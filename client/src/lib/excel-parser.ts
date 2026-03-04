@@ -267,7 +267,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   }
                 }
                 
-                // Filter out Cloud/Web subscriptions from being primary
+                // Filter out Cloud/Web/Flex subscriptions from being primary
                 const isCloud = subLower.includes('cloud') || 
                                 subLower.includes('acc') || 
                                 subLower.includes('bim') ||
@@ -276,13 +276,19 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                                 subLower.includes('takeoff') ||
                                 subLower.includes('build') ||
                                 subLower.includes('web') ||
-                                subLower.includes('connect');
+                                subLower.includes('connect') ||
+                                subLower.includes('flex');
+
+                const isMMB = userSubId ? mmbSubscriptionIds.has(String(userSubId).trim()) : false;
                                 
-                // Only overwrite if it's NOT a cloud subscription, OR if we don't have one yet
+                // Desktop subscriptions always win; cloud/MMB/Flex only set if nothing else exists
                 const existing = userSubscriptions[emailKey];
+                const isDesktop = !isCloud && !isMMB;
                 
-                if (!existing || (!isCloud && existing)) {
-                     userSubscriptions[emailKey] = subName;
+                if (!existing) {
+                  userSubscriptions[emailKey] = subName;
+                } else if (isDesktop) {
+                  userSubscriptions[emailKey] = subName;
                 }
             }
           });
@@ -357,8 +363,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               if (!userSubscriptionsList[lowerUser].includes(offeringStr)) {
                 userSubscriptionsList[lowerUser].push(offeringStr);
               }
-              // Also populate userSubscriptions if not already set
+              // Also populate userSubscriptions — desktop offerings always win over cloud/MMB/Flex
+              const offLower = offeringStr.toLowerCase();
+              const isDesktopOffering = !(offLower.includes('cloud') || offLower.includes('acc') || offLower.includes('bim') || offLower.includes('docs') || offLower.includes('insight') || offLower.includes('takeoff') || offLower.includes('build') || offLower.includes('web') || offLower.includes('connect') || offLower.includes('flex') || offLower.includes('recap pro') || offLower.includes('navisworks manage'));
               if (!userSubscriptions[lowerUser]) {
+                userSubscriptions[lowerUser] = offeringStr;
+              } else if (isDesktopOffering) {
                 userSubscriptions[lowerUser] = offeringStr;
               }
             }
