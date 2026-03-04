@@ -187,6 +187,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         // 2. Process "Users" Tab
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
         const userSubscriptions: Record<string, string> = {};
+        let userSubscriptionTier: Record<string, number> = {};
         const userSubscriptionsList: Record<string, string[]> = {};
         const userSubscriptionIds: Record<string, string[]> = {};
         const allUniqueUsers = new Set<string>();
@@ -267,8 +268,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   }
                 }
                 
-                // Filter out Cloud/Web/Flex subscriptions from being primary
-                const isCloud = subLower.includes('cloud') || 
+                // Tiered primary subscription priority: Desktop (3) > Flex (2) > Cloud/MMB (1)
+                const isMMB = userSubId ? mmbSubscriptionIds.has(String(userSubId).trim()) : false;
+                const isCloudOrMMB = isMMB ||
+                                subLower.includes('cloud') || 
                                 subLower.includes('acc') || 
                                 subLower.includes('bim') ||
                                 subLower.includes('docs') ||
@@ -276,19 +279,20 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                                 subLower.includes('takeoff') ||
                                 subLower.includes('build') ||
                                 subLower.includes('web') ||
-                                subLower.includes('connect') ||
-                                subLower.includes('flex');
-
-                const isMMB = userSubId ? mmbSubscriptionIds.has(String(userSubId).trim()) : false;
-                                
-                // Desktop subscriptions always win; cloud/MMB/Flex only set if nothing else exists
-                const existing = userSubscriptions[emailKey];
-                const isDesktop = !isCloud && !isMMB;
+                                subLower.includes('connect');
+                const isFlex = subLower.includes('flex');
                 
-                if (!existing) {
+                const tier = isCloudOrMMB ? 1 : (isFlex ? 2 : 3);
+
+                if (!userSubscriptions[emailKey]) {
                   userSubscriptions[emailKey] = subName;
-                } else if (isDesktop) {
-                  userSubscriptions[emailKey] = subName;
+                  userSubscriptionTier[emailKey] = tier;
+                } else {
+                  const existingTier = userSubscriptionTier[emailKey] || 1;
+                  if (tier > existingTier) {
+                    userSubscriptions[emailKey] = subName;
+                    userSubscriptionTier[emailKey] = tier;
+                  }
                 }
             }
           });
@@ -363,12 +367,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               if (!userSubscriptionsList[lowerUser].includes(offeringStr)) {
                 userSubscriptionsList[lowerUser].push(offeringStr);
               }
-              // Also populate userSubscriptions — desktop offerings always win over cloud/MMB/Flex
-              const offLower = offeringStr.toLowerCase();
-              const isDesktopOffering = !(offLower.includes('cloud') || offLower.includes('acc') || offLower.includes('bim') || offLower.includes('docs') || offLower.includes('insight') || offLower.includes('takeoff') || offLower.includes('build') || offLower.includes('web') || offLower.includes('connect') || offLower.includes('flex') || offLower.includes('recap pro') || offLower.includes('navisworks manage'));
+              // Fallback: only populate userSubscriptions if not already set from Users tab
               if (!userSubscriptions[lowerUser]) {
-                userSubscriptions[lowerUser] = offeringStr;
-              } else if (isDesktopOffering) {
                 userSubscriptions[lowerUser] = offeringStr;
               }
             }
