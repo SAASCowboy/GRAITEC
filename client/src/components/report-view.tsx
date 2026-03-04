@@ -596,23 +596,19 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
                     <tbody className="divide-y divide-slate-100">
                         {selectedCandidatesList.length > 0 ? (
                             selectedCandidatesList.map((c, i) => {
-                                const isBundleUser = c.currentSubscription?.toLowerCase().includes('model management') || false;
                                 const subCost = getSubscriptionCost(c.currentSubscription || '');
                                 const flexCost = calculateFlexCost(c.product, c.daysUsed);
-                                const savings = isBundleUser ? 0 : subCost - flexCost;
+                                const savings = subCost - flexCost;
                                 return (
                                     <tr key={i} className="hover:bg-slate-50">
                                         <td className="p-3">
                                             <div className="font-medium text-slate-900">{c.firstName} {c.lastName}</div>
                                             <div className="text-slate-500 text-xs">{c.email}</div>
                                         </td>
-                                        <td className="p-3 text-slate-600">
-                                          {c.currentSubscription}
-                                          {isBundleUser && <span className="ml-1 text-purple-600 text-xs">(flat-rate)</span>}
-                                        </td>
+                                        <td className="p-3 text-slate-600">{c.currentSubscription}</td>
                                         <td className="p-3 text-right font-mono text-slate-600">{c.daysUsed}</td>
                                         <td className="p-3 text-right font-mono text-blue-600">${flexCost.toLocaleString()}</td>
-                                        <td className="p-3 text-right font-mono text-emerald-600 font-medium">{isBundleUser ? 'N/A' : `+$${savings.toLocaleString()}`}</td>
+                                        <td className="p-3 text-right font-mono text-emerald-600 font-medium">+${savings.toLocaleString()}</td>
                                     </tr>
                                 );
                             })

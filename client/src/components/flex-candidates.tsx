@@ -142,8 +142,8 @@ export function FlexCandidates({
       return new Map<string, number>();
     }
     
+    // Sort filtered candidates by daysUsed descending (highest usage first within Flex)
     const sortedCandidates = [...filteredCandidates]
-      .filter(c => !(c.currentSubscription?.toLowerCase().includes('model management')))
       .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
     
     // Assign overflow M2S seats to top Flex candidates by usage
@@ -195,21 +195,20 @@ export function FlexCandidates({
 
   const handleDownloadFlexCandidates = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
+      // Use M2S override price if assigned
       const isM2SAssigned = m2sAssignments.has(c.email);
-      const isBundleUser = c.currentSubscription?.toLowerCase().includes('model management') || false;
       const subCost = isM2SAssigned 
         ? m2sAssignments.get(c.email)! 
         : getSubscriptionCost(c.currentSubscription);
       const flexCost = calculateFlexCost(c.product, c.daysUsed);
-      const savings = isBundleUser ? 0 : subCost - flexCost;
+      const savings = subCost - flexCost;
       
       return {
         ...c,
-        subscriptionCost: isBundleUser ? 'Flat-rate bundle' : subCost,
+        subscriptionCost: subCost,
         estimatedFlexCost: flexCost,
         potentialSavings: savings,
-        m2sAssigned: isM2SAssigned ? 'Yes' : 'No',
-        bundleSubscription: isBundleUser ? 'Yes' : 'No'
+        m2sAssigned: isM2SAssigned ? 'Yes' : 'No'
       };
     }));
     const wb = XLSX.utils.book_new();
@@ -288,8 +287,6 @@ export function FlexCandidates({
 
     displayCandidates.forEach(c => {
       if (selectedCandidates[c.email]) {
-        const isBundleUser = c.currentSubscription?.toLowerCase().includes('model management') || false;
-        if (isBundleUser) return;
         const subCost = m2sAssignments.has(c.email) 
           ? m2sAssignments.get(c.email)! 
           : getSubscriptionCost(c.currentSubscription);
@@ -559,13 +556,13 @@ export function FlexCandidates({
                 </tr>
               ) : (
                 displayCandidates.map((candidate, i) => {
+                  // Use M2S override price if this user is M2S-assigned
                   const isM2SAssigned = m2sAssignments.has(candidate.email);
-                  const isBundleSub = candidate.currentSubscription?.toLowerCase().includes('model management') || false;
                   const subCost = isM2SAssigned 
                     ? m2sAssignments.get(candidate.email)! 
                     : getSubscriptionCost(candidate.currentSubscription);
                   const flexCost = calculateFlexCost(candidate.product, candidate.daysUsed);
-                  const savings = isBundleSub ? 0 : subCost - flexCost;
+                  const savings = subCost - flexCost;
                   const isSelected = !!selectedCandidates[candidate.email];
                   
                   // Parse product summary for cleaner display
@@ -598,13 +595,8 @@ export function FlexCandidates({
                         <Badge variant="outline" className="font-normal text-xs whitespace-nowrap">
                           {candidate.currentSubscription || 'Unknown'}
                         </Badge>
-                        {isBundleSub && (
-                          <Badge variant="outline" className="ml-1 bg-purple-100 text-purple-700 border-purple-300 text-[10px] px-1.5 py-0">
-                            Flat-rate
-                          </Badge>
-                        )}
-                        <div className={`text-[10px] mt-1 ${isM2SAssigned ? 'text-blue-600 font-medium' : isBundleSub ? 'text-purple-600 font-medium' : 'text-muted-foreground'}`}>
-                          {isM2SAssigned ? `M2S: $${subCost.toLocaleString()}/yr` : isBundleSub ? 'Unlimited bundle' : `Est. $${subCost.toLocaleString()}/yr`}
+                        <div className={`text-[10px] mt-1 ${isM2SAssigned ? 'text-blue-600 font-medium' : 'text-muted-foreground'}`}>
+                          {isM2SAssigned ? `M2S: $${subCost.toLocaleString()}/yr` : `Est. $${subCost.toLocaleString()}/yr`}
                         </div>
                       </td>
                       <td className="p-2 align-middle">
@@ -645,14 +637,10 @@ export function FlexCandidates({
                         {candidate.lastUsageDate || '-'}
                       </td>
                       <td className="p-2 align-middle text-right">
-                        {isBundleSub ? (
-                          <span className="text-xs text-purple-600 font-medium">N/A</span>
-                        ) : (
-                          <div className="flex items-center justify-end gap-1 text-emerald-600 font-medium text-sm">
-                            <DollarSign className="w-3 h-3" />
-                            {savings > 0 ? savings.toLocaleString() : 0} savings
-                          </div>
-                        )}
+                        <div className="flex items-center justify-end gap-1 text-emerald-600 font-medium text-sm">
+                          <DollarSign className="w-3 h-3" />
+                          {savings > 0 ? savings.toLocaleString() : 0} savings
+                        </div>
                       </td>
                     </tr>
                   );
