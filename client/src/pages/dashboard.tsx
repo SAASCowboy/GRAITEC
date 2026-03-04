@@ -245,9 +245,9 @@ export default function Dashboard() {
 
     let totalSavings = 0;
     validFlexCandidates.forEach(c => {
-      // Only count if selected
       if (selectedCandidates[c.email]) {
-        // Use M2S override price if this user is M2S-assigned, otherwise use standard subscription cost
+        const isBundleUser = c.currentSubscription?.toLowerCase().includes('model management') || false;
+        if (isBundleUser) return;
         const subCost = m2sAssignments.has(c.email) 
           ? m2sAssignments.get(c.email)! 
           : getSubscriptionCost(c.currentSubscription);

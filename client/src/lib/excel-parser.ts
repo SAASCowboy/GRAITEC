@@ -174,6 +174,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             result.subscriptions.list = [];
         }
 
+        const bundleSubIdMap: Record<string, string> = {};
+        (result.subscriptions.list || []).forEach(sub => {
+          if (sub.subscriptionId && sub.offeringName.toLowerCase().includes('model management')) {
+            bundleSubIdMap[sub.subscriptionId] = sub.offeringName;
+          }
+        });
+
         // 2. Process "Users" Tab
         const userSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('users') || n.toLowerCase().includes('user'));
         const userSubscriptions: Record<string, string> = {};
@@ -231,7 +238,6 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 const subLower = subName.toLowerCase();
                 const emailKey = String(email).toLowerCase();
                 
-                // Track ALL subscriptions per user for filtering
                 if (!userSubscriptionsList[emailKey]) {
                   userSubscriptionsList[emailKey] = [];
                 }
@@ -239,7 +245,6 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   userSubscriptionsList[emailKey].push(subName);
                 }
                 
-                // Track subscription IDs per user for filtering by specific subscription
                 if (userSubId) {
                   const subIdStr = String(userSubId).trim();
                   if (subIdStr) {
@@ -249,10 +254,23 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                     if (!userSubscriptionIds[emailKey].includes(subIdStr)) {
                       userSubscriptionIds[emailKey].push(subIdStr);
                     }
+
+                    const bundleName = bundleSubIdMap[subIdStr];
+                    if (bundleName) {
+                      if (!userSubscriptionsList[emailKey].includes(bundleName)) {
+                        userSubscriptionsList[emailKey].push(bundleName);
+                      }
+                      userSubscriptions[emailKey] = bundleName;
+                      return;
+                    }
                   }
                 }
                 
-                // Filter out Cloud/Web subscriptions from being primary
+                const isBundle = subLower.includes('model management bundle') ||
+                                subLower.includes('model management');
+
+                const isCollection = subLower.includes('collection');
+
                 const isCloud = subLower.includes('cloud') || 
                                 subLower.includes('acc') || 
                                 subLower.includes('bim') ||
@@ -262,12 +280,20 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                                 subLower.includes('build') ||
                                 subLower.includes('web') ||
                                 subLower.includes('connect');
-                                
-                // Only overwrite if it's NOT a cloud subscription, OR if we don't have one yet
+
                 const existing = userSubscriptions[emailKey];
-                
-                if (!existing || (!isCloud && existing)) {
-                     userSubscriptions[emailKey] = subName;
+                const existingLower = existing?.toLowerCase() || '';
+                const existingIsBundle = existingLower.includes('model management bundle') || existingLower.includes('model management');
+                const existingIsCollection = existingLower.includes('collection');
+
+                if (!existing) {
+                  userSubscriptions[emailKey] = subName;
+                } else if (isBundle && !existingIsBundle) {
+                  userSubscriptions[emailKey] = subName;
+                } else if (isCollection && !existingIsBundle && !existingIsCollection) {
+                  userSubscriptions[emailKey] = subName;
+                } else if (!isCloud && !existingIsBundle && !existingIsCollection) {
+                  userSubscriptions[emailKey] = subName;
                 }
             }
           });

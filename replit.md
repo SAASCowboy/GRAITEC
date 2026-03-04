@@ -97,6 +97,12 @@ Preferred communication style: Simple, everyday language.
 - 21-30 users: $1,788 flat (+$298 per 10-seat tier)
 - Example: 43 users = $2,384
 
+### Bundle Handling
+- **Model Management Bundle**: Flat-rate unlimited-user bundle (no public per-seat price). Products included: Autodesk Docs, Model Coordination, Design Collaboration, Navisworks Manage, Assemble, Tandem, ReCap Pro, Insight
+- Parser cross-references subscription_ids from Subscriptions tab to identify bundle users (even when Users tab shows individual products like "ReCap Pro" or "BIM Collaborate")
+- Bundle users in Flex Candidates show "Model Management Bundle" as subscription, "Flat-rate" badge, "Unlimited bundle" label, and N/A for savings
+- Bundle users are excluded from savings calculations and M2S assignments
+
 ### Enterprise License Handling
 - "Build Unlimited" subscriptions with 9999 quantity are treated as 1 seat
 - This affects total assets count and ASA pricing calculations

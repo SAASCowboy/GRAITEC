@@ -64,6 +64,9 @@ export const PRICING = {
     'Vehicle Tracking': 1620,
     'Structural Bridge Design': 1620,
     
+    // Bundles (flat-rate unlimited - no per-seat cost)
+    'Model Management Bundle': 0,
+    
     // Cloud / Included with subscription
     'Autodesk Docs': 0,
     'Autodesk Drive': 0,
