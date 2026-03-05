@@ -784,10 +784,10 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
     const topPairs = Object.entries(pairCounts)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
+      .slice(0, 3);
     const topTrios = Object.entries(trioCounts)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
+      .slice(0, 3);
 
     const combined = [...topTrios, ...topPairs];
     const seen = new Set<string>();
@@ -797,22 +797,22 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
         seen.add(name);
         unique.push([name, count]);
       }
-      if (unique.length >= 5) break;
+      if (unique.length >= 3) break;
     }
 
-    if (unique.length < 5) {
+    if (unique.length < 3) {
       for (const [name, count] of [...topPairs, ...topTrios]) {
         if (!seen.has(name) && count >= 1) {
           seen.add(name);
           unique.push([name, count]);
         }
-        if (unique.length >= 5) break;
+        if (unique.length >= 3) break;
       }
     }
 
     return unique
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
+      .slice(0, 3)
       .map(([name, value], i) => ({
         name,
         value,
