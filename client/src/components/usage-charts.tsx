@@ -722,6 +722,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       'collaboration for', 'design collaboration', 'model coordination',
       'assemble', 'takeoff', 'plangrid', 'buildingconnected', 'pype', 'proest',
       'workshop xr', 'buzzsaw', 'glue', 'field', 'live', 'structural precast',
+      'shared views', 'share views', 'my insights', 'activity insights',
+      'count', 'purge', 'compare', 'featured apps',
+      'autocad web', 'autocad mobile', 'design review', 'a360',
+      'configurator', 'fbx review', 'stingray', 'simulation',
+      'green building', 'spacemaker', 'softimage', 'arnold', 'motionbuilder',
+      'sketchbook', 'dwg trueview', 'batch standards', 'etransmit',
+      'sheet set', 'reference manager', 'security', 'migration',
     ];
 
     const normalizeProduct = (name: string): string | null => {
