@@ -893,6 +893,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                 </div>
                 
                 {versionData.length > 0 ? (
+                <>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                         <div className="flex items-center gap-4">
                             {/* Pie chart with centered text */}
@@ -936,250 +937,244 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                 ))}
                             </div>
                         </div>
+                    </div>
 
-                        {/* Product Category Breakdown */}
-                        <div className="flex items-center gap-4">
-                            <div className="h-[250px] w-[250px] relative flex-shrink-0">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <PieChart>
-                                        <Pie
-                                            data={categoryData}
-                                            cx="50%"
-                                            cy="50%"
-                                            innerRadius={60}
-                                            outerRadius={100}
-                                            paddingAngle={2}
-                                            dataKey="value"
-                                            onClick={(_, index) => {
-                                                const name = categoryData[index]?.name;
-                                                if (['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(name || '')) {
-                                                    setHoveredCategory(hoveredCategory === name ? null : name);
+                    {/* Product Category Breakdown - full width below version chart */}
+                    <div className="flex flex-col lg:flex-row items-start gap-6 mt-6">
+                            <div className="flex items-center gap-4 flex-shrink-0">
+                                <div className="h-[250px] w-[250px] relative flex-shrink-0">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Pie
+                                                data={categoryData}
+                                                cx="50%"
+                                                cy="50%"
+                                                innerRadius={60}
+                                                outerRadius={100}
+                                                paddingAngle={2}
+                                                dataKey="value"
+                                                onClick={(_, index) => {
+                                                    const name = categoryData[index]?.name;
+                                                    if (['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(name || '')) {
+                                                        setHoveredCategory(hoveredCategory === name ? null : name);
+                                                    }
+                                                }}
+                                            >
+                                                {categoryData.map((entry, index) => {
+                                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(entry.name);
+                                                    return (
+                                                        <Cell 
+                                                            key={`cell-cat-${index}`} 
+                                                            fill={entry.color} 
+                                                            strokeWidth={hoveredCategory === entry.name ? 4 : 2} 
+                                                            stroke={hoveredCategory === entry.name ? '#1E0F69' : '#fff'}
+                                                            style={{ cursor: hasDrillDown ? 'pointer' : 'default', transition: 'all 0.2s ease' }}
+                                                        />
+                                                    );
+                                                })}
+                                            </Pie>
+                                            <Tooltip 
+                                                wrapperStyle={{ zIndex: 50 }}
+                                                content={({ active, payload }) => {
+                                                if (active && payload && payload.length) {
+                                                    const d = payload[0].payload;
+                                                    const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
+                                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(d.name);
+                                                    const hintColor = d.name === 'Cloud' ? 'text-violet-600' : d.name === '3D BIM/MFG' ? 'text-emerald-600' : d.name === 'Other' ? 'text-slate-600' : 'text-blue-600';
+                                                    return (
+                                                        <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
+                                                            <p className="font-bold">{d.name}</p>
+                                                            <p>{d.value.toLocaleString()} days ({pct}%)</p>
+                                                            {hasDrillDown && <p className={`${hintColor} mt-1 text-[10px]`}>Click to see breakdown →</p>}
+                                                        </div>
+                                                    );
                                                 }
-                                            }}
-                                        >
-                                            {categoryData.map((entry, index) => {
-                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(entry.name);
-                                                return (
-                                                    <Cell 
-                                                        key={`cell-cat-${index}`} 
-                                                        fill={entry.color} 
-                                                        strokeWidth={hoveredCategory === entry.name ? 4 : 2} 
-                                                        stroke={hoveredCategory === entry.name ? '#1E0F69' : '#fff'}
-                                                        style={{ cursor: hasDrillDown ? 'pointer' : 'default', transition: 'all 0.2s ease' }}
-                                                    />
-                                                );
-                                            })}
-                                        </Pie>
-                                        <Tooltip 
-                                            wrapperStyle={{ zIndex: 50 }}
-                                            content={({ active, payload }) => {
-                                            if (active && payload && payload.length) {
-                                                const d = payload[0].payload;
-                                                const pct = ((d.value / totalCategoryDays) * 100).toFixed(1);
-                                                const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(d.name);
-                                                const hintColor = d.name === 'Cloud' ? 'text-violet-600' : d.name === '3D BIM/MFG' ? 'text-emerald-600' : d.name === 'Other' ? 'text-slate-600' : 'text-blue-600';
-                                                return (
-                                                    <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs">
-                                                        <p className="font-bold">{d.name}</p>
-                                                        <p>{d.value.toLocaleString()} days ({pct}%)</p>
-                                                        {hasDrillDown && <p className={`${hintColor} mt-1 text-[10px]`}>Click to see breakdown →</p>}
-                                                    </div>
-                                                );
-                                            }
-                                            return null;
-                                        }} />
-                                    </PieChart>
-                                </ResponsiveContainer>
-                                
-                                {/* Center Stat - z-index lower than tooltip */}
-                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 1 }}>
-                                    <div className="text-center">
-                                        <div className="text-lg font-bold text-slate-800">Category</div>
-                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
+                                                return null;
+                                            }} />
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                    
+                                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 1 }}>
+                                        <div className="text-center">
+                                            <div className="text-lg font-bold text-slate-800">Category</div>
+                                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Breakdown</div>
+                                        </div>
                                     </div>
+                                </div>
+                                
+                                <div className="flex flex-col gap-3">
+                                    {categoryData.map((item, i) => {
+                                        const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
+                                        const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(item.name);
+                                        return (
+                                            <div 
+                                                key={i} 
+                                                data-testid={`category-legend-${item.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                                                className={`flex items-center gap-3 text-lg transition-all duration-200 ${hoveredCategory === item.name ? 'scale-105 font-bold' : ''} ${hasDrillDown ? 'cursor-pointer hover:scale-105' : ''}`}
+                                                onClick={() => hasDrillDown && setHoveredCategory(hoveredCategory === item.name ? null : item.name)}
+                                            >
+                                                <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
+                                                <span className="text-slate-700 font-medium">{item.name}</span>
+                                                <span className="text-slate-400 text-base">({pct}%)</span>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
                             
-                            {/* Legend */}
-                            <div className="flex flex-col gap-3">
-                                {categoryData.map((item, i) => {
-                                    const pct = ((item.value / totalCategoryDays) * 100).toFixed(0);
-                                    const hasDrillDown = ['2D CAD', '3D BIM/MFG', 'Cloud', 'Other'].includes(item.name);
-                                    return (
-                                        <div 
-                                            key={i} 
-                                            className={`flex items-center gap-3 text-lg transition-all duration-200 ${hoveredCategory === item.name ? 'scale-105 font-bold' : ''} ${hasDrillDown ? 'cursor-pointer hover:scale-105' : ''}`}
-                                            onClick={() => hasDrillDown && setHoveredCategory(hoveredCategory === item.name ? null : item.name)}
-                                        >
-                                            <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }}></div>
-                                            <span className="text-slate-700 font-medium">{item.name}</span>
-                                            <span className="text-slate-400 text-base">({pct}%)</span>
+                            {hoveredCategory && (
+                                <div className="flex-1 min-w-0 animate-in fade-in slide-in-from-right-4 duration-300">
+                                    {hoveredCategory === 'Cloud' && cloudSubCategoryData.length > 0 && (
+                                        <div className="p-4 bg-violet-50 rounded-xl relative z-10 shadow-lg">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <div className="w-3 h-3 rounded-full bg-violet-500"></div>
+                                                <h4 className="text-sm font-bold text-violet-900">Autodesk Cloud Solutions Breakdown</h4>
+                                            </div>
+                                            <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                                                {cloudSubCategoryData.map((item, i) => {
+                                                    const pct = totalCloudSubDays > 0 ? ((item.value / totalCloudSubDays) * 100).toFixed(0) : 0;
+                                                    return (
+                                                        <div key={i} className="bg-white rounded-lg p-3 border border-violet-100 shadow-sm">
+                                                            <div className="flex items-center justify-between mb-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                                    <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                                </div>
+                                                                <span className="text-xs font-mono text-violet-600 bg-violet-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                                <span className="text-xs text-slate-400">days</span>
+                                                            </div>
+                                                            <div className="mt-2 h-1.5 bg-violet-100 rounded-full overflow-hidden">
+                                                                <div 
+                                                                    className="h-full rounded-full transition-all duration-500" 
+                                                                    style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                            <p className="text-[10px] text-violet-500 mt-3 text-center">SaaS Platforms, Cloud APIs, Desktop Cloud Services</p>
                                         </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                        
-                        {/* Cloud Sub-Category Drill-Down (shown on click) */}
-                        {hoveredCategory === 'Cloud' && cloudSubCategoryData.length > 0 && (
-                            <div 
-                                className="mt-6 p-4 bg-violet-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                            >
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="w-3 h-3 rounded-full bg-violet-500"></div>
-                                    <h4 className="text-sm font-bold text-violet-900">Autodesk Cloud Solutions Breakdown</h4>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    {cloudSubCategoryData.map((item, i) => {
-                                        const pct = totalCloudSubDays > 0 ? ((item.value / totalCloudSubDays) * 100).toFixed(0) : 0;
-                                        return (
-                                            <div key={i} className="bg-white rounded-lg p-3 border border-violet-100 shadow-sm">
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
-                                                    </div>
-                                                    <span className="text-xs font-mono text-violet-600 bg-violet-100 px-2 py-0.5 rounded">{pct}%</span>
-                                                </div>
-                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
-                                                    <span className="text-xs text-slate-400">days</span>
-                                                </div>
-                                                <div className="mt-2 h-1.5 bg-violet-100 rounded-full overflow-hidden">
-                                                    <div 
-                                                        className="h-full rounded-full transition-all duration-500" 
-                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
-                                                    />
-                                                </div>
+                                    )}
+                                    
+                                    {hoveredCategory === '2D CAD' && cadSubCategoryData.length > 0 && (
+                                        <div className="p-4 bg-blue-50 rounded-xl relative z-10 shadow-lg">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                                                <h4 className="text-sm font-bold text-blue-900">AutoCAD Product Family Breakdown</h4>
                                             </div>
-                                        );
-                                    })}
-                                </div>
-                                <p className="text-[10px] text-violet-500 mt-3 text-center">Based on Autodesk Cloud Solutions categorization: SaaS Platforms, Cloud APIs, Desktop Cloud Services</p>
-                            </div>
-                        )}
-                        
-                        {/* 2D CAD Sub-Category Drill-Down (shown on click) */}
-                        {hoveredCategory === '2D CAD' && cadSubCategoryData.length > 0 && (
-                            <div 
-                                className="mt-6 p-4 bg-blue-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                            >
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                                    <h4 className="text-sm font-bold text-blue-900">AutoCAD Product Family Breakdown</h4>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    {cadSubCategoryData.map((item, i) => {
-                                        const pct = totalCADSubDays > 0 ? ((item.value / totalCADSubDays) * 100).toFixed(0) : 0;
-                                        return (
-                                            <div key={i} className="bg-white rounded-lg p-3 border border-blue-100 shadow-sm">
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
-                                                    </div>
-                                                    <span className="text-xs font-mono text-blue-600 bg-blue-100 px-2 py-0.5 rounded">{pct}%</span>
-                                                </div>
-                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
-                                                    <span className="text-xs text-slate-400">days</span>
-                                                </div>
-                                                <div className="mt-2 h-1.5 bg-blue-100 rounded-full overflow-hidden">
-                                                    <div 
-                                                        className="h-full rounded-full transition-all duration-500" 
-                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
-                                                    />
-                                                </div>
+                                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                                                {cadSubCategoryData.map((item, i) => {
+                                                    const pct = totalCADSubDays > 0 ? ((item.value / totalCADSubDays) * 100).toFixed(0) : 0;
+                                                    return (
+                                                        <div key={i} className="bg-white rounded-lg p-3 border border-blue-100 shadow-sm">
+                                                            <div className="flex items-center justify-between mb-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                                    <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                                </div>
+                                                                <span className="text-xs font-mono text-blue-600 bg-blue-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                                <span className="text-xs text-slate-400">days</span>
+                                                            </div>
+                                                            <div className="mt-2 h-1.5 bg-blue-100 rounded-full overflow-hidden">
+                                                                <div 
+                                                                    className="h-full rounded-full transition-all duration-500" 
+                                                                    style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
-                                        );
-                                    })}
-                                </div>
-                                <p className="text-[10px] text-blue-500 mt-3 text-center">Core Drafting (AutoCAD/LT), Architecture (AutoCAD Arch/MEP), Engineering (Mechanical/Electrical), Infrastructure (Map/Plant)</p>
-                            </div>
-                        )}
-                        
-                        {/* 3D BIM/MFG Sub-Category Drill-Down (shown on click) */}
-                        {hoveredCategory === '3D BIM/MFG' && bimSubCategoryData.length > 0 && (
-                            <div 
-                                className="mt-6 p-4 bg-emerald-50 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                            >
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
-                                    <h4 className="text-sm font-bold text-emerald-900">3D Design & Engineering Breakdown</h4>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    {bimSubCategoryData.map((item, i) => {
-                                        const pct = totalBIMSubDays > 0 ? ((item.value / totalBIMSubDays) * 100).toFixed(0) : 0;
-                                        return (
-                                            <div key={i} className="bg-white rounded-lg p-3 border border-emerald-100 shadow-sm">
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
-                                                    </div>
-                                                    <span className="text-xs font-mono text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded">{pct}%</span>
-                                                </div>
-                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
-                                                    <span className="text-xs text-slate-400">days</span>
-                                                </div>
-                                                <div className="mt-2 h-1.5 bg-emerald-100 rounded-full overflow-hidden">
-                                                    <div 
-                                                        className="h-full rounded-full transition-all duration-500" 
-                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
-                                                    />
-                                                </div>
+                                            <p className="text-[10px] text-blue-500 mt-3 text-center">Core Drafting, Architecture, Engineering, Infrastructure</p>
+                                        </div>
+                                    )}
+                                    
+                                    {hoveredCategory === '3D BIM/MFG' && bimSubCategoryData.length > 0 && (
+                                        <div className="p-4 bg-emerald-50 rounded-xl relative z-10 shadow-lg">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                                <h4 className="text-sm font-bold text-emerald-900">3D Design & Engineering Breakdown</h4>
                                             </div>
-                                        );
-                                    })}
-                                </div>
-                                <p className="text-[10px] text-emerald-500 mt-3 text-center">AEC/BIM (Revit, Civil 3D), Manufacturing (Inventor, Fusion), Visualization (3ds Max, Maya), Simulation (Nastran, CFD)</p>
-                            </div>
-                        )}
-                        
-                        {/* Other Sub-Category Drill-Down (shown on click) */}
-                        {hoveredCategory === 'Other' && otherSubCategoryData.length > 0 && (
-                            <div 
-                                className="mt-6 p-4 bg-slate-100 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300 relative z-10 shadow-lg"
-                            >
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="w-3 h-3 rounded-full bg-slate-500"></div>
-                                    <h4 className="text-sm font-bold text-slate-900">Other Products Breakdown</h4>
-                                </div>
-                                <div className={`grid grid-cols-1 gap-4 ${otherSubCategoryData.length >= 4 ? 'md:grid-cols-4' : otherSubCategoryData.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
-                                    {otherSubCategoryData.map((item, i) => {
-                                        const pct = totalOtherSubDays > 0 ? ((item.value / totalOtherSubDays) * 100).toFixed(0) : 0;
-                                        return (
-                                            <div key={i} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                                        <span className="font-semibold text-sm text-slate-800">{item.name}</span>
-                                                    </div>
-                                                    <span className="text-xs font-mono text-slate-600 bg-slate-200 px-2 py-0.5 rounded">{pct}%</span>
-                                                </div>
-                                                <p className="text-xs text-slate-500 mb-2">{item.description}</p>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
-                                                    <span className="text-xs text-slate-400">days</span>
-                                                </div>
-                                                <div className="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                                    <div 
-                                                        className="h-full rounded-full transition-all duration-500" 
-                                                        style={{ width: `${pct}%`, backgroundColor: item.color }}
-                                                    />
-                                                </div>
+                                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                                                {bimSubCategoryData.map((item, i) => {
+                                                    const pct = totalBIMSubDays > 0 ? ((item.value / totalBIMSubDays) * 100).toFixed(0) : 0;
+                                                    return (
+                                                        <div key={i} className="bg-white rounded-lg p-3 border border-emerald-100 shadow-sm">
+                                                            <div className="flex items-center justify-between mb-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                                    <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                                </div>
+                                                                <span className="text-xs font-mono text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded">{pct}%</span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                                <span className="text-xs text-slate-400">days</span>
+                                                            </div>
+                                                            <div className="mt-2 h-1.5 bg-emerald-100 rounded-full overflow-hidden">
+                                                                <div 
+                                                                    className="h-full rounded-full transition-all duration-500" 
+                                                                    style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
-                                        );
-                                    })}
+                                            <p className="text-[10px] text-emerald-500 mt-3 text-center">AEC/BIM, Manufacturing, Visualization, Simulation</p>
+                                        </div>
+                                    )}
+                                    
+                                    {hoveredCategory === 'Other' && otherSubCategoryData.length > 0 && (
+                                        <div className="p-4 bg-slate-100 rounded-xl relative z-10 shadow-lg">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <div className="w-3 h-3 rounded-full bg-slate-500"></div>
+                                                <h4 className="text-sm font-bold text-slate-900">Other Products Breakdown</h4>
+                                            </div>
+                                            <div className={`grid grid-cols-1 gap-3 ${otherSubCategoryData.length >= 4 ? 'xl:grid-cols-2' : 'xl:grid-cols-2'}`}>
+                                                {otherSubCategoryData.map((item, i) => {
+                                                    const pct = totalOtherSubDays > 0 ? ((item.value / totalOtherSubDays) * 100).toFixed(0) : 0;
+                                                    return (
+                                                        <div key={i} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
+                                                            <div className="flex items-center justify-between mb-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
+                                                                    <span className="font-semibold text-sm text-slate-800">{item.name}</span>
+                                                                </div>
+                                                                <span className="text-xs font-mono text-slate-600 bg-slate-200 px-2 py-0.5 rounded">{pct}%</span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500 mb-2">{item.description}</p>
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-lg font-bold text-slate-700">{item.value.toLocaleString()}</span>
+                                                                <span className="text-xs text-slate-400">days</span>
+                                                            </div>
+                                                            <div className="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                                                <div 
+                                                                    className="h-full rounded-full transition-all duration-500" 
+                                                                    style={{ width: `${pct}%`, backgroundColor: item.color }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                            <p className="text-[10px] text-slate-500 mt-3 text-center">Utilities, Analysis, Collaboration, Legacy & Uncategorized</p>
+                                        </div>
+                                    )}
                                 </div>
-                                <p className="text-[10px] text-slate-500 mt-3 text-center">Utilities (Vault, Viewer), Analysis (Simulation, CFD), Collaboration (Buzzsaw, Glue), Legacy & Uncategorized Products</p>
-                            </div>
-                        )}
+                            )}
                     </div>
+                </>
                 ) : (
                     <div className="p-8 text-center bg-slate-50 rounded-lg">
                         <p className="text-slate-500 italic">No usage data available to analyze versions.</p>
