@@ -702,6 +702,126 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     return null;
   };
 
+  const WORKFLOW_COLORS = ['#EB9105', '#1E0F69', '#10b981', '#3b82f6', '#8b5cf6'];
+
+  const workflowData = useMemo(() => {
+    const userProductMap = fullData.usage.totalDaysByUserProduct;
+    if (!userProductMap || Object.keys(userProductMap).length === 0) return [];
+
+    const excludedTerms = [
+      'smart block', 'extension', 'plugin', 'add-in', 'add-on', 'content catalog',
+      'desktop connector', 'connector', 'trace', 'vault', 'driver', 'dwg history', 'drive',
+      'cloud model', 'cloud models', 'cloud worksharing', 'worksharing',
+      'bim 360', 'bim360', 'docs', 'acc', 'construction cloud',
+      'rendering', 'tandem', 'forma', 'insight', 'web', 'mobile',
+      'performance', 'feedback', 'desktop', 'viewer', 'info360',
+      'collaboration for', 'design collaboration', 'model coordination',
+      'assemble', 'takeoff', 'plangrid', 'buildingconnected', 'pype', 'proest',
+      'workshop xr', 'buzzsaw', 'glue', 'field', 'live', 'structural precast',
+    ];
+
+    const normalizeProduct = (name: string): string | null => {
+      const lower = name.toLowerCase().trim();
+      if (excludedTerms.some(term => lower.includes(term))) return null;
+      if (lower === 'unknown product') return null;
+
+      if (lower.includes('autocad') && lower.includes('architecture')) return 'AutoCAD Architecture';
+      if (lower.includes('autocad') && lower.includes('mep')) return 'AutoCAD MEP';
+      if (lower.includes('autocad') && lower.includes('electrical')) return 'AutoCAD Electrical';
+      if (lower.includes('autocad') && lower.includes('mechanical')) return 'AutoCAD Mechanical';
+      if (lower.includes('autocad') && (lower.includes('map') || lower.includes('map 3d'))) return 'AutoCAD Map 3D';
+      if (lower.includes('autocad') && lower.includes('plant')) return 'AutoCAD Plant 3D';
+      if (lower.includes('autocad lt')) return 'AutoCAD LT';
+      if (lower.includes('autocad')) return 'AutoCAD';
+      if (lower.includes('revit')) return 'Revit';
+      if (lower.includes('civil 3d') || lower.includes('civil3d')) return 'Civil 3D';
+      if (lower.includes('inventor')) return 'Inventor';
+      if (lower.includes('navisworks')) return 'Navisworks';
+      if (lower.includes('infraworks')) return 'InfraWorks';
+      if (lower.includes('3ds max')) return '3ds Max';
+      if (lower.includes('maya')) return 'Maya';
+      if (lower.includes('fusion')) return 'Fusion';
+      if (lower.includes('recap')) return 'ReCap';
+      if (lower.includes('advance steel')) return 'Advance Steel';
+      if (lower.includes('robot structural')) return 'Robot Structural';
+      if (lower.includes('fabrication')) return 'Fabrication';
+      if (lower.includes('powermill')) return 'PowerMill';
+      if (lower.includes('powershape')) return 'PowerShape';
+      if (lower.includes('nastran')) return 'Nastran';
+      if (lower.includes('moldflow')) return 'Moldflow';
+      if (lower.includes('cfd')) return 'CFD';
+      if (lower.includes('alias')) return 'Alias';
+      if (lower.includes('vred')) return 'VRED';
+      if (lower.includes('formit')) return 'FormIt';
+      if (lower.includes('twinmotion')) return 'Twinmotion';
+      return name.trim();
+    };
+
+    const pairCounts: Record<string, number> = {};
+    const trioCounts: Record<string, number> = {};
+
+    Object.values(userProductMap).forEach(products => {
+      const productNames = new Set<string>();
+      Object.keys(products).forEach(p => {
+        const normalized = normalizeProduct(p);
+        if (normalized) productNames.add(normalized);
+      });
+
+      const sorted = Array.from(productNames).sort();
+      if (sorted.length < 2) return;
+
+      for (let i = 0; i < sorted.length; i++) {
+        for (let j = i + 1; j < sorted.length; j++) {
+          const pairKey = `${sorted[i]} + ${sorted[j]}`;
+          pairCounts[pairKey] = (pairCounts[pairKey] || 0) + 1;
+          for (let k = j + 1; k < sorted.length; k++) {
+            const trioKey = `${sorted[i]} + ${sorted[j]} + ${sorted[k]}`;
+            trioCounts[trioKey] = (trioCounts[trioKey] || 0) + 1;
+          }
+        }
+      }
+    });
+
+    const topPairs = Object.entries(pairCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    const topTrios = Object.entries(trioCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const combined = [...topTrios, ...topPairs];
+    const seen = new Set<string>();
+    const unique: [string, number][] = [];
+    for (const [name, count] of combined) {
+      if (!seen.has(name) && count >= 2) {
+        seen.add(name);
+        unique.push([name, count]);
+      }
+      if (unique.length >= 5) break;
+    }
+
+    if (unique.length < 5) {
+      for (const [name, count] of [...topPairs, ...topTrios]) {
+        if (!seen.has(name) && count >= 1) {
+          seen.add(name);
+          unique.push([name, count]);
+        }
+        if (unique.length >= 5) break;
+      }
+    }
+
+    return unique
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, value], i) => ({
+        name,
+        value,
+        color: WORKFLOW_COLORS[i % WORKFLOW_COLORS.length],
+      }));
+  }, [fullData]);
+
+  const totalWorkflowUsers = workflowData.reduce((sum, item) => sum + item.value, 0);
+
   return (
     <Card className="w-full">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -937,6 +1057,66 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                 ))}
                             </div>
                         </div>
+
+                        {workflowData.length > 0 && (
+                        <div className="flex items-center gap-4">
+                            <div className="h-[250px] w-[250px] relative flex-shrink-0">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie
+                                            data={workflowData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={60}
+                                            outerRadius={100}
+                                            paddingAngle={2}
+                                            dataKey="value"
+                                        >
+                                            {workflowData.map((entry, index) => (
+                                                <Cell key={`cell-wf-${index}`} fill={entry.color} strokeWidth={2} stroke="#fff" />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip
+                                            wrapperStyle={{ zIndex: 50 }}
+                                            content={({ active, payload }) => {
+                                                if (active && payload && payload.length) {
+                                                    const d = payload[0].payload;
+                                                    const pct = totalWorkflowUsers > 0 ? ((d.value / totalWorkflowUsers) * 100).toFixed(1) : '0';
+                                                    return (
+                                                        <div className="bg-white p-2 border border-slate-200 shadow-lg rounded text-xs max-w-xs">
+                                                            <p className="font-bold">{d.name}</p>
+                                                            <p>{d.value} users ({pct}%)</p>
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            }}
+                                        />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 1 }}>
+                                    <div className="text-center">
+                                        <div className="text-lg font-bold text-slate-800">Top</div>
+                                        <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Workflows</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-2 min-w-0">
+                                {workflowData.map((entry, index) => {
+                                    const pct = totalWorkflowUsers > 0 ? ((entry.value / totalWorkflowUsers) * 100).toFixed(0) : '0';
+                                    return (
+                                        <div key={index} className="flex items-start gap-2 text-sm" data-testid={`workflow-legend-${index}`}>
+                                            <div className="w-3 h-3 rounded-full flex-shrink-0 mt-0.5" style={{ backgroundColor: entry.color }}></div>
+                                            <div className="min-w-0">
+                                                <span className="text-slate-700 text-xs leading-tight block">{entry.name}</span>
+                                                <span className="text-slate-400 text-xs">{entry.value} users ({pct}%)</span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        )}
                     </div>
 
                     {/* Product Category Breakdown - full width below version chart */}
