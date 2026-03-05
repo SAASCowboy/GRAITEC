@@ -729,6 +729,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       'green building', 'spacemaker', 'softimage', 'arnold', 'motionbuilder',
       'sketchbook', 'dwg trueview', 'batch standards', 'etransmit',
       'sheet set', 'reference manager', 'security', 'migration',
+      'cloud',
     ];
 
     const normalizeProduct = (name: string): string | null => {
@@ -765,7 +766,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       if (lower.includes('vred')) return 'VRED';
       if (lower.includes('formit')) return 'FormIt';
       if (lower.includes('twinmotion')) return 'Twinmotion';
-      return name.trim();
+      return null;
     };
 
     const pairCounts: Record<string, number> = {};
@@ -1214,7 +1215,11 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                                 </div>
                                                 <ul className="space-y-1">
                                                     {wf.recommendations.map((r, j) => (
-                                                        <li key={j} className="text-xs text-slate-600 pl-5 relative before:content-[''] before:absolute before:left-1.5 before:top-[6px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-blue-400">{r}</li>
+                                                        <li key={j} className="text-xs text-slate-600 pl-5 relative before:content-[''] before:absolute before:left-1.5 before:top-[6px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-blue-400">
+                                                            {r.split(/\b(GRAITEC|Autodesk)\b/).map((part, k) =>
+                                                                part === 'GRAITEC' || part === 'Autodesk' ? <strong key={k}>{part}</strong> : part
+                                                            )}
+                                                        </li>
                                                     ))}
                                                 </ul>
                                             </div>

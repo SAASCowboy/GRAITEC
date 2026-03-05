@@ -517,8 +517,8 @@ ${workflows.map((w, i) => `${i + 1}. ${w}`).join('\n')}
 
 For EACH workflow combination, provide:
 - "name": the exact workflow name as given
-- "strengths": exactly 3 short bullet points (max 15 words each) on why this combination works well together
-- "weaknesses": exactly 3 short bullet points (max 15 words each) on gaps, risks, or inefficiencies in this workflow
+- "strengths": exactly 2 short bullet points (max 15 words each) on why this combination works well together
+- "weaknesses": exactly 2 short bullet points (max 15 words each) on gaps, risks, or inefficiencies in this workflow
 - "recommendations": exactly 3 structured recommendations (max 15 words each):
   - recommendations[0]: A specific Autodesk product or feature that would enhance this workflow (prefix with "Autodesk: ")
   - recommendations[1]: A specific GRAITEC PSO service or IP product from the catalog below that addresses the identified weaknesses (prefix with "GRAITEC: " and use the exact catalog name)
@@ -528,7 +528,7 @@ GRAITEC Catalog Reference:
 ${graitecCatalog}
 
 Return a JSON array:
-[{"name":"...","strengths":["...","...","..."],"weaknesses":["...","...","..."],"recommendations":["Autodesk: ...","GRAITEC: ...","..."]}]
+[{"name":"...","strengths":["...","..."],"weaknesses":["...","..."],"recommendations":["Autodesk: ...","GRAITEC: ...","..."]}]
 
 Rules:
 - Be specific to how these Autodesk products integrate and complement each other
@@ -555,8 +555,8 @@ Rules:
     if (Array.isArray(parsed)) {
       return parsed.map((item: any) => ({
         name: String(item.name || ""),
-        strengths: Array.isArray(item.strengths) ? item.strengths.map(String).slice(0, 3) : [],
-        weaknesses: Array.isArray(item.weaknesses) ? item.weaknesses.map(String).slice(0, 3) : [],
+        strengths: Array.isArray(item.strengths) ? item.strengths.map(String).slice(0, 2) : [],
+        weaknesses: Array.isArray(item.weaknesses) ? item.weaknesses.map(String).slice(0, 2) : [],
         recommendations: Array.isArray(item.recommendations) ? item.recommendations.map(String).slice(0, 3) : [],
       }));
     }
@@ -588,6 +588,6 @@ Rules:
       graitec = "GRAITEC: AutoCAD Electrical Up and Ready ($7,500) for optimized deployment";
     }
 
-    return { name, strengths: ["Strong product integration within the Autodesk ecosystem", "Shared file format compatibility reduces data loss", "Established industry workflow with broad user adoption"], weaknesses: ["Manual data transfer steps between products may cause errors", "License costs can be significant for full workflow coverage", "Training requirements across multiple products"], recommendations: [autodesk, graitec, practice] };
+    return { name, strengths: ["Strong product integration within the Autodesk ecosystem", "Shared file format compatibility reduces data loss"], weaknesses: ["Manual data transfer steps between products may cause errors", "License costs can be significant for full workflow coverage"], recommendations: [autodesk, graitec, practice] };
   });
 }
