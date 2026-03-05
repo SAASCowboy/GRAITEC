@@ -709,7 +709,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     if (!userProductMap || Object.keys(userProductMap).length === 0) return [];
 
     const excludedTerms = [
-      'smart block', 'extension', 'plugin', 'add-in', 'add-on', 'content catalog',
+      'smart block', 'markup', 'extension', 'plugin', 'add-in', 'add-on', 'content catalog',
       'desktop connector', 'connector', 'trace', 'vault', 'driver', 'dwg history', 'drive',
       'cloud model', 'cloud models', 'cloud worksharing', 'worksharing',
       'bim 360', 'bim360', 'docs', 'acc', 'construction cloud',
