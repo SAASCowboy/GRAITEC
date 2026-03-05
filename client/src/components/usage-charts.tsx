@@ -1101,16 +1101,14 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex flex-col gap-2 min-w-0">
+                            <div className="flex flex-col gap-3 min-w-0">
                                 {workflowData.map((entry, index) => {
                                     const pct = totalWorkflowUsers > 0 ? ((entry.value / totalWorkflowUsers) * 100).toFixed(0) : '0';
                                     return (
-                                        <div key={index} className="flex items-start gap-2 text-sm" data-testid={`workflow-legend-${index}`}>
-                                            <div className="w-3 h-3 rounded-full flex-shrink-0 mt-0.5" style={{ backgroundColor: entry.color }}></div>
-                                            <div className="min-w-0">
-                                                <span className="text-slate-700 text-xs leading-tight block">{entry.name}</span>
-                                                <span className="text-slate-400 text-xs">{entry.value} users ({pct}%)</span>
-                                            </div>
+                                        <div key={index} className="flex items-center gap-3 text-lg" data-testid={`workflow-legend-${index}`}>
+                                            <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: entry.color }}></div>
+                                            <span className="text-slate-700 font-medium">{entry.name}</span>
+                                            <span className="text-slate-400 text-base">({pct}%)</span>
                                         </div>
                                     );
                                 })}
