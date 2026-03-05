@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
-import { generateSmartOutcome, generateImplementationPlan, generateTargetMetrics, type OutcomeRequest, type PlanRequest, type MetricsRequest, type ExecutionPhase } from "./ai-service";
+import { generateSmartOutcome, generateImplementationPlan, generateTargetMetrics, generateWorkflowAnalysis, type OutcomeRequest, type PlanRequest, type MetricsRequest, type ExecutionPhase } from "./ai-service";
 
 const outcomeRequestSchema = z.object({
   categoryScores: z.array(z.object({
@@ -146,6 +146,39 @@ export async function registerRoutes(
       }
       
       res.status(500).json({ error: "Failed to generate target metrics" });
+    }
+  });
+
+  const workflowAnalysisSchema = z.object({
+    workflows: z.array(z.string()).min(1).max(5),
+    industry: z.string().optional()
+  });
+
+  app.post("/api/analyze-workflows", async (req, res) => {
+    try {
+      const validationResult = workflowAnalysisSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid request format", 
+          details: validationResult.error.issues.map(i => i.message).join(", ")
+        });
+      }
+      
+      const { workflows, industry } = validationResult.data;
+      const analysis = await generateWorkflowAnalysis(workflows, industry);
+      res.json({ analysis });
+    } catch (error: any) {
+      console.error("Error analyzing workflows:", error);
+      
+      if (error.message?.includes("API key")) {
+        return res.status(503).json({ 
+          error: "AI service not configured", 
+          userMessage: "AI generation requires API key setup. Please configure OpenAI integration." 
+        });
+      }
+      
+      res.status(500).json({ error: "Failed to analyze workflows" });
     }
   });
 

@@ -1,7 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend, Tooltip, LineChart, Line, Area, AreaChart } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Lightbulb, Info } from "lucide-react";
+import { ChevronDown, Lightbulb, Info, Sparkles, Loader2, CheckCircle, AlertTriangle, ArrowRight } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -29,6 +29,10 @@ const COLORS = [
 export function UsageCharts({ data: fullData }: UsageChartsProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [workflowAnalysis, setWorkflowAnalysis] = useState<Array<{name: string; strengths: string[]; weaknesses: string[]; recommendations: string[]}> | null>(null);
+  const [workflowAnalysisLoading, setWorkflowAnalysisLoading] = useState(false);
+  const [showWorkflowAnalysis, setShowWorkflowAnalysis] = useState(false);
+  const [workflowAnalysisError, setWorkflowAnalysisError] = useState<string | null>(null);
   
   const data = fullData.usage.chartData;
 
@@ -1112,10 +1116,107 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
                                         </div>
                                     );
                                 })}
+                                <button
+                                    data-testid="btn-analyze-workflows"
+                                    disabled={workflowAnalysisLoading}
+                                    onClick={async () => {
+                                        setWorkflowAnalysisLoading(true);
+                                        setShowWorkflowAnalysis(false);
+                                        setWorkflowAnalysisError(null);
+                                        try {
+                                            const res = await fetch('/api/analyze-workflows', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({
+                                                    workflows: workflowData.slice(0, 3).map(w => w.name),
+                                                })
+                                            });
+                                            if (!res.ok) {
+                                                const err = await res.json().catch(() => ({}));
+                                                throw new Error(err.userMessage || err.error || 'Analysis failed');
+                                            }
+                                            const data = await res.json();
+                                            if (data.analysis) {
+                                                setWorkflowAnalysis(data.analysis);
+                                                setShowWorkflowAnalysis(true);
+                                                setHoveredCategory(null);
+                                            }
+                                        } catch (err: any) {
+                                            console.error('Workflow analysis failed:', err);
+                                            setWorkflowAnalysisError(err.message || 'Failed to analyze workflows');
+                                        } finally {
+                                            setWorkflowAnalysisLoading(false);
+                                        }
+                                    }}
+                                    className="mt-2 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#EB9105] to-[#d4820a] text-white text-sm font-semibold rounded-lg hover:from-[#d4820a] hover:to-[#c0750a] transition-all shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                    {workflowAnalysisLoading ? (
+                                        <><Loader2 className="h-4 w-4 animate-spin" /> Analyzing...</>
+                                    ) : (
+                                        <><Sparkles className="h-4 w-4" /> Analyze Workflows</>
+                                    )}
+                                </button>
+                                {workflowAnalysisError && (
+                                    <p className="text-xs text-red-500 mt-1">{workflowAnalysisError}</p>
+                                )}
                             </div>
                         </div>
                         )}
                     </div>
+
+                    {showWorkflowAnalysis && workflowAnalysis && workflowAnalysis.length > 0 && (
+                        <div className="mt-6 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <div className="flex items-center gap-2 mb-4">
+                                <Sparkles className="h-4 w-4 text-[#EB9105]" />
+                                <h4 className="text-sm font-bold text-slate-900">AI Workflow Analysis</h4>
+                                <button onClick={() => setShowWorkflowAnalysis(false)} className="ml-auto text-xs text-slate-400 hover:text-slate-600">Dismiss</button>
+                            </div>
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                {workflowAnalysis.map((wf, i) => (
+                                    <div key={i} className="bg-white rounded-xl border border-slate-200 shadow-md overflow-hidden" data-testid={`workflow-analysis-${i}`}>
+                                        <div className="px-4 py-3 bg-gradient-to-r from-[#1E0F69] to-[#2d1a8a]">
+                                            <h5 className="text-sm font-bold text-white">{wf.name}</h5>
+                                        </div>
+                                        <div className="p-4 space-y-3">
+                                            <div>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                                                    <span className="text-xs font-bold text-emerald-700 uppercase tracking-wide">Strengths</span>
+                                                </div>
+                                                <ul className="space-y-1">
+                                                    {wf.strengths.map((s, j) => (
+                                                        <li key={j} className="text-xs text-slate-600 pl-5 relative before:content-[''] before:absolute before:left-1.5 before:top-[6px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-emerald-400">{s}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                                                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wide">Weaknesses</span>
+                                                </div>
+                                                <ul className="space-y-1">
+                                                    {wf.weaknesses.map((w, j) => (
+                                                        <li key={j} className="text-xs text-slate-600 pl-5 relative before:content-[''] before:absolute before:left-1.5 before:top-[6px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-amber-400">{w}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <div className="flex items-center gap-1.5 mb-1.5">
+                                                    <ArrowRight className="h-3.5 w-3.5 text-blue-500" />
+                                                    <span className="text-xs font-bold text-blue-700 uppercase tracking-wide">Recommendations</span>
+                                                </div>
+                                                <ul className="space-y-1">
+                                                    {wf.recommendations.map((r, j) => (
+                                                        <li key={j} className="text-xs text-slate-600 pl-5 relative before:content-[''] before:absolute before:left-1.5 before:top-[6px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-blue-400">{r}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                     {/* Product Category Breakdown - full width below version chart */}
                     <div className="flex flex-col lg:flex-row items-start gap-6 mt-6">

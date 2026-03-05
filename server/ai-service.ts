@@ -460,3 +460,76 @@ First 2 metrics should directly measure the outcome statement goals. Last 2 metr
     { metric: "Quality Improvement", target: "30%" }
   ];
 }
+
+export interface WorkflowAnalysisResult {
+  name: string;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+}
+
+export async function generateWorkflowAnalysis(
+  workflows: string[],
+  industry?: string
+): Promise<WorkflowAnalysisResult[]> {
+  const client = getOpenAIClient();
+
+  const industryContext = industry === 'MFG'
+    ? 'manufacturing/product development'
+    : 'AEC/architecture, engineering & construction';
+
+  const systemPrompt = `You are an expert Autodesk workflow consultant specializing in ${industryContext}. Analyze product combinations and provide actionable insights. Return valid JSON only, no markdown.`;
+
+  const userPrompt = `Analyze these Autodesk product workflow combinations used by teams in ${industryContext}:
+
+${workflows.map((w, i) => `${i + 1}. ${w}`).join('\n')}
+
+For EACH workflow combination, provide:
+- "name": the exact workflow name as given
+- "strengths": exactly 3 short bullet points (max 15 words each) on why this combination works well together
+- "weaknesses": exactly 3 short bullet points (max 15 words each) on gaps, risks, or inefficiencies in this workflow
+- "recommendations": exactly 3 short bullet points (max 15 words each) on how to improve or extend this workflow
+
+Return a JSON array:
+[{"name":"...","strengths":["...","...","..."],"weaknesses":["...","...","..."],"recommendations":["...","...","..."]}]
+
+Rules:
+- Be specific to how these Autodesk products integrate and complement each other
+- Reference real features, file formats, and interoperability between the products
+- Recommendations should suggest specific Autodesk or GRAITEC products/services that would enhance the workflow
+- No markdown, no code blocks, just raw JSON`;
+
+  const response = await client.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
+    ],
+    max_tokens: 1500,
+    temperature: 0.5
+  });
+
+  let content = response.choices[0]?.message?.content || "";
+  content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+  try {
+    const parsed = JSON.parse(content);
+    if (Array.isArray(parsed)) {
+      return parsed.map((item: any) => ({
+        name: String(item.name || ""),
+        strengths: Array.isArray(item.strengths) ? item.strengths.map(String).slice(0, 3) : [],
+        weaknesses: Array.isArray(item.weaknesses) ? item.weaknesses.map(String).slice(0, 3) : [],
+        recommendations: Array.isArray(item.recommendations) ? item.recommendations.map(String).slice(0, 3) : [],
+      }));
+    }
+  } catch (e) {
+    console.error("Failed to parse workflow analysis JSON:", e);
+  }
+
+  return workflows.map(name => ({
+    name,
+    strengths: ["Strong product integration within the Autodesk ecosystem", "Shared file format compatibility reduces data loss", "Established industry workflow with broad user adoption"],
+    weaknesses: ["Manual data transfer steps between products may cause errors", "License costs can be significant for full workflow coverage", "Training requirements across multiple products"],
+    recommendations: ["Consider GRAITEC Advance tools for enhanced productivity", "Implement standardized templates across the workflow", "Explore Autodesk cloud collaboration for team coordination"],
+  }));
+}
