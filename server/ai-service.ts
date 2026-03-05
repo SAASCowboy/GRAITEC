@@ -478,7 +478,38 @@ export async function generateWorkflowAnalysis(
     ? 'manufacturing/product development'
     : 'AEC/architecture, engineering & construction';
 
-  const systemPrompt = `You are an expert Autodesk workflow consultant specializing in ${industryContext}. Analyze product combinations and provide actionable insights. Return valid JSON only, no markdown.`;
+  const systemPrompt = `You are an expert Autodesk and GRAITEC workflow consultant specializing in ${industryContext}. Analyze product combinations and provide actionable insights. Return valid JSON only, no markdown.`;
+
+  const graitecCatalog = `
+GRAITEC IP (Software Products):
+- IDEATE Software Bundle ($7,000): Revit productivity suite (BIMLink, Explorer, Sticky, StyleManager). Best for Revit users.
+- GRAITEC FileSync ($5,880): Enterprise file sync between ACC, BIM 360, Procore, SharePoint. Best for cloud collaboration workflows.
+- GRAITEC Advance Design ($4,200): FEM structural analysis with bi-directional Revit sync. Best for structural engineering.
+- Strucsoft MWF Pro Metal ($3,900): Automated light gauge steel framing for Revit.
+- Strucsoft MWF Pro Wood ($3,500): Automated timber framing for Revit.
+- GRAITEC PowerPack for Vault ($2,400): 20+ productivity tools for Vault (Property Sync, PDF Publisher, BOM Compare). Best for Vault/PDM users.
+- GRAITEC PowerPack for Advance Steel ($1,500): 60+ features for steel detailing, CNC export. Best for Advance Steel users.
+- GRAITEC PowerPack for Inventor ($1,200): Productivity toolkit for iCopy, BOM management, batch processing. Best for Inventor users.
+- GRAITEC PowerPack for Plant 3D ($980): Workflow automation for P&ID, isometrics. Best for Plant 3D users.
+- GRAITEC Advance Workshop ($5,500): MES for rebar, steel, and precast fabrication.
+
+GRAITEC PSO (Professional Services):
+- Revit for Architecture Up and Ready ($19,250): Full Revit deployment and configuration.
+- Civil 3D Up and Ready ($18,000): Complete Civil 3D implementation.
+- Inventor Up and Ready ($10,000): Inventor deployment. Empower Up ($17,500), Innovate ($23,500).
+- AutoCAD Electrical Up and Ready ($7,500): Electrical CAD deployment.
+- Plant 3D with BIM Collaborate Pro Up and Ready ($11,000): Plant design implementation.
+- Vault Professional Up and Ready ($8,500): Complete Vault deployment.
+- Vault Health Check ($3,750): Vault environment audit.
+- BIM Roadmap Workshop ($2,500): Maturity assessment and improvement plan.
+- Revit Architecture Essentials Training ($5,000): Core Revit training.
+- Inventor Professional Essentials Training ($8,000): Core Inventor training.
+- AutoCAD/AutoCAD Electrical Essentials Training ($5,000): Core AutoCAD training.
+- Civil 3D Essentials Training ($5,000): Core Civil 3D training.
+- Navisworks Manage Essentials Training ($1,000): Navisworks training.
+- Revit Template Creation Services ($13,500): Custom Revit template development.
+- GRAITEC ASA Premium Support (from $1,490): Tiered technical support.
+`;
 
   const userPrompt = `Analyze these Autodesk product workflow combinations used by teams in ${industryContext}:
 
@@ -488,15 +519,22 @@ For EACH workflow combination, provide:
 - "name": the exact workflow name as given
 - "strengths": exactly 3 short bullet points (max 15 words each) on why this combination works well together
 - "weaknesses": exactly 3 short bullet points (max 15 words each) on gaps, risks, or inefficiencies in this workflow
-- "recommendations": exactly 3 short bullet points (max 15 words each) on how to improve or extend this workflow
+- "recommendations": exactly 3 structured recommendations (max 15 words each):
+  - recommendations[0]: A specific Autodesk product or feature that would enhance this workflow (prefix with "Autodesk: ")
+  - recommendations[1]: A specific GRAITEC PSO service or IP product from the catalog below that addresses the identified weaknesses (prefix with "GRAITEC: " and use the exact catalog name)
+  - recommendations[2]: A general workflow best practice or process improvement
+
+GRAITEC Catalog Reference:
+${graitecCatalog}
 
 Return a JSON array:
-[{"name":"...","strengths":["...","...","..."],"weaknesses":["...","...","..."],"recommendations":["...","...","..."]}]
+[{"name":"...","strengths":["...","...","..."],"weaknesses":["...","...","..."],"recommendations":["Autodesk: ...","GRAITEC: ...","..."]}]
 
 Rules:
 - Be specific to how these Autodesk products integrate and complement each other
 - Reference real features, file formats, and interoperability between the products
-- Recommendations should suggest specific Autodesk or GRAITEC products/services that would enhance the workflow
+- The GRAITEC recommendation MUST use an exact product/service name from the catalog above
+- Choose the GRAITEC product/service most relevant to the specific products in the workflow
 - No markdown, no code blocks, just raw JSON`;
 
   const response = await client.chat.completions.create({
@@ -526,10 +564,30 @@ Rules:
     console.error("Failed to parse workflow analysis JSON:", e);
   }
 
-  return workflows.map(name => ({
-    name,
-    strengths: ["Strong product integration within the Autodesk ecosystem", "Shared file format compatibility reduces data loss", "Established industry workflow with broad user adoption"],
-    weaknesses: ["Manual data transfer steps between products may cause errors", "License costs can be significant for full workflow coverage", "Training requirements across multiple products"],
-    recommendations: ["Consider GRAITEC Advance tools for enhanced productivity", "Implement standardized templates across the workflow", "Explore Autodesk cloud collaboration for team coordination"],
-  }));
+  return workflows.map(name => {
+    const lower = name.toLowerCase();
+    let autodesk = "Autodesk: Add BIM Collaborate Pro for cloud-based coordination and clash detection";
+    let graitec = "GRAITEC: BIM Roadmap Workshop to assess maturity and plan improvements";
+    let practice = "Establish standardized templates and naming conventions across the workflow";
+
+    if (lower.includes('revit')) {
+      graitec = "GRAITEC: IDEATE Software Bundle ($7,000) for Revit productivity and standards";
+    } else if (lower.includes('inventor')) {
+      autodesk = "Autodesk: Add Vault Professional for centralized data management and revision control";
+      graitec = "GRAITEC: GRAITEC PowerPack for Inventor ($1,200) for BOM and batch processing";
+    } else if (lower.includes('civil 3d')) {
+      graitec = "GRAITEC: Civil 3D Up and Ready ($18,000) for optimized deployment";
+    } else if (lower.includes('navisworks')) {
+      autodesk = "Autodesk: Integrate ACC Model Coordination for cloud-based clash detection";
+      graitec = "GRAITEC: Navisworks Manage Essentials Training ($1,000) for team skills";
+    } else if (lower.includes('plant')) {
+      graitec = "GRAITEC: GRAITEC PowerPack for Plant 3D ($980) for P&ID automation";
+    } else if (lower.includes('vault')) {
+      graitec = "GRAITEC: GRAITEC PowerPack for Vault ($2,400) for Property Sync and BOM Compare";
+    } else if (lower.includes('autocad') && lower.includes('electrical')) {
+      graitec = "GRAITEC: AutoCAD Electrical Up and Ready ($7,500) for optimized deployment";
+    }
+
+    return { name, strengths: ["Strong product integration within the Autodesk ecosystem", "Shared file format compatibility reduces data loss", "Established industry workflow with broad user adoption"], weaknesses: ["Manual data transfer steps between products may cause errors", "License costs can be significant for full workflow coverage", "Training requirements across multiple products"], recommendations: [autodesk, graitec, practice] };
+  });
 }
