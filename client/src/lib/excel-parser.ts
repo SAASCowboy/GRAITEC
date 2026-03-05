@@ -343,7 +343,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Category classification keywords
           const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
           const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
-          const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
+          const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models', 'drive'];
 
           usageData.forEach((row: any) => {
             const product = getValue(row, ['product_name', 'Product', 'Item', 'Service']) || 'Unknown Product';
@@ -372,9 +372,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 userSubscriptions[lowerUser] = offeringStr;
               }
             }
+
+            const productLower = String(product).toLowerCase().trim();
+            if (productLower === 'drive' || productLower.includes('autodesk drive')) return;
+
             const version = getValue(row, ['Version', 'Ver', 'Release', 'Year']) || 'Unknown';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
-            const days = Number(daysStr) || 1; // Assuming each row might be a session or aggregated day count
+            const days = Number(daysStr) || 1;
             
             // Try to find a date
             const dateVal = getValue(row, ['Date', 'Day', 'Time', 'Session Start', 'Start Date']);
