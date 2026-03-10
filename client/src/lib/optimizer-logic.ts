@@ -1311,6 +1311,33 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
+          text: "Ruler by Symetri",
+          description: "CPQ/CTO/ETO design automation platform with first-class Autodesk Inventor integration. • Ruler Config: Web-based rules engine for product configuration with real-time quoting and ERP/CRM integration • Ruler Model: Auto-generates Inventor assemblies, parts, and BOMs from configurator rules — reduces engineering time from weeks to minutes • Ruler Draw: Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation • Up to 90% less programming vs. traditional approaches • Contact Symetri for licensing.",
+          shortDescription: "Sales-to-production design automation",
+          condition: true,
+          type: "product",
+          price: 0,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Strucsoft MWF Pro Metal by GRAITEC",
+          description: "Automated light gauge steel framing plugin for Revit. Generates framing layouts, connections, and shop drawings directly within the Revit environment. Includes automated wall, floor, and roof framing with customizable rules, stud spacing, bridging, and bracing. Produces CNC-ready output for roll-forming machines and panel assembly.",
+          shortDescription: "Automated steel framing for Revit",
+          condition: true,
+          type: "product",
+          price: 3900,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Advance Steel",
+          description: "60+ productivity features extending Advance Steel capabilities for steel detailing and fabrication. • Complex beams, stairs, railings, and handrail tools • Automated connection design and placement • Enhanced numbering and BOM management • CNC export optimization for DSTV/NC1 files • Drawing style automation and batch processing • Clash detection and model validation tools.",
+          shortDescription: "Steel detailing productivity suite",
+          condition: true,
+          type: "product",
+          price: 1500,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
           text: "GRAITEC Advance Workshop",
           description: "Manufacturing Execution System (MES) for steel, rebar, and precast fabrication. • 25-40% reduction in material waste • 30% improvement in production throughput • Real-time production tracking via TouchBox terminals • Import from Revit/Advance Steel/Tekla, generate optimized cutting lists and CNC files • Subcontracting management, stock traceability, delivery route optimization with Google Maps, and ERP integration.",
           shortDescription: "Fabrication MES platform",
@@ -1363,33 +1390,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 0,
           scoreRange: [1, 5] as [number, number]
-        },
-        {
-          text: "Ruler by Symetri",
-          description: "CPQ/CTO/ETO design automation platform with first-class Autodesk Inventor integration. • Ruler Config: Web-based rules engine for product configuration with real-time quoting and ERP/CRM integration • Ruler Model: Auto-generates Inventor assemblies, parts, and BOMs from configurator rules — reduces engineering time from weeks to minutes • Ruler Draw: Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation • Up to 90% less programming vs. traditional approaches • Contact Symetri for licensing.",
-          shortDescription: "Sales-to-production design automation",
-          condition: true,
-          type: "product",
-          price: 0,
-          scoreRange: [1, 5] as [number, number]
-        },
-        {
-          text: "Strucsoft MWF Pro Metal by GRAITEC",
-          description: "Automated light gauge steel framing plugin for Revit. Generates framing layouts, connections, and shop drawings directly within the Revit environment. Includes automated wall, floor, and roof framing with customizable rules, stud spacing, bridging, and bracing. Produces CNC-ready output for roll-forming machines and panel assembly.",
-          shortDescription: "Automated steel framing for Revit",
-          condition: _hasUsage(['revit', 'advance steel']),
-          type: "product",
-          price: 3900,
-          scoreRange: [1, 4] as [number, number]
-        },
-        {
-          text: "GRAITEC PowerPack for Advance Steel",
-          description: "60+ productivity features extending Advance Steel capabilities for steel detailing and fabrication. • Complex beams, stairs, railings, and handrail tools • Automated connection design and placement • Enhanced numbering and BOM management • CNC export optimization for DSTV/NC1 files • Drawing style automation and batch processing • Clash detection and model validation tools.",
-          shortDescription: "Steel detailing productivity suite",
-          condition: _hasUsage(['advance steel']),
-          type: "product",
-          price: 1500,
-          scoreRange: [1, 4] as [number, number]
         }
       ], "Design Automation")
     }
