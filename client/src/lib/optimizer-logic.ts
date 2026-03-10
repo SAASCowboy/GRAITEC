@@ -447,9 +447,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
 
   const filterByScore = (recs: Recommendation[], section: string) => {
     const effectiveScore = getEffectiveScore(section);
+    const seen = new Set<string>();
     const matched = recs
       .filter(r => r.condition && effectiveScore >= r.scoreRange[0] && effectiveScore <= r.scoreRange[1])
-      .map(({ scoreRange, ...rest }) => rest);
+      .map(({ scoreRange, ...rest }) => rest)
+      .filter(r => {
+        if (seen.has(r.text)) return false;
+        seen.add(r.text);
+        return true;
+      });
     const asaIndex = matched.findIndex(r => r.text === "GRAITEC ASA Premium Support");
     if (asaIndex >= 0 && asaIndex < 3) {
       return matched.slice(0, 3);
@@ -1082,15 +1088,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 37000,
           scoreRange: [4, 5] as [number, number]
-        },
-        {
-          text: "Inventor Professional Essentials Training",
-          description: "Foundational 3D mechanical design training for new users. • Sketching Fundamentals: 2D sketch constraints, dimensions, and design intent • Part Modeling: Extrude, revolve, sweep, loft, and work features • Assembly Design: Placing components, constraints, and joints • Drawing Views: Creating and annotating production-quality drawings • Content Center: Using standard parts libraries and configurators • Basic Sheet Metal: Flat patterns and bend calculations • File Management: Best practices for organizing design data • 4-day instructor-led course with hands-on exercises",
-          shortDescription: "3D CAD fundamentals",
-          condition: _hasUsage(['inventor']),
-          type: "training",
-          price: 8000,
-          scoreRange: [1, 2] as [number, number]
         },
         {
           text: "Inventor Professional Intermediate Training",
