@@ -45,7 +45,7 @@ const CATEGORY_ICONS: Record<string, any> = {
   // Shared categories
   "Support and Training": GraduationCap,
   "Project Delivery": Briefcase,
-  "Digital Factory": Factory
+  "Design Automation": Factory
 };
 
 const SUCCESS_OUTCOMES = [

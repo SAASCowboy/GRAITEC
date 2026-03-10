@@ -110,7 +110,7 @@ const FOCUS_SUB_AREAS: Record<string, string[]> = {
     "Sustainability & Lifecycle Performance",
     "Digital Twin & Facilities Handover"
   ],
-  "Digital Factory": [
+  "Design Automation": [
     "CAD-to-CAM Digital Thread",
     "Factory Layout & Process Optimization",
     "CNC Programming & Machine Integration",
@@ -194,7 +194,7 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "PDM-to-PLM Integration": "Connecting desktop PDM (Vault) to cloud PLM (Fusion Manage) for seamless data flow. Synchronizes items, BOMs, and lifecycle states.",
   "Cross-functional Visibility": "Real-time dashboards and KPIs for engineering, manufacturing, and management. Provides insight into project status and resource utilization.",
   
-  // MFG - Digital Factory
+  // MFG - Design Automation
   "CAD-to-CAM Digital Thread": "Seamless connection from 3D CAD design to CNC machine programming. GRAITEC CMS converts Inventor/AutoCAD geometry directly to DSTV (NC1) machine files, eliminating manual re-entry. Fusion 360 CAM and HSMWorks provide integrated toolpath generation. Reduces programming errors and accelerates time from design approval to first part off the machine.",
   "Factory Layout & Process Optimization": "Autodesk Factory Design Utilities enables 2D/3D factory layout planning with parametric equipment libraries. Optimize material flow, equipment placement, and workspace ergonomics. FlexSim simulation validates layouts before physical implementation, identifying bottlenecks and testing what-if scenarios to maximize throughput.",
   "CNC Programming & Machine Integration": "Advanced CNC programming with PowerMill (5-axis), Fusion 360 CAM (2.5-5 axis), and HSMWorks. Optimized toolpath strategies reduce machining cycle time by 30%. Direct post-processor output to CNC controllers. GRAITEC CMS bridges non-CAM workflows by converting CAD geometry to machine-ready DSTV files.",
@@ -237,7 +237,7 @@ const CATEGORY_ICONS: Record<string, any> = {
   "CAD/BIM Standards": Layers,
   "Support and Training": GraduationCap,
   "Project Delivery": Briefcase,
-  "Digital Factory": Factory
+  "Design Automation": Factory
 };
 
 const PHASE_TIMELINE = [
@@ -1220,7 +1220,7 @@ function getActionForCategory(category: string, level: "foundation" | "developme
       development: "Implement ECR/ECO workflows with automated routing and approvals",
       optimization: "Enable real-time cross-functional visibility with custom dashboards"
     },
-    "Digital Factory": {
+    "Design Automation": {
       foundation: "Establish CAD-to-CAM digital thread with GRAITEC CMS and integrated CNC programming workflows",
       development: "Deploy Advance Workshop MES for production tracking, optimize factory layouts with Factory Design Utilities",
       optimization: "Implement digital twins with FlexSim simulation and connect IoT sensors for predictive manufacturing intelligence"

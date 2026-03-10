@@ -180,15 +180,20 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '50%', 
     action: 'injection molding simulation' 
   },
-  'Upchain': { 
-    metric: 'PLM deployment time', 
-    improvement: '85%', 
-    action: 'cloud-native PLM adoption' 
+  'Autodesk Vault Connector': { 
+    metric: 'PDM-to-PLM sync accuracy', 
+    improvement: '100%', 
+    action: 'native Vault-to-Fusion Manage integration' 
   },
-  'Autodesk Upchain': { 
-    metric: 'PLM deployment time', 
-    improvement: '85%', 
-    action: 'cloud-native PLM adoption' 
+  'Ruler by Symetri': { 
+    metric: 'engineering configuration time', 
+    improvement: '90%', 
+    action: 'rules-based design automation with Inventor' 
+  },
+  'Vault Unlimited Remote Support with Upgrades': { 
+    metric: 'Vault issue resolution time', 
+    improvement: '60%', 
+    action: 'unlimited expert support and upgrade assistance' 
   },
   'HSMWorks': { 
     metric: 'CAM programming time', 
@@ -355,7 +360,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "PDM-to-PLM Integration": { metric: "data sync accuracy", target: "100%" },
   "Cross-functional Visibility": { metric: "stakeholder visibility", target: "real-time" },
   
-  // MFG - Digital Factory
+  // MFG - Design Automation
   "CAD-to-CAM Digital Thread": { metric: "design-to-production handoff time", target: "50% reduction" },
   "Factory Layout & Process Optimization": { metric: "factory throughput efficiency", target: "20% improvement" },
   "CNC Programming & Machine Integration": { metric: "CNC programming time", target: "30% reduction" },
@@ -408,7 +413,7 @@ const FOCUS_AREA_METRICS: Record<string, {
     secondary: 'field rework',
     reductionType: 'reduce'
   },
-  'Digital Factory': { 
+  'Design Automation': { 
     primary: 'design-to-production cycle time', 
     secondary: 'manufacturing errors and rework',
     reductionType: 'reduce'

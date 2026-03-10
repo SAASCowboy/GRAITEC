@@ -45,7 +45,7 @@ export default function Dashboard() {
     // Shared categories
     "Support and Training": 1,
     "Project Delivery": 1,
-    "Digital Factory": 1
+    "Design Automation": 1
   });
   const [touchedSliders, setTouchedSliders] = useState<Set<string>>(new Set());
   const [focusAreas, setFocusAreas] = useState<Set<string>>(new Set());
@@ -95,7 +95,7 @@ export default function Dashboard() {
         // Shared categories
         "Support and Training": 1,
         "Project Delivery": 1,
-        "Digital Factory": 1
+        "Design Automation": 1
       }); // Reset user scores to 1
       setFocusAreas(new Set()); // Reset focus areas
       setProductTiers({ "IDEATE Software Bundle by GRAITEC": "5-seat" }); // Reset product tiers to default

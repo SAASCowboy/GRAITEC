@@ -17,7 +17,7 @@ export const MFG_CATEGORIES = [
   "PLM",
   "Collaboration & Coordination",
   "Support and Training",
-  "Digital Factory"
+  "Design Automation"
 ] as const;
 
 // Get categories based on industry mode
@@ -31,7 +31,7 @@ export const AEC_TO_MFG_CATEGORY_MAP: Record<string, string> = {
   "Collaboration & Coordination": "Collaboration & Coordination",
   "CAD/BIM Standards": "PLM",
   "Support and Training": "Support and Training",
-  "Project Delivery": "Digital Factory"
+  "Project Delivery": "Design Automation"
 };
 
 export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
@@ -39,7 +39,7 @@ export const MFG_TO_AEC_CATEGORY_MAP: Record<string, string> = {
   "Collaboration & Coordination": "Collaboration & Coordination",
   "PLM": "CAD/BIM Standards",
   "Support and Training": "Support and Training",
-  "Digital Factory": "Project Delivery"
+  "Design Automation": "Project Delivery"
 };
 
 // ASA Premium Support tiered pricing
@@ -289,7 +289,7 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       }
       break;
 
-    case "Digital Factory":
+    case "Design Automation":
       const hasCAM = _hasUsage(['powermill', 'hsmworks', 'hsm', 'cam']);
       const hasFusion = _hasUsage(['fusion', 'fusion 360']);
       const hasFactoryDesign = _hasUsage(['factory design', 'factory']);
@@ -963,12 +963,12 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "Autodesk Upchain",
-          description: "Cloud-native PLM with rapid deployment for distributed teams. • Multi-CAD Support: Works with 23+ CAD programs including SolidWorks, Inventor, AutoCAD, Creo, NX, and Altium • Zero Implementation: Deploy in 14 days with no custom coding or complex configuration • Change Management: Configurable ECR/ECN workflows with impact analysis and approval routing • Supplier Collaboration: Secure portals for RFQs, specs, and document exchange without CAD licenses • BOM Management: Real-time multi-level BOMs with revision comparison • 2D/3D CAD Viewer: View and markup CAD files without native software • Version Control: Automatic tracking of who changed what, when, and why • Role-Based Pricing: $20-$150/user/month based on access level (Participant, Team, Professional)",
-          shortDescription: "Cloud PLM with rapid deployment",
-          condition: !_hasUsage(['upchain', 'fusion manage', 'plm 360']),
+          text: "Autodesk Vault Connector",
+          description: "Free native integration connecting Vault Professional to Fusion Manage (PLM). Included with Vault Professional 2026.1+. • Bi-directional sync of Items, BOMs, and design representations (PDF, STEP, DXF) • Embedded Fusion Manage panel directly inside Vault client — no context switching • Inventor integration for direct Item sync from design environment • Lifecycle state updates triggered by Fusion Manage change orders • NPI/NPD workflows with phase-gate milestones and task assignments • Supplier collaboration portals for RFQs and document exchange • No custom development or third-party connectors needed • Minutes to set up via ADMS Console.",
+          shortDescription: "Free PDM-to-PLM connector",
+          condition: _hasUsage(['vault']),
           type: "autodesk",
-          price: 1800,
+          price: 0,
           scoreRange: [1, 4] as [number, number]
         }
       ], "PLM")
@@ -1270,6 +1270,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [3, 5] as [number, number]
         },
         {
+          text: "Vault Unlimited Remote Support with Upgrades",
+          description: "Unlimited remote technical support for Vault Professional environments with included version upgrades. • Unlimited support incidents — no per-call fees • Troubleshooting: File check-in/out issues, replication errors, permissions, and connectivity • Configuration assistance: Lifecycle, categories, numbering schemes, and property definitions • Performance optimization: Database tuning, IIS configuration, and file store management • Upgrade planning and execution: Compatibility checks, backup strategy, and staged rollout • Covers Vault Basic, Vault Workgroup, and Vault Professional editions.",
+          shortDescription: "Unlimited Vault support & upgrades",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 3995,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
           text: "GRAITEC ASA Premium Support",
           description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
           shortDescription: "Priority technical support",
@@ -1281,7 +1290,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       ], "Support and Training")
     },
     {
-      title: "Digital Factory",
+      title: "Design Automation",
       recommendations: filterByScore([
         {
           text: "Inventor Innovate",
@@ -1354,8 +1363,35 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "autodesk",
           price: 0,
           scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Ruler by Symetri",
+          description: "CPQ/CTO/ETO design automation platform with first-class Autodesk Inventor integration. • Ruler Config: Web-based rules engine for product configuration with real-time quoting and ERP/CRM integration • Ruler Model: Auto-generates Inventor assemblies, parts, and BOMs from configurator rules — reduces engineering time from weeks to minutes • Ruler Draw: Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation • Up to 90% less programming vs. traditional approaches • Contact Symetri for licensing.",
+          shortDescription: "Sales-to-production design automation",
+          condition: true,
+          type: "product",
+          price: 0,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Strucsoft MWF Pro Metal by GRAITEC",
+          description: "Automated light gauge steel framing plugin for Revit. Generates framing layouts, connections, and shop drawings directly within the Revit environment. Includes automated wall, floor, and roof framing with customizable rules, stud spacing, bridging, and bracing. Produces CNC-ready output for roll-forming machines and panel assembly.",
+          shortDescription: "Automated steel framing for Revit",
+          condition: _hasUsage(['revit', 'advance steel']),
+          type: "product",
+          price: 3900,
+          scoreRange: [1, 4] as [number, number]
+        },
+        {
+          text: "GRAITEC PowerPack for Advance Steel",
+          description: "60+ productivity features extending Advance Steel capabilities for steel detailing and fabrication. • Complex beams, stairs, railings, and handrail tools • Automated connection design and placement • Enhanced numbering and BOM management • CNC export optimization for DSTV/NC1 files • Drawing style automation and batch processing • Clash detection and model validation tools.",
+          shortDescription: "Steel detailing productivity suite",
+          condition: _hasUsage(['advance steel']),
+          type: "product",
+          price: 1500,
+          scoreRange: [1, 4] as [number, number]
         }
-      ], "Digital Factory")
+      ], "Design Automation")
     }
   ];
 
@@ -1613,7 +1649,7 @@ export const generateSuccessOutcomes = (
         });
         break;
 
-      case "Digital Factory":
+      case "Design Automation":
         outcomes.push({
           title: "Design-to-Manufacturing Digital Thread",
           description: "Establish a seamless digital thread from product design through CNC production, connecting CAD/CAM tools, factory layout optimization, and manufacturing execution to eliminate manual handoffs and reduce time-to-production.",
