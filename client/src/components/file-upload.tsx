@@ -48,7 +48,7 @@ export function FileUpload({ onFileUpload, isLoading, companyName = "", onCompan
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="flex flex-col md:flex-row gap-8 items-center md:items-stretch">
+      <div className="flex flex-row gap-8 items-stretch">
         {/* Upload Area */}
         <div className="flex-1 w-full">
           <div
@@ -186,7 +186,7 @@ export function FileUpload({ onFileUpload, isLoading, companyName = "", onCompan
         </div>
 
         {/* Process Steps */}
-        <div className="w-72 mx-auto md:mx-0 shrink-0 bg-card rounded-xl border border-border p-6">
+        <div className="w-72 shrink-0 bg-card rounded-xl border border-border p-6">
           <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
             How It Works
           </h4>
