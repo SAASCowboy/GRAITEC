@@ -186,7 +186,7 @@ export function FileUpload({ onFileUpload, isLoading, companyName = "", onCompan
         </div>
 
         {/* Process Steps */}
-        <div className="lg:w-72 bg-card rounded-xl border border-border p-6">
+        <div className="w-72 mx-auto lg:mx-0 bg-card rounded-xl border border-border p-6">
           <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
             How It Works
           </h4>
