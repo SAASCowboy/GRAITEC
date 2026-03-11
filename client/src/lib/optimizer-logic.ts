@@ -1399,6 +1399,129 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
   return industryMode === 'MFG' ? mfgRecommendations : aecRecommendations;
 };
 
+export interface CatalogItem {
+  text: string;
+  description: string;
+  shortDescription: string;
+  type: string;
+  price: number;
+  sourceCategory: string;
+}
+
+export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode = 'AEC'): CatalogItem[] => {
+  const usageMap = data.usage.totalDaysByProduct;
+  const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
+  const _getUsageLevel = (kw: string[]) => getUsageLevel(usageMap, kw);
+  const _getLowUsage = () => getLowUsageOnComplexProductsCount(data);
+
+  const buildItems = (recs: { text: string; description: string; shortDescription: string; condition: boolean; type: string; price: number; scoreRange: [number, number]; priceTiers?: Record<string, { label: string; price: number }> }[], category: string): CatalogItem[] => {
+    const seen = new Set<string>();
+    return recs.filter(r => {
+      if (seen.has(r.text)) return false;
+      seen.add(r.text);
+      return true;
+    }).map(r => ({
+      text: r.text,
+      description: r.description,
+      shortDescription: r.shortDescription,
+      type: r.type,
+      price: r.price,
+      sourceCategory: category,
+    }));
+  };
+
+  const aecAll: CatalogItem[] = [
+    ...buildItems([
+      { text: "Autodesk Docs Essentials Training", description: "Foundational training for Common Data Environment.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "GRAITEC PowerPack for Revit", description: "100+ productivity features for Revit.", shortDescription: "Revit productivity suite", condition: true, type: "product", price: 1500, scoreRange: [1,5] },
+      { text: "GRAITEC BIM Designers for Revit", description: "Structural steel and concrete detailing for Revit.", shortDescription: "Structural detailing for Revit", condition: true, type: "product", price: 2500, scoreRange: [1,5] },
+      { text: "IDEATE Software Bundle by GRAITEC", description: "Revit productivity tools: BIMLink, Explorer, Sticky, StyleManager.", shortDescription: "Revit data management tools", condition: true, type: "product", price: 1495, scoreRange: [1,5] },
+      { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
+      { text: "Autodesk BIM Collaborate Pro", description: "Cloud worksharing and design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
+      { text: "Autodesk Build", description: "Field management and quality workflows.", shortDescription: "Construction field management", condition: true, type: "autodesk", price: 1680, scoreRange: [1,5] },
+      { text: "Autodesk Navisworks Manage", description: "Clash detection and model coordination.", shortDescription: "Model coordination & clash detection", condition: true, type: "autodesk", price: 2835, scoreRange: [1,5] },
+      { text: "AEC Collection", description: "Architecture, Engineering & Construction Collection.", shortDescription: "Complete AEC software suite", condition: true, type: "autodesk", price: 3675, scoreRange: [1,5] },
+      { text: "Autodesk Takeoff", description: "2D/3D quantification for cost estimation.", shortDescription: "Quantity takeoff & estimation", condition: true, type: "autodesk", price: 1250, scoreRange: [1,5] },
+      { text: "Autodesk InfraWorks", description: "Infrastructure design and visualization.", shortDescription: "Infrastructure planning & design", condition: true, type: "autodesk", price: 2155, scoreRange: [1,5] },
+    ], "Model Management"),
+    ...buildItems([
+      { text: "Navisworks Manage Essentials Training", description: "Model aggregation and clash detection training.", shortDescription: "Foundation for model coordination", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "Autodesk BIM Collaborate Pro Essentials Training", description: "Cloud worksharing and design review training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
+      { text: "ACC Innovate", description: "Full ACC platform implementation.", shortDescription: "Complete ACC deployment", condition: true, type: "service", price: 25000, scoreRange: [1,5] },
+    ], "Collaboration & Coordination"),
+    ...buildItems([
+      { text: "Revit Essentials Training", description: "Foundational Revit BIM training.", shortDescription: "BIM fundamentals training", condition: true, type: "training", price: 8000, scoreRange: [1,5] },
+      { text: "Civil 3D Essentials Training", description: "Infrastructure design fundamentals.", shortDescription: "Civil design fundamentals", condition: true, type: "training", price: 8000, scoreRange: [1,5] },
+      { text: "AutoCAD Essentials Training", description: "Core 2D/3D drafting skills.", shortDescription: "CAD fundamentals training", condition: true, type: "training", price: 5000, scoreRange: [1,5] },
+      { text: "Revit Template Development", description: "Custom Revit project templates.", shortDescription: "Standardized BIM templates", condition: true, type: "service", price: 12000, scoreRange: [1,5] },
+    ], "CAD/BIM Standards"),
+    ...buildItems([
+      { text: "GRAITEC ASA Premium Support", description: "Enhanced technical assistance with priority support.", shortDescription: "Priority technical support", condition: true, type: "service", price: calculateASATieredPrice(data.subscriptions.totalAssets || 10), scoreRange: [1,5] },
+    ], "Support and Training"),
+    ...buildItems([
+      { text: "VDC/BIM Roadmap Workshop", description: "Strategic assessment for BIM implementation.", shortDescription: "BIM strategy & roadmap", condition: true, type: "service", price: 1000, scoreRange: [1,5] },
+    ], "Project Delivery"),
+  ];
+
+  const mfgAll: CatalogItem[] = [
+    ...buildItems([
+      { text: "Vault Professional Up and Ready", description: "Complete Vault implementation service.", shortDescription: "Full PDM deployment", condition: true, type: "service", price: 19500, scoreRange: [1,5] },
+      { text: "Vault Professional Empower Up", description: "Vault optimization for mature environments.", shortDescription: "PDM optimization service", condition: true, type: "service", price: 16500, scoreRange: [1,5] },
+      { text: "Autodesk Vault Professional", description: "Enterprise PDM for manufacturing.", shortDescription: "Enterprise product data management", condition: true, type: "autodesk", price: 870, scoreRange: [1,5] },
+      { text: "GRAITEC PowerPack for Vault", description: "Vault productivity extension.", shortDescription: "Vault workflow automation", condition: true, type: "product", price: 1200, scoreRange: [1,5] },
+      { text: "GRAITEC SyncDrive", description: "Multi-platform file synchronization.", shortDescription: "Multi-platform file sync", condition: true, type: "product", price: 5880, scoreRange: [1,5] },
+      { text: "GRAITEC PowerPack for Plant 3D", description: "Plant 3D workflow automation.", shortDescription: "Plant 3D workflow automation", condition: true, type: "product", price: 980, scoreRange: [1,5] },
+      { text: "Autodesk Docs Essentials Training", description: "CDE training for manufacturing teams.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
+    ], "Data Management"),
+    ...buildItems([
+      { text: "Autodesk Vault Connector", description: "Free PDM-to-PLM connector.", shortDescription: "Free PDM-to-PLM connector", condition: true, type: "autodesk", price: 0, scoreRange: [1,5] },
+      { text: "Vault Professional with Fusion Manage Innovate", description: "PDM to cloud PLM integration.", shortDescription: "PDM to cloud PLM integration", condition: true, type: "service", price: 23500, scoreRange: [1,5] },
+      { text: "Vault Professional with Engineering Change Orders Empower Up", description: "ECO workflow implementation.", shortDescription: "Engineering change management", condition: true, type: "service", price: 9250, scoreRange: [1,5] },
+      { text: "Autodesk Fusion Manage", description: "Cloud PLM platform.", shortDescription: "Cloud-based product lifecycle management", condition: true, type: "autodesk", price: 495, scoreRange: [1,5] },
+    ], "PLM"),
+    ...buildItems([
+      { text: "Navisworks Manage Essentials Training", description: "Model coordination training.", shortDescription: "Foundation for model coordination", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "Autodesk BIM Collaborate Pro Essentials Training", description: "Cloud worksharing training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
+      { text: "Autodesk Navisworks Manage", description: "Clash detection and coordination.", shortDescription: "Model coordination & clash detection", condition: true, type: "autodesk", price: 2835, scoreRange: [1,5] },
+      { text: "Autodesk BIM Collaborate Pro", description: "Cloud design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
+    ], "Collaboration & Coordination"),
+    ...buildItems([
+      { text: "Vault Unlimited Remote Support with Upgrades", description: "Unlimited Vault support & upgrades.", shortDescription: "Unlimited Vault support & upgrades", condition: true, type: "service", price: 3995, scoreRange: [1,5] },
+      { text: "Inventor Professional Essentials Training", description: "Comprehensive Inventor training.", shortDescription: "Complete Inventor training", condition: true, type: "training", price: 8000, scoreRange: [1,5] },
+      { text: "AutoCAD Electrical Essentials Training", description: "Electrical design fundamentals.", shortDescription: "Electrical design fundamentals", condition: true, type: "training", price: 5000, scoreRange: [1,5] },
+      { text: "AutoCAD Electrical Up and Ready", description: "Complete electrical design deployment.", shortDescription: "Complete electrical design deployment", condition: true, type: "service", price: 7500, scoreRange: [1,5] },
+      { text: "AutoCAD Electrical Empower Up", description: "Electrical workflow optimization.", shortDescription: "Optimize electrical workflows", condition: true, type: "service", price: 12000, scoreRange: [1,5] },
+      { text: "AutoCAD Electrical Innovate", description: "End-to-end electrical implementation.", shortDescription: "Complete electrical design implementation", condition: true, type: "service", price: 37000, scoreRange: [1,5] },
+      { text: "Vault Professional with Data Standard Empower Up", description: "Vault Data Standard customization.", shortDescription: "Vault Data Standard customization", condition: true, type: "service", price: 12250, scoreRange: [1,5] },
+      { text: "Vault Professional with Custom Objects Empower Up", description: "Custom Vault object management.", shortDescription: "Custom Vault object management", condition: true, type: "service", price: 13000, scoreRange: [1,5] },
+      { text: "Vault Professional with Data Standard and Data Loading Services Empower Up", description: "Data Standard + data migration.", shortDescription: "Data Standard + data migration", condition: true, type: "service", price: 23000, scoreRange: [1,5] },
+      { text: "Vault Multi Step Upgrade", description: "Multi-version Vault upgrade.", shortDescription: "Multi-version Vault upgrade", condition: true, type: "service", price: 6250, scoreRange: [1,5] },
+      { text: "Vault Professional with Autodesk Construction Cloud Innovate", description: "Vault to ACC integration.", shortDescription: "Vault to ACC integration", condition: true, type: "service", price: 9500, scoreRange: [1,5] },
+      { text: "Vault Health Check", description: "Comprehensive Vault environment audit.", shortDescription: "Vault environment audit", condition: true, type: "service", price: 3750, scoreRange: [1,5] },
+      { text: "Vault One Step Upgrade", description: "Managed Vault upgrade.", shortDescription: "Managed Vault upgrade", condition: true, type: "service", price: 2250, scoreRange: [1,5] },
+      { text: "Plant 3D User Essentials Training", description: "Plant design fundamentals.", shortDescription: "Plant design fundamentals", condition: true, type: "training", price: 9000, scoreRange: [1,5] },
+      { text: "Plant 3D with BIM Collaborate Pro Up and Ready", description: "Cloud plant design deployment.", shortDescription: "Cloud plant design deployment", condition: true, type: "service", price: 11000, scoreRange: [1,5] },
+      { text: "Plant Roadmap Workshop", description: "Plant engineering strategy.", shortDescription: "Plant engineering strategy", condition: true, type: "service", price: 1000, scoreRange: [1,5] },
+      { text: "GRAITEC ASA Premium Support", description: "Enhanced technical assistance with priority support.", shortDescription: "Priority technical support", condition: true, type: "service", price: calculateASATieredPrice(data.subscriptions.totalAssets || 10), scoreRange: [1,5] },
+    ], "Support and Training"),
+    ...buildItems([
+      { text: "Ruler by Symetri", description: "CPQ/CTO/ETO design automation platform.", shortDescription: "Sales-to-production design automation", condition: true, type: "product", price: 0, scoreRange: [1,5] },
+      { text: "Strucsoft MWF Pro Metal by GRAITEC", description: "Automated steel framing for Revit.", shortDescription: "Automated steel framing for Revit", condition: true, type: "product", price: 3900, scoreRange: [1,5] },
+      { text: "GRAITEC PowerPack for Advance Steel", description: "60+ productivity features for steel detailing.", shortDescription: "Steel detailing productivity suite", condition: true, type: "product", price: 1500, scoreRange: [1,5] },
+      { text: "Inventor Innovate", description: "Full Inventor implementation package.", shortDescription: "Full Inventor implementation package", condition: true, type: "service", price: 23500, scoreRange: [1,5] },
+      { text: "GRAITEC Advance Workshop", description: "Fabrication MES platform.", shortDescription: "Fabrication MES platform", condition: true, type: "product", price: 5500, scoreRange: [1,5] },
+      { text: "GRAITEC CMS", description: "CAD-to-CNC file conversion.", shortDescription: "CAD-to-CNC file conversion", condition: true, type: "product", price: 2400, scoreRange: [1,5] },
+      { text: "Autodesk Fusion 360", description: "Integrated CAD/CAM/CAE platform.", shortDescription: "Integrated CAD/CAM/CAE platform", condition: true, type: "autodesk", price: 680, scoreRange: [1,5] },
+      { text: "PDMC Collection", description: "Product Design & Manufacturing Collection.", shortDescription: "Complete manufacturing software suite", condition: true, type: "autodesk", price: 3375, scoreRange: [1,5] },
+      { text: "Autodesk PowerMill", description: "Advanced 5-axis CNC programming.", shortDescription: "Advanced 5-axis CNC programming", condition: true, type: "autodesk", price: 7760, scoreRange: [1,5] },
+      { text: "Autodesk FlexSim", description: "Factory simulation & digital twin.", shortDescription: "Factory simulation & digital twin", condition: true, type: "autodesk", price: 0, scoreRange: [1,5] },
+    ], "Design Automation"),
+  ];
+
+  return industryMode === 'MFG' ? mfgAll : aecAll;
+};
+
 export interface SuccessOutcome {
   title: string;
   description: string;

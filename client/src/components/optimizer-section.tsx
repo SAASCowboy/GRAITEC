@@ -1,3 +1,4 @@
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,10 +15,13 @@ import {
   GraduationCap,
   ChevronDown,
   UserCheck,
-  ExternalLink
+  ExternalLink,
+  Search,
+  Plus,
+  X
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getUniqueUserCount, PRODUCT_USER_MAPPING, calculateASATieredPrice, getFullCatalog, type IndustryMode, type CatalogItem, getCategoriesForMode } from "@/lib/optimizer-logic";
 import { HardDrive, GitBranch, Factory } from "lucide-react";
 
 const AEC_CATEGORIES = [
@@ -50,6 +54,15 @@ const AUTODESK_PRODUCT_URLS: Record<string, string> = {
   "Autodesk Build Unlimited": "https://construction.autodesk.com/products/autodesk-build/"
 };
 
+export interface CustomScorecardItem {
+  text: string;
+  description: string;
+  shortDescription: string;
+  type: string;
+  price: number;
+  targetCategory: string;
+}
+
 interface OptimizerSectionProps {
   data: AnalysisResult;
   selectedServices: Set<string>;
@@ -67,11 +80,66 @@ interface OptimizerSectionProps {
   industryMode: IndustryMode;
   productTiers: Record<string, string>;
   onProductTiersChange: (tiers: Record<string, string>) => void;
+  customItems: CustomScorecardItem[];
+  onCustomItemsChange: (items: CustomScorecardItem[]) => void;
 }
 
-export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode, productTiers, onProductTiersChange }: OptimizerSectionProps) {
+export function OptimizerSection({ data, selectedServices, onSelectionChange, seatCounts, onSeatCountsChange, userScores, onUserScoresChange, touchedSliders, onTouchedSlidersChange, focusAreas, onFocusAreasChange, isOpen, onOpenChange, industryMode, productTiers, onProductTiersChange, customItems, onCustomItemsChange }: OptimizerSectionProps) {
   const CATEGORIES = industryMode === 'AEC' ? AEC_CATEGORIES : MFG_CATEGORIES;
   const recommendations = getOptimizerRecommendations(data, userScores, industryMode);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [addingToCategory, setAddingToCategory] = useState<string | null>(null);
+  const [pendingItem, setPendingItem] = useState<CatalogItem | null>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const catalog = useMemo(() => getFullCatalog(data, industryMode), [data, industryMode]);
+
+  const searchResults = useMemo(() => {
+    if (searchQuery.length < 2) return [];
+    const q = searchQuery.toLowerCase();
+    return catalog.filter(item => 
+      item.text.toLowerCase().includes(q) || 
+      item.shortDescription.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q)
+    ).slice(0, 8);
+  }, [searchQuery, catalog]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSearchResults(false);
+        setAddingToCategory(null);
+        setPendingItem(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleAddToCategory = (item: CatalogItem, category: string) => {
+    const alreadyAdded = customItems.some(ci => ci.text === item.text && ci.targetCategory === category);
+    if (!alreadyAdded) {
+      onCustomItemsChange([...customItems, {
+        text: item.text,
+        description: item.description,
+        shortDescription: item.shortDescription,
+        type: item.type,
+        price: item.price,
+        targetCategory: category,
+      }]);
+    }
+    setSearchQuery("");
+    setShowSearchResults(false);
+    setAddingToCategory(null);
+    setPendingItem(null);
+  };
+
+  const handleRemoveCustomItem = (text: string, category: string) => {
+    onCustomItemsChange(customItems.filter(ci => !(ci.text === text && ci.targetCategory === category)));
+    const newSelected = new Set(selectedServices);
+    newSelected.delete(text);
+    onSelectionChange(newSelected);
+  };
 
   // Helper to get unique user count and product abbreviation
   const getProductUserInfo = (productName: string): { count: number, abbrev: string } | null => {
@@ -197,6 +265,108 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Catalog Search */}
+      <div ref={searchRef} className="relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Search className="h-4 w-4 text-slate-400 shrink-0" />
+          <input
+            type="text"
+            placeholder="Search GRAITEC PSO services, IP products, or Autodesk solutions to add to a scorecard..."
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setShowSearchResults(true); setAddingToCategory(null); setPendingItem(null); }}
+            onFocus={() => setShowSearchResults(true)}
+            className="w-full text-sm text-slate-700 placeholder:text-slate-400 outline-none bg-transparent"
+            data-testid="input-catalog-search"
+          />
+          {searchQuery && (
+            <button onClick={() => { setSearchQuery(""); setShowSearchResults(false); setAddingToCategory(null); setPendingItem(null); }} className="text-slate-400 hover:text-slate-600" data-testid="button-clear-search">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        {showSearchResults && searchQuery.length >= 2 && (
+          <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
+            {searchResults.length === 0 ? (
+              <div className="p-3 text-sm text-slate-500 italic">No matching services or products found.</div>
+            ) : (
+              searchResults.map((item, idx) => (
+                <div key={idx} className="border-b border-slate-100 last:border-b-0">
+                  {addingToCategory !== null && pendingItem?.text === item.text ? (
+                    <div className="p-3 bg-slate-50">
+                      <p className="text-xs font-medium text-slate-700 mb-2">Add "{item.text}" to which scorecard?</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CATEGORIES.map(({ key }) => (
+                          <button
+                            key={key}
+                            onClick={() => handleAddToCategory(item, key)}
+                            className="text-[10px] px-2.5 py-1.5 rounded-md bg-[#1E0F69] text-white hover:bg-[#1E0F69]/80 transition-colors"
+                            data-testid={`button-add-to-${key.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            {key}
+                          </button>
+                        ))}
+                        <button
+                          onClick={() => { setAddingToCategory(null); setPendingItem(null); }}
+                          className="text-[10px] px-2.5 py-1.5 rounded-md bg-slate-200 text-slate-600 hover:bg-slate-300 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className="p-3 hover:bg-slate-50 cursor-pointer flex items-start gap-3 transition-colors"
+                      onClick={() => { setPendingItem(item); setAddingToCategory(item.sourceCategory); }}
+                      data-testid={`search-result-${idx}`}
+                    >
+                      <div className="shrink-0 mt-0.5">
+                        {item.type === 'autodesk' ? (
+                          <div className="w-5 h-5 bg-gradient-to-br from-[#0696D7] to-[#5BC3F5] rounded-sm flex items-center justify-center">
+                            <span className="text-white text-[8px] font-bold">A</span>
+                          </div>
+                        ) : item.type === 'service' ? (
+                          <CheckCircle2 className="h-5 w-5 text-blue-500" />
+                        ) : item.type === 'training' ? (
+                          <GraduationCap className="h-5 w-5 text-purple-500" />
+                        ) : (
+                          <AlertCircle className="h-5 w-5 text-amber-500" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-slate-800 truncate">{item.text}</span>
+                          <Badge variant="outline" className="text-[9px] shrink-0 px-1.5 py-0">
+                            {item.type === 'autodesk' ? 'Autodesk' : item.type === 'service' ? 'PSO' : item.type === 'training' ? 'Training' : 'Product'}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] text-slate-500 truncate">{item.shortDescription}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-[10px] font-mono text-emerald-600">${item.price.toLocaleString()}</span>
+                          <span className="text-[10px] text-slate-400">from {item.sourceCategory}</span>
+                        </div>
+                      </div>
+                      <Plus className="h-4 w-4 text-slate-400 shrink-0 mt-1" />
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+        {customItems.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-100">
+            {customItems.map((ci, idx) => (
+              <span key={idx} className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full bg-[#EB9105]/10 text-[#EB9105] border border-[#EB9105]/20">
+                {ci.text} → {ci.targetCategory}
+                <button onClick={() => handleRemoveCustomItem(ci.text, ci.targetCategory)} className="hover:text-red-500 transition-colors" data-testid={`button-remove-custom-${idx}`}>
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
@@ -416,6 +586,44 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                   ) : (
                     <div className="text-xs text-muted-foreground italic">No specific recommendations found.</div>
                   )}
+                  {customItems.filter(ci => ci.targetCategory === section.title).map((ci, ci_idx) => (
+                    <div key={`custom-${ci_idx}`} className="flex flex-col gap-1 text-sm group cursor-pointer border-t border-dashed border-[#EB9105]/30 pt-2" onClick={() => toggleService(ci.text, ci.price)}>
+                      <div className="flex items-start gap-2">
+                        <div className="mt-0.5" onClick={(e) => e.stopPropagation()}>
+                          <Checkbox 
+                            checked={selectedServices.has(ci.text)}
+                            onCheckedChange={() => toggleService(ci.text, ci.price)}
+                            className="border-[#EB9105] data-[state=checked]:bg-[#EB9105] data-[state=checked]:border-[#EB9105] h-4 w-4"
+                          />
+                        </div>
+                        {ci.type === 'autodesk' ? (
+                          <div className="mt-0.5 shrink-0 w-4 h-4 bg-gradient-to-br from-[#0696D7] to-[#5BC3F5] rounded-sm flex items-center justify-center">
+                            <span className="text-white text-[8px] font-bold">A</span>
+                          </div>
+                        ) : ci.type === 'service' ? (
+                          <CheckCircle2 className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                        ) : ci.type === 'training' ? (
+                          <GraduationCap className="h-4 w-4 text-purple-500 mt-0.5 shrink-0" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
+                        )}
+                        <span className="text-xs leading-tight text-slate-700 group-hover:text-emerald-600 transition-colors flex-1">{ci.text}</span>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleRemoveCustomItem(ci.text, ci.targetCategory); }}
+                          className="text-slate-400 hover:text-red-500 shrink-0"
+                          data-testid={`button-remove-scorecard-item-${ci_idx}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="pl-6 ml-0.5">
+                        <p className="text-[10px] mb-1 leading-tight text-[#EB9105]">{ci.shortDescription}</p>
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${ci.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
+                          ${ci.price.toLocaleString()}{ci.type === 'autodesk' ? '/yr' : ''}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>

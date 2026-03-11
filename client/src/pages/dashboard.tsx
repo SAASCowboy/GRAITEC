@@ -4,7 +4,7 @@ import { StatsCards } from "@/components/stats-cards";
 import { UsageCharts } from "@/components/usage-charts";
 import { FlexCandidates } from "@/components/flex-candidates";
 import { SubscriptionList } from "@/components/subscription-list";
-import { OptimizerSection } from "@/components/optimizer-section";
+import { OptimizerSection, type CustomScorecardItem } from "@/components/optimizer-section";
 import { ReportView } from "@/components/report-view";
 import { SuccessPlanView } from "@/components/success-plan-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
@@ -53,6 +53,7 @@ export default function Dashboard() {
   const [productTiers, setProductTiers] = useState<Record<string, string>>({
     "IDEATE Software Bundle by GRAITEC": "5-seat"
   });
+  const [customItems, setCustomItems] = useState<CustomScorecardItem[]>([]);
   const [outcomeStatement, setOutcomeStatement] = useState<string>("");
   const [focusSubAreas, setFocusSubAreas] = useState<Set<string>>(new Set());
   const [generatedMetrics, setGeneratedMetrics] = useState<{metric: string; target: string}[]>([]);
@@ -302,9 +303,20 @@ export default function Dashboard() {
             }
         });
     });
+
+    customItems.forEach(ci => {
+      if (selectedServices.has(ci.text)) {
+        if (ci.type === 'autodesk' || ci.type === 'product') {
+          const seats = seatCounts[ci.text] || 1;
+          total += ci.price * seats;
+        } else {
+          total += ci.price;
+        }
+      }
+    });
     
     setServicesCost(total);
-  }, [data, selectedServices, seatCounts, userScores, industryMode, productTiers]);
+  }, [data, selectedServices, seatCounts, userScores, industryMode, productTiers, customItems]);
 
   // Calculate filtered total assets
   const filteredTotalAssets = useMemo(() => {
@@ -501,6 +513,8 @@ export default function Dashboard() {
                         industryMode={industryMode}
                         productTiers={productTiers}
                         onProductTiersChange={setProductTiers}
+                        customItems={customItems}
+                        onCustomItemsChange={setCustomItems}
                     />
                     </div>
                 </>
