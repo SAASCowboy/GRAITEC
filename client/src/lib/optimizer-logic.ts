@@ -936,6 +936,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "PLM",
       recommendations: filterByScore([
         {
+          text: "Autodesk Vault Connector",
+          description: "Free native integration connecting Vault Professional to Fusion Manage (PLM). Included with Vault Professional 2026.1+. • Bi-directional sync of Items, BOMs, and design representations (PDF, STEP, DXF) • Embedded Fusion Manage panel directly inside Vault client — no context switching • Inventor integration for direct Item sync from design environment • Lifecycle state updates triggered by Fusion Manage change orders • NPI/NPD workflows with phase-gate milestones and task assignments • Supplier collaboration portals for RFQs and document exchange • No custom development or third-party connectors needed • Minutes to set up via ADMS Console.",
+          shortDescription: "Free PDM-to-PLM connector",
+          condition: true,
+          type: "autodesk",
+          price: 0,
+          scoreRange: [1, 5] as [number, number]
+        },
+        {
           text: "Vault Professional with Fusion Manage Innovate",
           description: "Strategic integration connecting PDM to cloud PLM for extended enterprise. • Architecture Design: Define data flow between desktop PDM and cloud PLM • Connector Configuration: Set up bi-directional sync of items and BOMs • Workspace Design: Create Fusion Manage workspaces for change, quality, and supplier management • Process Mapping: Align Vault lifecycle to Fusion Manage workflows • User Training: Role-based training for engineering, purchasing, and management • Change Management: Implement org-change approach for PLM adoption • Ongoing Support: 90-day hypercare period post go-live • 40% reduction in ECO cycle time",
           shortDescription: "PDM to cloud PLM integration",
@@ -960,15 +969,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           condition: !_hasUsage(['fusion manage', 'plm 360']),
           type: "autodesk",
           price: 495,
-          scoreRange: [1, 4] as [number, number]
-        },
-        {
-          text: "Autodesk Vault Connector",
-          description: "Free native integration connecting Vault Professional to Fusion Manage (PLM). Included with Vault Professional 2026.1+. • Bi-directional sync of Items, BOMs, and design representations (PDF, STEP, DXF) • Embedded Fusion Manage panel directly inside Vault client — no context switching • Inventor integration for direct Item sync from design environment • Lifecycle state updates triggered by Fusion Manage change orders • NPI/NPD workflows with phase-gate milestones and task assignments • Supplier collaboration portals for RFQs and document exchange • No custom development or third-party connectors needed • Minutes to set up via ADMS Console.",
-          shortDescription: "Free PDM-to-PLM connector",
-          condition: _hasUsage(['vault']),
-          type: "autodesk",
-          price: 0,
           scoreRange: [1, 4] as [number, number]
         }
       ], "PLM")
@@ -1044,6 +1044,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
     {
       title: "Support and Training",
       recommendations: filterByScore([
+        {
+          text: "Vault Unlimited Remote Support with Upgrades",
+          description: "Unlimited remote technical support for Vault Professional environments with included version upgrades. • Unlimited support incidents — no per-call fees • Troubleshooting: File check-in/out issues, replication errors, permissions, and connectivity • Configuration assistance: Lifecycle, categories, numbering schemes, and property definitions • Performance optimization: Database tuning, IIS configuration, and file store management • Upgrade planning and execution: Compatibility checks, backup strategy, and staged rollout • Covers Vault Basic, Vault Workgroup, and Vault Professional editions.",
+          shortDescription: "Unlimited Vault support & upgrades",
+          condition: true,
+          type: "service",
+          price: 3995,
+          scoreRange: [1, 5] as [number, number]
+        },
         {
           text: "Inventor Professional Essentials Training",
           description: "Comprehensive training on parametric modeling and manufacturing workflows. • Part Modeling: Sketching, features, parameters, and design intent • Assembly Design: Constraints, joints, frame generator, and content center • Sheet Metal: Unfold, flat patterns, corner relief, and bend tables • Drawings: Views, dimensions, annotations, and revision management • iLogic: Rule-based design automation and configuration • Stress Analysis: Built-in FEA for design validation • Export Formats: STEP, IGES, DWG, and neutral format best practices • Hands-on exercises with real manufacturing scenarios",
@@ -1268,15 +1277,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "service",
           price: 1000,
           scoreRange: [3, 5] as [number, number]
-        },
-        {
-          text: "Vault Unlimited Remote Support with Upgrades",
-          description: "Unlimited remote technical support for Vault Professional environments with included version upgrades. • Unlimited support incidents — no per-call fees • Troubleshooting: File check-in/out issues, replication errors, permissions, and connectivity • Configuration assistance: Lifecycle, categories, numbering schemes, and property definitions • Performance optimization: Database tuning, IIS configuration, and file store management • Upgrade planning and execution: Compatibility checks, backup strategy, and staged rollout • Covers Vault Basic, Vault Workgroup, and Vault Professional editions.",
-          shortDescription: "Unlimited Vault support & upgrades",
-          condition: _hasUsage(['vault']),
-          type: "service",
-          price: 3995,
-          scoreRange: [1, 5] as [number, number]
         },
         {
           text: "GRAITEC ASA Premium Support",
