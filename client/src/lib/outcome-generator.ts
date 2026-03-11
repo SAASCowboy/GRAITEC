@@ -185,7 +185,7 @@ const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; ac
     improvement: '100%', 
     action: 'native Vault-to-Fusion Manage integration' 
   },
-  'Ruler by Symetri': { 
+  'Ruler (CPQ Hub)': { 
     metric: 'engineering configuration time', 
     improvement: '90%', 
     action: 'rules-based design automation with Inventor' 

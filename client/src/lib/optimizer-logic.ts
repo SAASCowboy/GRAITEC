@@ -1293,9 +1293,9 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "Design Automation",
       recommendations: filterByScore([
         {
-          text: "Ruler by Symetri",
-          description: "CPQ/CTO/ETO design automation platform with first-class Autodesk Inventor integration. • Ruler Config: Web-based rules engine for product configuration with real-time quoting and ERP/CRM integration • Ruler Model: Auto-generates Inventor assemblies, parts, and BOMs from configurator rules — reduces engineering time from weeks to minutes • Ruler Draw: Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation • Up to 90% less programming vs. traditional approaches • Contact Symetri for licensing.",
-          shortDescription: "Sales-to-production design automation",
+          text: "Ruler (CPQ Hub)",
+          description: "Your front-end logic engine. It converts complex technical specs into 'sales language,' enabling rule-based quoting and instant 3D engineering outputs. • Syncs BOMs directly to your ERP/PDM • Ensures the digital thread begins at the first customer touchpoint • Web-based rules engine for product configuration with real-time quoting • Auto-generates Inventor assemblies, parts, and BOMs from configurator rules • Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation.",
+          shortDescription: "Rule-based quoting and instant 3D engineering outputs",
           condition: true,
           type: "product",
           price: 0,
@@ -1506,7 +1506,7 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "GRAITEC ASA Premium Support", description: "Enhanced technical assistance with priority support.", shortDescription: "Priority technical support", condition: true, type: "service", price: calculateASATieredPrice(data.subscriptions.totalAssets || 10), scoreRange: [1,5] },
     ], "Support and Training"),
     ...buildItems([
-      { text: "Ruler by Symetri", description: "CPQ/CTO/ETO design automation platform.", shortDescription: "Sales-to-production design automation", condition: true, type: "product", price: 0, scoreRange: [1,5] },
+      { text: "Ruler (CPQ Hub)", description: "Front-end logic engine converting complex specs into sales language with rule-based quoting.", shortDescription: "Rule-based quoting and instant 3D engineering outputs", condition: true, type: "product", price: 0, scoreRange: [1,5] },
       { text: "Strucsoft MWF Pro Metal by GRAITEC", description: "Automated steel framing for Revit.", shortDescription: "Automated steel framing for Revit", condition: true, type: "product", price: 3900, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Advance Steel", description: "60+ productivity features for steel detailing.", shortDescription: "Steel detailing productivity suite", condition: true, type: "product", price: 1500, scoreRange: [1,5] },
       { text: "Inventor Innovate", description: "Full Inventor implementation package.", shortDescription: "Full Inventor implementation package", condition: true, type: "service", price: 23500, scoreRange: [1,5] },
