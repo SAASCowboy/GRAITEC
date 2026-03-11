@@ -1293,24 +1293,6 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "Design Automation",
       recommendations: filterByScore([
         {
-          text: "Inventor Innovate",
-          description: "Comprehensive design-to-manufacturing transformation package. Includes discovery of current standards, Inventor Essentials/Intermediate/Productivity Training, configuration assistance, and pilot project support. Jump-starts your Autodesk Inventor implementation with expert-led training and workflow optimization covering parametric modeling, iLogic automation, and frame/routing design.",
-          shortDescription: "Full Inventor implementation package",
-          condition: _hasUsage(['inventor']) && !_hasUsage(['factory design']),
-          type: "service",
-          price: 23500,
-          scoreRange: [1, 3] as [number, number]
-        },
-        {
-          text: "AutoCAD Electrical Innovate",
-          description: "End-to-end AutoCAD Electrical implementation for factory automation design. Includes AutoCAD Basics for Electrical Training, Essentials/Intermediate/Productivity Training, configuration assistance, and template development. Covers schematic design, panel layout, PLC I/O, wire numbering, and report generation for complete electrical control system documentation.",
-          shortDescription: "Complete electrical design implementation",
-          condition: _hasUsage(['autocad electrical', 'electrical']),
-          type: "service",
-          price: 37000,
-          scoreRange: [1, 2] as [number, number]
-        },
-        {
           text: "Ruler by Symetri",
           description: "CPQ/CTO/ETO design automation platform with first-class Autodesk Inventor integration. • Ruler Config: Web-based rules engine for product configuration with real-time quoting and ERP/CRM integration • Ruler Model: Auto-generates Inventor assemblies, parts, and BOMs from configurator rules — reduces engineering time from weeks to minutes • Ruler Draw: Automated production drawings and sales documentation without API programming • Integrates with Autodesk Vault for PDM workflows and Design Automation API for cloud-based model generation • Up to 90% less programming vs. traditional approaches • Contact Symetri for licensing.",
           shortDescription: "Sales-to-production design automation",
@@ -1336,6 +1318,24 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           type: "product",
           price: 1500,
           scoreRange: [1, 5] as [number, number]
+        },
+        {
+          text: "Inventor Innovate",
+          description: "Comprehensive design-to-manufacturing transformation package. Includes discovery of current standards, Inventor Essentials/Intermediate/Productivity Training, configuration assistance, and pilot project support. Jump-starts your Autodesk Inventor implementation with expert-led training and workflow optimization covering parametric modeling, iLogic automation, and frame/routing design.",
+          shortDescription: "Full Inventor implementation package",
+          condition: _hasUsage(['inventor']) && !_hasUsage(['factory design']),
+          type: "service",
+          price: 23500,
+          scoreRange: [1, 3] as [number, number]
+        },
+        {
+          text: "AutoCAD Electrical Innovate",
+          description: "End-to-end AutoCAD Electrical implementation for factory automation design. Includes AutoCAD Basics for Electrical Training, Essentials/Intermediate/Productivity Training, configuration assistance, and template development. Covers schematic design, panel layout, PLC I/O, wire numbering, and report generation for complete electrical control system documentation.",
+          shortDescription: "Complete electrical design implementation",
+          condition: _hasUsage(['autocad electrical', 'electrical']),
+          type: "service",
+          price: 37000,
+          scoreRange: [1, 2] as [number, number]
         },
         {
           text: "GRAITEC Advance Workshop",
