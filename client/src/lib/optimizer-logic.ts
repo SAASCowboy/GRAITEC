@@ -299,12 +299,12 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       if ((hasCAM || hasFactoryDesign) && hasInventorDF && hasFusion) {
           score = 5;
           const camDays = _getDays(['powermill', 'hsmworks', 'hsm', 'cam', 'fusion', 'fusion 360']);
-          rationale = `**Advanced digital factory ecosystem** detected with **${camDays} days** of integrated CAD/CAM usage. Your team leverages **end-to-end design-to-manufacturing workflows** with CNC programming, factory layout optimization, and cloud-connected collaboration. This mature digital thread connects design intent directly to production equipment.`;
+          rationale = `**Advanced design automation ecosystem** detected with **${camDays} days** of integrated CAD/CAM usage. Your team leverages **end-to-end design-to-manufacturing workflows** with CNC programming, factory layout optimization, and cloud-connected collaboration. This mature digital thread connects design intent directly to production equipment.`;
       }
       else if (hasInventorDF && (hasFusion || hasCAM)) {
           score = 4;
           const totalDays = _getDays(['inventor', 'fusion', 'fusion 360', 'powermill', 'hsmworks', 'hsm', 'cam']);
-          rationale = `**Strong design-to-manufacturing capability** with **${totalDays} days** of usage. Your team has established **solid 3D design workflows** with CAM integration. Adding **Factory Design Utilities** for layout optimization and **GRAITEC CMS** for direct CAD-to-CNC output would complete your digital factory transformation.`;
+          rationale = `**Strong design-to-manufacturing capability** with **${totalDays} days** of usage. Your team has established **solid 3D design workflows** with CAM integration. Adding **Factory Design Utilities** for layout optimization and **GRAITEC CMS** for direct CAD-to-CNC output would complete your design automation transformation.`;
       }
       else if (hasInventorDF || hasFusion) {
           score = 3;
@@ -318,11 +318,11 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       else if (hasElectrical) {
           score = 2;
           const elecDays = _getDays(['autocad electrical', 'electrical']);
-          rationale = `**Electrical design capability** detected (**${elecDays} days**) but **no 3D mechanical design or CAM tools** are in use. The digital factory requires integrated mechanical and electrical design workflows to connect design intent to production equipment.`;
+          rationale = `**Electrical design capability** detected (**${elecDays} days**) but **no 3D mechanical design or CAM tools** are in use. Design automation requires integrated mechanical and electrical design workflows to connect design intent to production equipment.`;
       }
       else {
           score = 1;
-          rationale = "**No digital factory tools** detected. Manufacturing workflows likely rely on **manual processes** for design-to-production handoff, CNC programming, and factory planning. Implementing integrated CAD/CAM tools and a Manufacturing Execution System would dramatically improve throughput and reduce errors.";
+          rationale = "**No design automation tools** detected. Manufacturing workflows likely rely on **manual processes** for design-to-production handoff, CNC programming, and factory planning. Implementing integrated CAD/CAM tools and a Manufacturing Execution System would dramatically improve throughput and reduce errors.";
       }
       break;
 
