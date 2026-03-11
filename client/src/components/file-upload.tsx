@@ -48,9 +48,9 @@ export function FileUpload({ onFileUpload, isLoading, companyName = "", onCompan
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="flex flex-col lg:flex-row gap-8 items-stretch">
+      <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-stretch">
         {/* Upload Area */}
-        <div className="flex-1">
+        <div className="flex-1 w-full">
           <div
             {...getRootProps()}
             className={cn(
