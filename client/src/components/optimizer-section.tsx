@@ -226,47 +226,6 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
 
       {isOpen && (
       <>
-      {/* Self-Assessment Sliders */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-[#1E0F69]" />
-            <h3 className="text-lg font-semibold text-[#1E0F69]">Self-Assessment</h3>
-            <span className="text-sm text-slate-500">(2x weight)</span>
-          </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-            <span><strong className="text-slate-700">1-2</strong> Needs Attention</span>
-            <span><strong className="text-slate-700">2-3</strong> Opportunity</span>
-            <span><strong className="text-slate-700">3-4</strong> Developing</span>
-            <span><strong className="text-slate-700">4-5</strong> Optimized</span>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-3">
-          {CATEGORIES.map(({ key, icon: CatIcon }) => (
-            <div key={key} className="space-y-1">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <CatIcon className="h-3.5 w-3.5 text-slate-500" />
-                  <span className="text-xs font-medium text-slate-700 truncate" title={key}>
-                    {key.length > 20 ? key.substring(0, 20) + '...' : key}
-                  </span>
-                </div>
-                <span className="text-sm font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
-              </div>
-              <Slider
-                value={[userScores[key]]}
-                min={1}
-                max={5}
-                step={1}
-                onValueChange={(v) => handleUserScoreChange(key, v)}
-                colorVariant={getSliderColor(userScores[key], touchedSliders.has(key))}
-                className="w-full"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Catalog Search */}
       <div ref={searchRef} className="relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
         <div className="flex items-center gap-2">
@@ -367,6 +326,47 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
             ))}
           </div>
         )}
+      </div>
+
+      {/* Self-Assessment Sliders */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-2">
+            <UserCheck className="h-5 w-5 text-[#1E0F69]" />
+            <h3 className="text-lg font-semibold text-[#1E0F69]">Self-Assessment</h3>
+            <span className="text-sm text-slate-500">(2x weight)</span>
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span><strong className="text-slate-700">1-2</strong> Needs Attention</span>
+            <span><strong className="text-slate-700">2-3</strong> Opportunity</span>
+            <span><strong className="text-slate-700">3-4</strong> Developing</span>
+            <span><strong className="text-slate-700">4-5</strong> Optimized</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-3">
+          {CATEGORIES.map(({ key, icon: CatIcon }) => (
+            <div key={key} className="space-y-1">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <CatIcon className="h-3.5 w-3.5 text-slate-500" />
+                  <span className="text-xs font-medium text-slate-700 truncate" title={key}>
+                    {key.length > 20 ? key.substring(0, 20) + '...' : key}
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-[#1E0F69] tabular-nums">{userScores[key]}</span>
+              </div>
+              <Slider
+                value={[userScores[key]]}
+                min={1}
+                max={5}
+                step={1}
+                onValueChange={(v) => handleUserScoreChange(key, v)}
+                colorVariant={getSliderColor(userScores[key], touchedSliders.has(key))}
+                className="w-full"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
