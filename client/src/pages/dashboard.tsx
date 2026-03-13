@@ -34,6 +34,7 @@ export default function Dashboard() {
     pricePerSeat: number;
   }>({ subscription: "AutoCAD", seats: 0, pricePerSeat: 0 });
   const [m2sAssignments, setM2sAssignments] = useState<Map<string, number>>(new Map());
+  const [filteredFlexSavings, setFilteredFlexSavings] = useState<number | null>(null);
   const [userScores, setUserScores] = useState<Record<string, number>>({
     // AEC categories
     "Model Management": 1,
@@ -470,7 +471,7 @@ export default function Dashboard() {
                         totalUsageDays: effectiveData!.usage.totalUsageDays,
                         totalUsers: effectiveData!.users.totalUsers,
                         flexCandidatesCount: displayedFlexCount,
-                        optimizedBudget: optimizedBudget,
+                        optimizedBudget: filteredFlexSavings !== null ? filteredFlexSavings : optimizedBudget,
                         serviceCost: servicesCost
                     }}
                     industryMode={industryMode}
@@ -493,6 +494,7 @@ export default function Dashboard() {
                         m2sConfig={m2sConfig}
                         onM2sConfigChange={setM2sConfig}
                         onM2sAssignmentsChange={setM2sAssignments}
+                        onFilteredSavingsChange={setFilteredFlexSavings}
                         totalAssets={filteredTotalAssets}
                         usageByUserProduct={effectiveData!.usage.totalDaysByUserProduct}
                     />
@@ -527,7 +529,7 @@ export default function Dashboard() {
                     outcomeStatement={outcomeStatement}
                     onOutcomeStatementChange={setOutcomeStatement}
                     focusAreas={focusAreas}
-                    flexSavings={optimizedBudget}
+                    flexSavings={filteredFlexSavings !== null ? filteredFlexSavings : optimizedBudget}
                     touchedSliders={touchedSliders}
                     focusSubAreas={focusSubAreas}
                     onFocusSubAreasChange={setFocusSubAreas}
@@ -547,7 +549,7 @@ export default function Dashboard() {
                     data={data} 
                     selectedServices={selectedServices} 
                     servicesCost={servicesCost}
-                    flexSavings={optimizedBudget}
+                    flexSavings={filteredFlexSavings !== null ? filteredFlexSavings : optimizedBudget}
                     selectedCandidates={selectedCandidates}
                     userScores={userScores}
                     outcomeStatement={outcomeStatement}

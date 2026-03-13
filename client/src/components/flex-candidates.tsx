@@ -36,6 +36,7 @@ interface FlexCandidatesProps {
   m2sConfig: M2SConfig;
   onM2sConfigChange: (config: M2SConfig) => void;
   onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
+  onFilteredSavingsChange?: (savings: number) => void;
   totalAssets: number; // Total subscription assets - M2S seats are consumed by these first
   usageByUserProduct?: Record<string, Record<string, { days: number, lastDate: string | null }>>; // Full usage data for pivot report
 }
@@ -49,6 +50,7 @@ export function FlexCandidates({
   m2sConfig,
   onM2sConfigChange,
   onM2sAssignmentsChange,
+  onFilteredSavingsChange,
   totalAssets,
   usageByUserProduct
 }: FlexCandidatesProps) {
@@ -302,6 +304,12 @@ export function FlexCandidates({
 
   const { totalSavings, totalSubscriptionCost, totalFlexCost } = calculateTotalSavings();
   const selectedCount = Object.values(selectedCandidates).filter(Boolean).length;
+
+  useEffect(() => {
+    if (onFilteredSavingsChange) {
+      onFilteredSavingsChange(totalSavings);
+    }
+  }, [totalSavings, onFilteredSavingsChange]);
 
   return (
     <Card className="w-full">
