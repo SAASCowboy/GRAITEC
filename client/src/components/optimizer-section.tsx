@@ -618,9 +618,25 @@ export function OptimizerSection({ data, selectedServices, onSelectionChange, se
                       </div>
                       <div className="pl-6 ml-0.5">
                         <p className="text-[10px] mb-1 leading-tight text-[#EB9105]">{ci.shortDescription}</p>
-                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${ci.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
-                          ${ci.price.toLocaleString()}{ci.type === 'autodesk' ? '/yr' : ''}
-                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${ci.type === 'autodesk' ? 'text-[#0696D7] bg-[#0696D7]/10' : 'text-emerald-600 bg-emerald-50'}`}>
+                            ${ci.price.toLocaleString()}{ci.type === 'autodesk' ? '/yr' : ''}
+                          </span>
+                          {(ci.type === 'autodesk' || ci.type === 'product') && (
+                            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                              <span className="text-[10px] text-slate-500">×</span>
+                              <input
+                                type="number"
+                                min="1"
+                                value={seatCounts[ci.text] || 1}
+                                onChange={(e) => handleSeatCountChange(ci.text, parseInt(e.target.value) || 1)}
+                                className={`w-12 h-5 text-[10px] text-center border border-slate-300 rounded px-1 focus:outline-none ${ci.type === 'autodesk' ? 'focus:border-[#0696D7]' : 'focus:border-[#EB9105]'}`}
+                                data-testid={`seats-input-custom-${ci.text.replace(/\s+/g, '-').toLowerCase()}`}
+                              />
+                              <span className="text-[10px] text-slate-500">seats</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
