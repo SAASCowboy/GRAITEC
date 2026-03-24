@@ -59,6 +59,22 @@ export function FlexCandidates({
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
+  const [sortColumn, setSortColumn] = useState<'usage' | 'flexCost' | 'lastActive' | 'optimization' | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  const handleSort = (column: 'usage' | 'flexCost' | 'lastActive' | 'optimization') => {
+    if (sortColumn === column) {
+      if (sortDirection === 'asc') {
+        setSortDirection('desc');
+      } else {
+        setSortColumn(null);
+        setSortDirection('asc');
+      }
+    } else {
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
 
   // Calculate date cutoffs
   const getDateCutoff = (filter: string): Date | null => {
@@ -162,6 +178,41 @@ export function FlexCandidates({
       onM2sAssignmentsChange(m2sAssignments);
     }
   }, [m2sAssignments, onM2sAssignmentsChange]);
+
+  const sortedCandidates = useMemo(() => {
+    if (!sortColumn) return displayCandidates;
+    const sorted = [...displayCandidates].sort((a, b) => {
+      let aVal: number, bVal: number;
+      switch (sortColumn) {
+        case 'usage':
+          aVal = a.daysUsed;
+          bVal = b.daysUsed;
+          break;
+        case 'flexCost':
+          aVal = calculateFlexCost(a.product, a.daysUsed);
+          bVal = calculateFlexCost(b.product, b.daysUsed);
+          break;
+        case 'lastActive': {
+          const aDate = a.lastUsageDate ? new Date(a.lastUsageDate).getTime() : 0;
+          const bDate = b.lastUsageDate ? new Date(b.lastUsageDate).getTime() : 0;
+          aVal = aDate;
+          bVal = bDate;
+          break;
+        }
+        case 'optimization': {
+          const aSubCost = m2sAssignments.has(a.email) ? m2sAssignments.get(a.email)! : getSubscriptionCost(a.currentSubscription);
+          const bSubCost = m2sAssignments.has(b.email) ? m2sAssignments.get(b.email)! : getSubscriptionCost(b.currentSubscription);
+          aVal = aSubCost - calculateFlexCost(a.product, a.daysUsed);
+          bVal = bSubCost - calculateFlexCost(b.product, b.daysUsed);
+          break;
+        }
+        default:
+          return 0;
+      }
+      return sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+    });
+    return sorted;
+  }, [displayCandidates, sortColumn, sortDirection, m2sAssignments]);
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
@@ -549,21 +600,29 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Email</th>
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Current Subscription</th>
                   <th className="h-10 px-2 text-left align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Products Used</th>
-                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Usage</th>
-                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Flex Cost</th>
-                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Last Active</th>
-                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">Optimization</th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('usage')} data-testid="sort-usage">
+                    <div className="flex items-center justify-end gap-1">Usage {sortColumn === 'usage' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
+                    <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('lastActive')} data-testid="sort-last-active">
+                    <div className="flex items-center justify-end gap-1">Last Active {sortColumn === 'lastActive' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('optimization')} data-testid="sort-optimization">
+                    <div className="flex items-center justify-end gap-1">Optimization {sortColumn === 'optimization' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
                 </tr>
               </thead>
               <tbody className="[&_tr:last-child]:border-0">
-              {displayCandidates.length === 0 ? (
+              {sortedCandidates.length === 0 ? (
                 <tr className="border-b">
                   <td colSpan={9} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
               ) : (
-                displayCandidates.map((candidate, i) => {
+                sortedCandidates.map((candidate, i) => {
                   // Use M2S override price if this user is M2S-assigned
                   const isM2SAssigned = m2sAssignments.has(candidate.email);
                   const subCost = isM2SAssigned 
