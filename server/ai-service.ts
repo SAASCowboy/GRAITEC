@@ -166,7 +166,7 @@ export async function generateImplementationPlan(request: PlanRequest): Promise<
     p.includes('Docs') || p.includes('Tandem') || p.includes('Assemble') || p.includes('Insight')
   );
   const graitecProducts = allowedProducts.filter(p => 
-    p.includes('Advance') || p.includes('PowerPack') || p.includes('Opentree') || p.includes('GRAITEC')
+    p.includes('Advance') || p.includes('PowerPack') || p.includes('GRAITEC')
   );
   const trainingServices = selectedServices.filter(s => 
     s.toLowerCase().includes('training') || s.toLowerCase().includes('certification')

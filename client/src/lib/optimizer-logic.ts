@@ -122,9 +122,6 @@ export const PRODUCT_USER_MAPPING: Record<string, { keywords: string[], abbrev: 
   "Strucsoft MWF Pro Metal by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
   "Strucsoft MWF Pro Wood by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
   "IDEATE Software Bundle by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
-  "GRAITEC BIM Designers for Revit": { keywords: ["revit"], abbrev: "RVT" },
-  "GRAITEC Opentree by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
-  "GRAITEC Fabrication Suite": { keywords: ["advance steel", "revit"], abbrev: "AS/RVT" },
   "GRAITEC FileSync": { keywords: ["docs", "bim 360", "construction cloud", "revit", "civil"], abbrev: "ACC" },
   "GRAITEC Advance Workshop": { keywords: ["advance steel", "revit"], abbrev: "AS/RVT" },
   
@@ -1434,7 +1431,6 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
     ...buildItems([
       { text: "Autodesk Docs Essentials Training", description: "Foundational training for Common Data Environment.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Revit", description: "100+ productivity features for Revit.", shortDescription: "Revit productivity suite", condition: true, type: "product", price: 1500, scoreRange: [1,5] },
-      { text: "GRAITEC BIM Designers for Revit", description: "Structural steel and concrete detailing for Revit.", shortDescription: "Structural detailing for Revit", condition: true, type: "product", price: 2500, scoreRange: [1,5] },
       { text: "IDEATE Software Bundle by GRAITEC", description: "Revit productivity tools: BIMLink, Explorer, Sticky, StyleManager.", shortDescription: "Revit data management tools", condition: true, type: "product", price: 1495, scoreRange: [1,5] },
       { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
       { text: "Autodesk BIM Collaborate Pro", description: "Cloud worksharing and design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
@@ -1469,7 +1465,6 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "Vault Professional Empower Up", description: "Vault optimization for mature environments.", shortDescription: "PDM optimization service", condition: true, type: "service", price: 16500, scoreRange: [1,5] },
       { text: "Autodesk Vault Professional", description: "Enterprise PDM for manufacturing.", shortDescription: "Enterprise product data management", condition: true, type: "autodesk", price: 870, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Vault", description: "Vault productivity extension.", shortDescription: "Vault workflow automation", condition: true, type: "product", price: 1200, scoreRange: [1,5] },
-      { text: "GRAITEC SyncDrive", description: "Multi-platform file synchronization.", shortDescription: "Multi-platform file sync", condition: true, type: "product", price: 5880, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Plant 3D", description: "Plant 3D workflow automation.", shortDescription: "Plant 3D workflow automation", condition: true, type: "product", price: 980, scoreRange: [1,5] },
       { text: "Autodesk Docs Essentials Training", description: "CDE training for manufacturing teams.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
       { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
