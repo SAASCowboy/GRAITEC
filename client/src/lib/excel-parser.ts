@@ -127,14 +127,14 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               if (subscriptionId) mmbSubscriptionIds.add(String(subscriptionId));
             }
             
-            // Treat "Build Unlimited" enterprise licenses (9999 seats) as 1 seat
+            // Detect "Build Unlimited" for other logic; any 9999-qty subscription counts as 1 seat
             const isBuildUnlimited = String(offeringName).toLowerCase().includes('build') && 
                                      String(offeringName).toLowerCase().includes('unlimited') && 
                                      qty === 9999;
-            const validQty = isBuildUnlimited ? 1 : (!isNaN(qty) ? qty : 1);
+            const validQty = qty === 9999 ? 1 : (!isNaN(qty) ? qty : 1);
             
             if (!isNaN(qty)) {
-                totalAssets += isBuildUnlimited ? 1 : qty;
+                totalAssets += qty === 9999 ? 1 : qty;
             } else {
                 totalAssets += 1;
             }
