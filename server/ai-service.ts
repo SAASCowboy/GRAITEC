@@ -487,7 +487,7 @@ GRAITEC IP (Software Products):
 - GRAITEC Advance Design ($4,200): FEM structural analysis with bi-directional Revit sync. Best for structural engineering.
 - Strucsoft MWF Pro Metal ($3,900): Automated light gauge steel framing for Revit.
 - Strucsoft MWF Pro Wood ($3,500): Automated timber framing for Revit.
-- GRAITEC PowerPack for Vault ($2,400): 20+ productivity tools for Vault (Property Sync, PDF Publisher, BOM Compare). Best for Vault/PDM users.
+- GRAITEC PowerPack for Vault ($245): 20+ productivity tools for Vault (Property Sync, PDF Publisher, BOM Compare). Best for Vault/PDM users.
 - GRAITEC PowerPack for Advance Steel ($1,500): 60+ features for steel detailing, CNC export. Best for Advance Steel users.
 - GRAITEC PowerPack for Inventor ($1,200): Productivity toolkit for iCopy, BOM management, batch processing. Best for Inventor users.
 - GRAITEC PowerPack for Plant 3D ($980): Workflow automation for P&ID, isometrics. Best for Plant 3D users.
@@ -583,7 +583,7 @@ Rules:
     } else if (lower.includes('plant')) {
       graitec = "GRAITEC: GRAITEC PowerPack for Plant 3D ($980) for P&ID automation";
     } else if (lower.includes('vault')) {
-      graitec = "GRAITEC: GRAITEC PowerPack for Vault ($2,400) for Property Sync and BOM Compare";
+      graitec = "GRAITEC: GRAITEC PowerPack for Vault ($245) for Property Sync and BOM Compare";
     } else if (lower.includes('autocad') && lower.includes('electrical')) {
       graitec = "GRAITEC: AutoCAD Electrical Up and Ready ($7,500) for optimized deployment";
     }

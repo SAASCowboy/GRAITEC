@@ -521,7 +521,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
           type: "product",
-          price: 2400,
+          price: 245,
           scoreRange: [1, 5] as [number, number]
         },
         {
@@ -870,7 +870,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           shortDescription: "Advanced Vault automation tools",
           condition: _hasUsage(['vault']),
           type: "product",
-          price: 2400,
+          price: 245,
           scoreRange: [1, 5] as [number, number]
         },
         {
@@ -1464,7 +1464,7 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "Vault Professional Up and Ready", description: "Complete Vault implementation service.", shortDescription: "Full PDM deployment", condition: true, type: "service", price: 19500, scoreRange: [1,5] },
       { text: "Vault Professional Empower Up", description: "Vault optimization for mature environments.", shortDescription: "PDM optimization service", condition: true, type: "service", price: 16500, scoreRange: [1,5] },
       { text: "Autodesk Vault Professional", description: "Enterprise PDM for manufacturing.", shortDescription: "Enterprise product data management", condition: true, type: "autodesk", price: 870, scoreRange: [1,5] },
-      { text: "GRAITEC PowerPack for Vault", description: "Vault productivity extension.", shortDescription: "Vault workflow automation", condition: true, type: "product", price: 1200, scoreRange: [1,5] },
+      { text: "GRAITEC PowerPack for Vault", description: "Vault productivity extension.", shortDescription: "Vault workflow automation", condition: true, type: "product", price: 245, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Plant 3D", description: "Plant 3D workflow automation.", shortDescription: "Plant 3D workflow automation", condition: true, type: "product", price: 980, scoreRange: [1,5] },
       { text: "Autodesk Docs Essentials Training", description: "CDE training for manufacturing teams.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
       { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
