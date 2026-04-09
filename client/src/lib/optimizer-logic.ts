@@ -892,13 +892,13 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "GRAITEC FileSync",
-          description: "Automated file synchronization between Vault and external systems. • Bi-directional Sync: Keep Vault files synchronized with SharePoint, network drives, or cloud storage • Scheduled Jobs: Automatic sync on lifecycle transitions or time-based schedules • Selective Replication: Choose folders, file types, or lifecycle states to synchronize • Conflict Resolution: Intelligent handling of simultaneous edits with audit logging • External Collaboration: Share released documents with customers/suppliers without Vault access • Real-time Notifications: Alert stakeholders when synced files change • Reduces manual file management by 70% and ensures teams always access current data",
-          shortDescription: "Multi-platform file synchronization",
-          condition: true,
-          type: "product",
-          price: 5880,
-          scoreRange: [1, 5] as [number, number]
+          text: "Vault Upgrade",
+          description: "Vault Professional server migration service (SER.VLT.OSU). • Kickoff & Project Management (up to 1 hour): Meet stakeholders to define project details and timeline, determine hardware and software requirements for Vault Professional server, schedule installation dates • Vault Professional Server Migration (up to 8 hours): Create Vault backup, in-place upgrade of Vault Server, upgrade SQL Server if required, includes Inventor Content upgrade.",
+          shortDescription: "Managed Vault server migration",
+          condition: _hasUsage(['vault']),
+          type: "service",
+          price: 2250,
+          scoreRange: [2, 5] as [number, number]
         },
         {
           text: "GRAITEC PowerPack for Plant 3D",
