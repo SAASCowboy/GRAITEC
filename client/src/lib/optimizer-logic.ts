@@ -295,32 +295,20 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       
       if ((hasCAM || hasFactoryDesign) && hasInventorDF && hasFusion) {
           score = 5;
-          const camDays = _getDays(['powermill', 'hsmworks', 'hsm', 'cam', 'fusion', 'fusion 360']);
-          rationale = `**Advanced design automation ecosystem** detected with **${camDays} days** of CAD/CAM usage. Your team has a **complete digital thread** from parametric design through BOM generation and direct CNC output.`;
       }
       else if (hasInventorDF && (hasFusion || hasCAM)) {
           score = 4;
-          const totalDays = _getDays(['inventor', 'fusion', 'fusion 360', 'powermill', 'hsmworks', 'hsm', 'cam']);
-          rationale = `**Strong design-to-manufacturing capability** with **${totalDays} days** of usage. Solid 3D design workflows with CAM integration are in place. Adding **direct CAD-to-CNC output** would complete your design automation transformation.`;
       }
       else if (hasInventorDF || hasFusion) {
           score = 3;
-          const designDays = _getDays(['inventor', 'fusion', 'fusion 360']);
-          rationale = `**3D design tools** established (**${designDays} days**) but the **design-to-manufacturing bridge is incomplete**. CAM and CNC integration are likely manual or disconnected. **Inventor Innovate** or **Fusion 360 CAM** would close this gap.`;
-          if (hasElectrical) {
-            const elecDays = _getDays(['autocad electrical', 'electrical']);
-            rationale += ` AutoCAD Electrical usage (**${elecDays} days**) detected—**AutoCAD Electrical Innovate** would standardize control system design for factory automation.`;
-          }
       }
       else if (hasElectrical) {
           score = 2;
-          const elecDays = _getDays(['autocad electrical', 'electrical']);
-          rationale = `**Electrical design only** detected (**${elecDays} days**) — **no 3D mechanical design or CAM tools** in use. Design automation requires both mechanical and electrical integration to connect engineering to production.`;
       }
       else {
           score = 1;
-          rationale = "**No design automation tools** detected. Design-to-production handoff and CNC programming are likely **manual processes**. Integrated CAD/CAM tools would dramatically improve throughput and reduce errors.";
       }
+      rationale = "Automate design processes by turning engineering rules into smart workflows. This enables faster quoting, automated 3D models and drawings, accurate BOMs, and more consistent designs, helping teams reduce errors, save time, and accelerate production.";
       break;
 
     case "Project Delivery":
