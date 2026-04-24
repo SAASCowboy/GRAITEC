@@ -10,6 +10,7 @@ import { SuccessPlanView } from "@/components/success-plan-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { getOptimizerRecommendations, calculateASATieredPrice } from "@/lib/optimizer-logic";
+import { nameMatchesM2S, candidateMatchesM2S } from "@/lib/m2s-matching";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
@@ -341,6 +342,49 @@ export default function Dashboard() {
     return subs.reduce((sum, sub) => sum + (sub.quantity || 0), 0);
   }, [data, hideFlex, selectedSubscriptions]);
 
+  // Count of non-Flex assets whose subscription matches the chosen M2S product family.
+  // Used by the M2S simulator so AEC Collection seats are only "consumed" by users
+  // currently on AEC products (Revit, Civil 3D, AutoCAD, AEC Collection, etc.).
+  const nonFlexMatchingCount = useMemo(() => {
+    if (!data) return 0;
+
+    let subs = data.subscriptions.list;
+    if (hideFlex) {
+      subs = subs.filter(sub => !sub.offeringName.toLowerCase().includes('flex'));
+    }
+    if (selectedSubscriptions.size > 0) {
+      const selectedNames = new Set<string>();
+      selectedSubscriptions.forEach(key => {
+        const parts = key.split('||');
+        if (parts.length >= 2) selectedNames.add(parts[1].toLowerCase().trim());
+      });
+      subs = subs.filter(sub => selectedNames.has(sub.offeringName.toLowerCase().trim()));
+    }
+
+    // Total assets whose offering matches the M2S subscription product family.
+    const matchingTotalAssets = subs
+      .filter(sub => nameMatchesM2S(sub.offeringName, m2sConfig.subscription))
+      .reduce((sum, sub) => sum + (sub.quantity || 0), 0);
+
+    // Apply the same hideFlex filter to candidates that the table uses for displayedFlexCount,
+    // so subtraction stays consistent between the asset count and the candidate pool.
+    const candidatePool = hideFlex
+      ? validFlexCandidates.filter(c => {
+          const subLower = c.currentSubscription?.toLowerCase() || '';
+          const productLower = c.product.toLowerCase();
+          return !(subLower.includes('flex') || subLower.includes('token') ||
+                   productLower.includes('flex') || productLower.includes('token'));
+        })
+      : validFlexCandidates;
+
+    // Subtract Flex candidates whose product matches (they are not non-Flex assets).
+    const matchingFlexCandidates = candidatePool.filter(c =>
+      candidateMatchesM2S(c.product, c.currentSubscription, m2sConfig.subscription)
+    ).length;
+
+    return Math.max(0, matchingTotalAssets - matchingFlexCandidates);
+  }, [data, hideFlex, selectedSubscriptions, m2sConfig.subscription, validFlexCandidates]);
+
   return (
     <div className="min-h-screen relative">
       {/* Background image - hidden in print */}
@@ -496,6 +540,7 @@ export default function Dashboard() {
                         onM2sAssignmentsChange={setM2sAssignments}
                         onFilteredSavingsChange={setFilteredFlexSavings}
                         totalAssets={filteredTotalAssets}
+                        nonFlexMatchingCount={nonFlexMatchingCount}
                         usageByUserProduct={effectiveData!.usage.totalDaysByUserProduct}
                     />
                     <OptimizerSection 

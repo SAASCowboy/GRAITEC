@@ -20,6 +20,7 @@ import {
 import * as XLSX from 'xlsx';
 import type { FlexCandidate } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
+import { candidateMatchesM2S } from "@/lib/m2s-matching";
 
 export interface M2SConfig {
   subscription: string;
@@ -38,6 +39,7 @@ interface FlexCandidatesProps {
   onM2sAssignmentsChange?: (assignments: Map<string, number>) => void;
   onFilteredSavingsChange?: (savings: number) => void;
   totalAssets: number; // Total subscription assets - M2S seats are consumed by these first
+  nonFlexMatchingCount?: number; // Count of non-Flex assets whose subscription matches the M2S product family. Defaults to (totalAssets - candidates.length) for backward compatibility.
   usageByUserProduct?: Record<string, Record<string, { days: number, lastDate: string | null }>>; // Full usage data for pivot report
 }
 
@@ -52,6 +54,7 @@ export function FlexCandidates({
   onM2sAssignmentsChange,
   onFilteredSavingsChange,
   totalAssets,
+  nonFlexMatchingCount,
   usageByUserProduct
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -146,31 +149,42 @@ export function FlexCandidates({
   }, [filteredCandidates, productFilter]);
 
   // Compute M2S assignments from filtered Flex candidates (only overflow seats after non-Flex assets consume their share)
+  // Matching is product-family aware: only non-Flex assets and Flex candidates whose products
+  // match the chosen M2S subscription (e.g., AEC Collection ↔ Revit/Civil 3D/AutoCAD/etc.) participate.
   const m2sAssignments = useMemo(() => {
     if (m2sConfig.seats <= 0 || m2sConfig.pricePerSeat <= 0) return new Map<string, number>();
-    
-    // Phase 1: Non-Flex assets (totalAssets - flexCandidatesCount) consume M2S seats first
-    // Phase 2: Only overflow seats go to Flex candidates
-    // Clamp nonFlexCount at 0 to handle edge cases where Flex candidates exceed total assets
-    const nonFlexCount = Math.max(0, totalAssets - candidates.length);
+
+    // Restrict eligible Flex candidates to those whose product usage matches the M2S product family.
+    const eligibleCandidates = filteredCandidates.filter(c =>
+      candidateMatchesM2S(c.product, c.currentSubscription, m2sConfig.subscription)
+    );
+
+    // Phase 1: Matching non-Flex assets consume M2S seats first.
+    // Prefer the parent-provided product-aware count (already excludes matching Flex
+    // candidates); fall back to the legacy product-agnostic calc for backward compatibility.
+    const nonFlexCount = nonFlexMatchingCount !== undefined
+      ? Math.max(0, nonFlexMatchingCount)
+      : Math.max(0, totalAssets - candidates.length);
+
+    // Phase 2: Only overflow seats go to eligible Flex candidates.
     const overflowSeats = Math.min(m2sConfig.seats, Math.max(0, m2sConfig.seats - nonFlexCount));
-    
+
     if (overflowSeats <= 0) {
-      // All M2S seats consumed by non-Flex assets, none for Flex candidates
+      // All M2S seats consumed by matching non-Flex assets, none for Flex candidates.
       return new Map<string, number>();
     }
-    
-    // Sort filtered candidates by daysUsed descending (highest usage first within Flex)
-    const sortedCandidates = [...filteredCandidates]
+
+    // Sort eligible candidates by daysUsed descending (highest usage first within Flex)
+    const sortedCandidates = [...eligibleCandidates]
       .sort((a, b) => b.daysUsed - a.daysUsed || a.email.localeCompare(b.email));
-    
-    // Assign overflow M2S seats to top Flex candidates by usage
+
+    // Assign overflow M2S seats to top eligible Flex candidates by usage
     const assignments = new Map<string, number>();
     for (let i = 0; i < Math.min(overflowSeats, sortedCandidates.length); i++) {
       assignments.set(sortedCandidates[i].email, m2sConfig.pricePerSeat);
     }
     return assignments;
-  }, [filteredCandidates, m2sConfig, totalAssets, candidates.length]);
+  }, [filteredCandidates, candidates, m2sConfig, totalAssets, nonFlexMatchingCount]);
 
   // Notify parent of M2S assignments changes
   useEffect(() => {
