@@ -1061,20 +1061,20 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
             {/* Version Year Analysis Section */}
             <div className="pt-8">
-                <div className="mb-6 flex items-start justify-between gap-4">
-                    <div>
+                <div className="mb-6">
+                    <div className="flex items-center gap-3">
                         <h3 className="text-lg font-bold text-slate-900">Version Year Analysis</h3>
-                        <p className="text-slate-500 text-sm">Distribution of software usage by version year</p>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleDownloadVersionReport}
+                            data-testid="button-export-version-report"
+                        >
+                            <Download className="h-4 w-4 mr-2" />
+                            Export
+                        </Button>
                     </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleDownloadVersionReport}
-                        data-testid="button-export-version-report"
-                    >
-                        <Download className="h-4 w-4 mr-2" />
-                        Export
-                    </Button>
+                    <p className="text-slate-500 text-sm">Distribution of software usage by version year</p>
                 </div>
                 
                 {versionData.length > 0 ? (
