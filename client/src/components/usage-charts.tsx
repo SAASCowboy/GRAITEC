@@ -366,8 +366,22 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     const userProductVersions = fullData.usage.userProductVersions || {};
     const rows: Array<{ User: string; Product: string; 'Oldest Version': string; 'Newest Version': string }> = [];
 
+    // Cloud product keywords — these are excluded from the version report
+    // since the report is meant to focus on installable design tools.
+    const cloudKeywords = [
+      'docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff',
+      'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest',
+      'construction cloud', 'acc', 'rendering cloud', 'tandem',
+      'workshop xr', 'forma', 'cloud models', 'drive', 'desktop connector'
+    ];
+    const isCloudProduct = (product: string): boolean => {
+      const p = product.toLowerCase();
+      return cloudKeywords.some(kw => p.includes(kw));
+    };
+
     Object.entries(userProductVersions).forEach(([user, products]) => {
       Object.entries(products).forEach(([product, { min, max }]) => {
+        if (isCloudProduct(product)) return;
         rows.push({
           User: user,
           Product: product,
