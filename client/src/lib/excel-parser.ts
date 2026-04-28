@@ -38,6 +38,7 @@ export interface AnalysisResult {
     totalDaysByProduct: Record<string, number>;
     totalDaysByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>>; // User -> Product -> { Days, LastDate }
     productVersions: Record<string, Record<string, number>>; // Product -> Version -> Days
+    userProductVersions: Record<string, Record<string, { min: string, max: string }>>; // User -> Product -> { min, max } version strings
     totalUsageDays: number;
     flexCandidates: FlexCandidate[];
     highUsageCount: number; // Count of users with >= 84 days usage (non-Flex candidates)
@@ -63,6 +64,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             totalDaysByProduct: {}, 
             totalDaysByUserProduct: {}, 
             productVersions: {},
+            userProductVersions: {},
             totalUsageDays: 0,
             flexCandidates: [],
             highUsageCount: 0,
@@ -334,6 +336,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
           const usageByUserProductOffering: Record<string, Record<string, Set<string>>> = {};
           const productVersions: Record<string, Record<string, number>> = {};
+          const userProductVersions: Record<string, Record<string, { min: string, max: string }>> = {};
           const usageByDate: Record<string, number> = {};
           const usageByDateCategory: Record<string, { cad2d: number; bim3d: number; cloud: number }> = {};
           
@@ -395,6 +398,38 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                        dateStr = date.toISOString().split('T')[0];
                    }
                 }
+            }
+
+            // Per-user-product version min/max tracking
+            // Done BEFORE the usage-day dedup so every row contributes — a user may
+            // have used two different versions of the same product on the same date.
+            // "Unknown" is excluded from min/max when any real version exists.
+            const versionStr = String(version);
+            if (!userProductVersions[user]) userProductVersions[user] = {};
+            const existingV = userProductVersions[user][product];
+            if (!existingV) {
+              userProductVersions[user][product] = { min: versionStr, max: versionStr };
+            } else {
+              const isUnknown = (v: string) => v.trim().toLowerCase() === 'unknown' || v.trim() === '';
+              const newIsUnknown = isUnknown(versionStr);
+              const existingMinIsUnknown = isUnknown(existingV.min);
+              const existingMaxIsUnknown = isUnknown(existingV.max);
+
+              if (!newIsUnknown) {
+                // Real version: replace any Unknown placeholders, otherwise compare
+                const cmp = (a: string, b: string): number => {
+                  const an = parseInt(a.split('.')[0], 10);
+                  const bn = parseInt(b.split('.')[0], 10);
+                  if (!isNaN(an) && !isNaN(bn) && an !== bn) return an - bn;
+                  return a.localeCompare(b);
+                };
+                let newMin = existingMinIsUnknown ? versionStr : existingV.min;
+                let newMax = existingMaxIsUnknown ? versionStr : existingV.max;
+                if (cmp(versionStr, newMin) < 0) newMin = versionStr;
+                if (cmp(versionStr, newMax) > 0) newMax = versionStr;
+                userProductVersions[user][product] = { min: newMin, max: newMax };
+              }
+              // If newIsUnknown and a real version is already recorded, ignore.
             }
 
             // Deduplication: Only deduplicate if we have a valid date
@@ -491,6 +526,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           console.log('[Parser] Total usage users:', Object.keys(usageByUserProduct).length);
           console.log('[Parser] userSubscriptionsList entries (after merge):', Object.keys(userSubscriptionsList).length);
           result.usage.productVersions = productVersions;
+          result.usage.userProductVersions = userProductVersions;
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           result.usage.usageByDate = usageByDate;
           

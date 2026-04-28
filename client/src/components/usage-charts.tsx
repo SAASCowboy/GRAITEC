@@ -1,12 +1,13 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend, Tooltip, LineChart, Line, Area, AreaChart } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Lightbulb, Info, Sparkles, Loader2, CheckCircle, AlertTriangle, ArrowRight } from "lucide-react";
+import { ChevronDown, Lightbulb, Info, Sparkles, Loader2, CheckCircle, AlertTriangle, ArrowRight, Download } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AnalysisResult } from "@/lib/excel-parser";
+import * as XLSX from "xlsx";
 
 interface UsageChartsProps {
   data: AnalysisResult;
@@ -360,6 +361,33 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
   }, [fullData]);
 
   const totalUsageDays = versionData.reduce((sum, item) => sum + item.value, 0);
+
+  const handleDownloadVersionReport = () => {
+    const userProductVersions = fullData.usage.userProductVersions || {};
+    const rows: Array<{ User: string; Product: string; 'Oldest Version': string; 'Newest Version': string }> = [];
+
+    Object.entries(userProductVersions).forEach(([user, products]) => {
+      Object.entries(products).forEach(([product, { min, max }]) => {
+        rows.push({
+          User: user,
+          Product: product,
+          'Oldest Version': min,
+          'Newest Version': max,
+        });
+      });
+    });
+
+    rows.sort((a, b) => {
+      const u = a.User.localeCompare(b.User);
+      if (u !== 0) return u;
+      return a.Product.localeCompare(b.Product);
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Version Report');
+    XLSX.writeFile(workbook, 'version_report.xlsx');
+  };
 
   // Calculate 2D / 3D / Cloud category breakdown
   const categoryData = useMemo(() => {
@@ -1019,9 +1047,20 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
 
             {/* Version Year Analysis Section */}
             <div className="pt-8">
-                <div className="mb-6">
-                    <h3 className="text-lg font-bold text-slate-900">Version Year Analysis</h3>
-                    <p className="text-slate-500 text-sm">Distribution of software usage by version year</p>
+                <div className="mb-6 flex items-start justify-between gap-4">
+                    <div>
+                        <h3 className="text-lg font-bold text-slate-900">Version Year Analysis</h3>
+                        <p className="text-slate-500 text-sm">Distribution of software usage by version year</p>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleDownloadVersionReport}
+                        data-testid="button-export-version-report"
+                    >
+                        <Download className="h-4 w-4 mr-2" />
+                        Export
+                    </Button>
                 </div>
                 
                 {versionData.length > 0 ? (
