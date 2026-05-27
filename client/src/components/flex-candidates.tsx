@@ -773,7 +773,7 @@ export function FlexCandidates({
                     <div className="flex items-center justify-end gap-1">Days {sortColumn === 'daysSpan' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
                   <th className="h-10 px-2 text-center align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flag')} data-testid="sort-flag">
-                    <div className="flex items-center justify-center gap-1">FLEX FLAG {sortColumn === 'flag' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                    <div className="flex items-center justify-center gap-1">Flex Flag {sortColumn === 'flag' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
