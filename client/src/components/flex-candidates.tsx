@@ -285,18 +285,26 @@ export function FlexCandidates({
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
       // Use M2S override price if assigned
       const isM2SAssigned = m2sAssignments.has(c.email);
-      const subCost = isM2SAssigned 
-        ? m2sAssignments.get(c.email)! 
+      const subCost = isM2SAssigned
+        ? m2sAssignments.get(c.email)!
         : getSubscriptionCost(c.currentSubscription);
       const flexCost = calculateFlexCost(c.product, c.daysUsed);
       const savings = subCost - flexCost;
-      
+      const span = getDaysSpan(c.firstUsageDate, c.lastUsageDate);
+
       return {
-        ...c,
-        subscriptionCost: subCost,
-        estimatedFlexCost: flexCost,
-        potentialSavings: savings,
-        m2sAssigned: isM2SAssigned ? 'Yes' : 'No'
+        'User Name': `${c.firstName ?? ''} ${c.lastName ?? ''}`.trim(),
+        'Email': c.email,
+        'Current Subscription': c.currentSubscription,
+        'Products Used': c.product,
+        'Usage (days)': c.daysUsed,
+        'Days': span ?? '',
+        'Estimated Flex Cost': flexCost,
+        'First Active': c.firstUsageDate ?? '',
+        'Last Active': c.lastUsageDate ?? '',
+        'Subscription Cost': subCost,
+        'Potential Savings': savings,
+        'M2S Assigned': isM2SAssigned ? 'Yes' : 'No',
       };
     }));
     const wb = XLSX.utils.book_new();
@@ -308,8 +316,27 @@ export function FlexCandidates({
     // Create pivot table: Users (rows) x Products (columns) showing days used
     // Use full usage data if available, otherwise fall back to candidates data
     const userProductMap: Record<string, Record<string, number>> = {};
+    const userDateRange: Record<string, { firstDate: string | null, lastDate: string | null }> = {};
     const allProducts = new Set<string>();
-    
+
+    // Helper: merge a candidate date string into the user's overall first/last range.
+    const mergeDate = (email: string, firstDate: string | null | undefined, lastDate: string | null | undefined) => {
+      if (!userDateRange[email]) userDateRange[email] = { firstDate: null, lastDate: null };
+      const range = userDateRange[email];
+      if (firstDate) {
+        const ts = new Date(firstDate).getTime();
+        if (!isNaN(ts) && (!range.firstDate || ts < new Date(range.firstDate).getTime())) {
+          range.firstDate = firstDate;
+        }
+      }
+      if (lastDate) {
+        const ts = new Date(lastDate).getTime();
+        if (!isNaN(ts) && (!range.lastDate || ts > new Date(range.lastDate).getTime())) {
+          range.lastDate = lastDate;
+        }
+      }
+    };
+
     if (usageByUserProduct && Object.keys(usageByUserProduct).length > 0) {
       // Use full usage data (all users, not just Flex candidates)
       Object.entries(usageByUserProduct).forEach(([user, products]) => {
@@ -319,6 +346,7 @@ export function FlexCandidates({
         Object.entries(products).forEach(([product, data]) => {
           userProductMap[user][product] = data.days;
           allProducts.add(product);
+          mergeDate(user, data.firstDate, data.lastDate);
         });
       });
     } else {
@@ -329,32 +357,36 @@ export function FlexCandidates({
         }
         userProductMap[c.email][c.product] = (userProductMap[c.email][c.product] || 0) + c.daysUsed;
         allProducts.add(c.product);
+        mergeDate(c.email, c.firstUsageDate, c.lastUsageDate);
       });
     }
-    
+
     // Sort products alphabetically
     const sortedProducts = Array.from(allProducts).sort();
-    
+
     // Create pivot table data
     const pivotData = Object.entries(userProductMap).map(([email, products]) => {
       // Find user name from candidates if available
       const userCandidate = candidates.find(c => c.email === email);
       const userName = userCandidate ? `${userCandidate.firstName} ${userCandidate.lastName}`.trim() : email.split('@')[0];
-      
+
       // Calculate total days across all products for this user
       const totalDays = Object.values(products).reduce((sum, days) => sum + days, 0);
-      
+
+      const range = userDateRange[email] || { firstDate: null, lastDate: null };
       const row: Record<string, string | number> = {
         'User Name': userName,
         'Email': email,
-        'Total Days': totalDays
+        'Total Days': totalDays,
+        'First Active': range.firstDate ?? '',
+        'Last Active': range.lastDate ?? '',
       };
-      
+
       // Add each product as a column
       sortedProducts.forEach(product => {
         row[product] = products[product] || 0;
       });
-      
+
       return row;
     });
     
