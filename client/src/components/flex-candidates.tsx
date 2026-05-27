@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users, Filter } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users, Filter, Flag } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,6 +100,21 @@ export function FlexCandidates({
     const last = new Date(lastUsageDate).getTime();
     if (isNaN(first) || isNaN(last)) return null;
     return Math.floor((last - first) / 86400000) + 1;
+  };
+
+  // Map Usage / Days (as a percentage) to a colored flag. Buckets are half-open
+  // at the upper bound: <8% green, 8–16% light green, 16–23% orange, >=23% no flag.
+  // Returns null when span is missing/zero or the candidate is at/above 23%.
+  const getFlag = (
+    daysUsed: number,
+    span: number | null
+  ): { color: string; label: string; pct: number } | null => {
+    if (!span || span <= 0) return null;
+    const pct = (daysUsed / span) * 100;
+    if (pct < 8) return { color: 'text-green-600', label: 'Green', pct };
+    if (pct < 16) return { color: 'text-green-400', label: 'Light Green', pct };
+    if (pct < 23) return { color: 'text-orange-500', label: 'Orange', pct };
+    return null;
   };
 
   const parseProductNames = (productSummary: string): string[] => {
@@ -673,6 +688,9 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('daysSpan')} data-testid="sort-days-span">
                     <div className="flex items-center justify-end gap-1">Days {sortColumn === 'daysSpan' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
+                  <th className="h-10 px-2 text-center align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">
+                    Flag
+                  </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
@@ -690,7 +708,7 @@ export function FlexCandidates({
               <tbody className="[&_tr:last-child]:border-0">
               {sortedCandidates.length === 0 ? (
                 <tr className="border-b">
-                  <td colSpan={11} className="h-24 text-center p-2">
+                  <td colSpan={12} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
@@ -774,6 +792,26 @@ export function FlexCandidates({
                         {(() => {
                           const span = getDaysSpan(candidate.firstUsageDate, candidate.lastUsageDate);
                           return span === null ? '-' : `${span}d`;
+                        })()}
+                      </td>
+                      <td className="p-2 align-middle text-center" data-testid={`flag-cell-${candidate.email}`}>
+                        {(() => {
+                          const span = getDaysSpan(candidate.firstUsageDate, candidate.lastUsageDate);
+                          const flag = getFlag(candidate.daysUsed, span);
+                          if (!flag) return null;
+                          return (
+                            <span
+                              title={`${flag.pct.toFixed(1)}% — ${flag.label}`}
+                              aria-label={`${flag.label} flag — ${flag.pct.toFixed(1)}% utilization`}
+                              className="inline-flex"
+                            >
+                              <Flag
+                                className={`h-4 w-4 ${flag.color}`}
+                                fill="currentColor"
+                                strokeWidth={1.5}
+                              />
+                            </span>
+                          );
                         })()}
                       </td>
                       <td className="p-2 align-middle text-right font-mono text-sm text-amber-600">
