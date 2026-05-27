@@ -59,7 +59,8 @@ export function FlexCandidates({
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
-  const [flagFilter, setFlagFilter] = useState<'all' | 'green' | 'lightGreen' | 'orange' | 'none'>('all');
+  const [flagFilter, setFlagFilter] = useState<Array<'green' | 'lightGreen' | 'orange' | 'none'>>([]);
+  const flagFilterKey = flagFilter.slice().sort().join(',');
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
   const [sortColumn, setSortColumn] = useState<'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
@@ -147,13 +148,13 @@ export function FlexCandidates({
         const candidateProducts = parseProductNames(c.product);
         if (candidateProducts.length !== 1 || candidateProducts[0] !== productFilter) return false;
       }
-      if (flagFilter !== 'all') {
+      if (flagFilter.length > 0) {
         const span = getDaysSpan(c.firstUsageDate, c.lastUsageDate);
-        if (getFlagKey(c.daysUsed, span) !== flagFilter) return false;
+        if (!flagFilter.includes(getFlagKey(c.daysUsed, span))) return false;
       }
       return true;
     });
-  }, [candidates, hideFlex, productFilter, flagFilter]);
+  }, [candidates, hideFlex, productFilter, flagFilterKey]);
 
   const displayCandidates = useMemo(() => {
     if (productFilter === "all") return filteredCandidates;
@@ -459,6 +460,20 @@ export function FlexCandidates({
             <CardDescription>
               Select users to calculate potential savings by switching them to Flex tokens.
             </CardDescription>
+            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground" data-testid="flag-legend">
+              <span className="inline-flex items-center gap-1">
+                <Flag className="h-3 w-3 text-green-600" />
+                Safest
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Flag className="h-3 w-3 text-green-400" />
+                Safe
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Flag className="h-3 w-3 text-orange-500" />
+                Monitor
+              </span>
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -478,20 +493,65 @@ export function FlexCandidates({
               <span className="text-xs text-muted-foreground">84d</span>
             </div>
 
-            {/* Flag Filter - Compact */}
-            <Select value={flagFilter} onValueChange={(v) => setFlagFilter(v as typeof flagFilter)}>
-              <SelectTrigger className="w-[120px] h-7 text-xs px-2" data-testid="select-flag-filter">
-                <Flag className="h-3 w-3 mr-1" />
-                <SelectValue placeholder="Flag" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Flags</SelectItem>
-                <SelectItem value="green">Green</SelectItem>
-                <SelectItem value="lightGreen">Light Green</SelectItem>
-                <SelectItem value="orange">Orange</SelectItem>
-                <SelectItem value="none">No Flag</SelectItem>
-              </SelectContent>
-            </Select>
+            {/* Flag Filter - Multi-select */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-[140px] h-7 text-xs px-2 justify-between font-normal"
+                  data-testid="select-flag-filter"
+                >
+                  <span className="inline-flex items-center truncate">
+                    <Flag className="h-3 w-3 mr-1 shrink-0" />
+                    {flagFilter.length === 0
+                      ? 'All Flags'
+                      : flagFilter.length === 1
+                        ? ({ green: 'Green', lightGreen: 'Light Green', orange: 'Orange', none: 'No Flag' }[flagFilter[0]])
+                        : `${flagFilter.length} selected`}
+                  </span>
+                  <ChevronDown className="h-3 w-3 ml-1 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-44 p-1">
+                {([
+                  { key: 'green', label: 'Green', color: 'text-green-600' },
+                  { key: 'lightGreen', label: 'Light Green', color: 'text-green-400' },
+                  { key: 'orange', label: 'Orange', color: 'text-orange-500' },
+                  { key: 'none', label: 'No Flag', color: 'text-muted-foreground' },
+                ] as const).map(opt => {
+                  const checked = flagFilter.includes(opt.key);
+                  const toggle = () => {
+                    setFlagFilter(prev =>
+                      prev.includes(opt.key)
+                        ? prev.filter(k => k !== opt.key)
+                        : [...prev, opt.key]
+                    );
+                  };
+                  return (
+                    <label
+                      key={opt.key}
+                      className="flex items-center gap-2 text-xs px-2 py-1.5 rounded hover-elevate cursor-pointer"
+                      data-testid={`option-flag-${opt.key}`}
+                    >
+                      <Checkbox checked={checked} onCheckedChange={toggle} />
+                      <Flag className={`h-3 w-3 ${opt.color}`} />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
+                {flagFilter.length > 0 && (
+                  <button
+                    type="button"
+                    className="w-full text-xs text-muted-foreground hover:text-foreground px-2 py-1.5 mt-1 border-t text-left"
+                    onClick={() => setFlagFilter([])}
+                    data-testid="button-clear-flag-filter"
+                  >
+                    Clear
+                  </button>
+                )}
+              </PopoverContent>
+            </Popover>
 
             {/* Product Filter - Compact */}
             <Select value={productFilter} onValueChange={setProductFilter}>
