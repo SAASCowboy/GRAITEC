@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -218,18 +218,25 @@ export function FlexCandidates({
     }
   }, [m2sAssignments, onM2sAssignmentsChange]);
 
+  // Keep a stable ref to filteredCandidates so the flag-filter effect can
+  // read the latest value without adding it to its dependency array (which
+  // would cause the effect to fire on product/hide-flex changes too).
+  const filteredCandidatesRef = useRef(filteredCandidates);
+  filteredCandidatesRef.current = filteredCandidates;
+
   // Auto-select all filtered candidates when the flag filter changes.
   // Selecting buckets immediately drives calculations; clearing resets selections.
+  // Only fires when the flag filter itself changes — product filter and hide-flex
+  // changes update the ref without triggering this effect.
   useEffect(() => {
-    if (flagFilter.length > 0) {
+    if (flagFilterKey !== '') {
       const newSelected: Record<string, boolean> = {};
-      filteredCandidates.forEach(c => { newSelected[c.email] = true; });
+      filteredCandidatesRef.current.forEach(c => { newSelected[c.email] = true; });
       onSelectionChange(newSelected);
     } else {
       onSelectionChange({});
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flagFilterKey, filteredCandidates]);
+  }, [flagFilterKey, onSelectionChange]);
 
   const sortedCandidates = useMemo(() => {
     if (!sortColumn) return displayCandidates;
