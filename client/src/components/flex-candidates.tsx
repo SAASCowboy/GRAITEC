@@ -252,8 +252,13 @@ export function FlexCandidates({
         case 'flag': {
           const aSpan = getDaysSpan(a.firstUsageDate, a.lastUsageDate);
           const bSpan = getDaysSpan(b.firstUsageDate, b.lastUsageDate);
-          aVal = aSpan && aSpan > 0 ? (a.daysUsed / aSpan) * 100 : Infinity;
-          bVal = bSpan && bSpan > 0 ? (b.daysUsed / bSpan) * 100 : Infinity;
+          const aValid = aSpan != null && aSpan > 0;
+          const bValid = bSpan != null && bSpan > 0;
+          if (!aValid && !bValid) return 0;
+          if (!aValid) return 1;
+          if (!bValid) return -1;
+          aVal = (a.daysUsed / aSpan!) * 100;
+          bVal = (b.daysUsed / bSpan!) * 100;
           break;
         }
         case 'optimization': {
