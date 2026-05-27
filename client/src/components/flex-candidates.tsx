@@ -224,16 +224,34 @@ export function FlexCandidates({
   const filteredCandidatesRef = useRef(filteredCandidates);
   filteredCandidatesRef.current = filteredCandidates;
 
-  // Auto-select all filtered candidates when the flag filter changes.
-  // Selecting buckets immediately drives calculations; clearing resets selections.
+  // Stable ref for selectedCandidates — lets the flag-filter effect read
+  // current selections for merging without widening its dependency array.
+  const selectedCandidatesRef = useRef(selectedCandidates);
+  selectedCandidatesRef.current = selectedCandidates;
+
+  // Tracks emails the user has explicitly unchecked so their intent is preserved
+  // when the flag filter changes. Cleared whenever the flag filter is reset to "".
+  const manuallyUnchecked = useRef<Set<string>>(new Set());
+
+  // Smarter merge when the flag filter changes:
+  //   - Start from the existing selection (preserves candidates already selected
+  //     from prior filter buckets or manual checks).
+  //   - Add every candidate in the newly filtered set, unless they are in
+  //     manuallyUnchecked (explicit user deselections are honoured).
+  //   - When the filter is cleared, reset entirely and forget manual deselections.
   // Only fires when the flag filter itself changes — product filter and hide-flex
-  // changes update the ref without triggering this effect.
+  // changes update the refs without triggering this effect.
   useEffect(() => {
     if (flagFilterKey !== '') {
-      const newSelected: Record<string, boolean> = {};
-      filteredCandidatesRef.current.forEach(c => { newSelected[c.email] = true; });
-      onSelectionChange(newSelected);
+      const merged: Record<string, boolean> = { ...selectedCandidatesRef.current };
+      filteredCandidatesRef.current.forEach(c => {
+        if (!manuallyUnchecked.current.has(c.email)) {
+          merged[c.email] = true;
+        }
+      });
+      onSelectionChange(merged);
     } else {
+      manuallyUnchecked.current = new Set();
       onSelectionChange({});
     }
   }, [flagFilterKey, onSelectionChange]);
@@ -298,9 +316,16 @@ export function FlexCandidates({
   
   // Handlers for selection
   const toggleCandidate = (email: string) => {
+    const currentlyChecked = !!selectedCandidates[email];
+    // Track explicit unchecks so the flag-filter effect can respect user intent.
+    if (currentlyChecked) {
+      manuallyUnchecked.current.add(email);
+    } else {
+      manuallyUnchecked.current.delete(email);
+    }
     onSelectionChange({
       ...selectedCandidates,
-      [email]: !selectedCandidates[email]
+      [email]: !currentlyChecked
     });
   };
 
