@@ -102,7 +102,7 @@ export function FlexCandidates({
     if (pct < 8) return { color: 'text-green-600', label: 'Green', pct };
     if (pct < 16) return { color: 'text-blue-500', label: 'Blue', pct };
     if (pct < 23) return { color: 'text-red-500', label: 'Red', pct };
-    return null;
+    return { color: 'text-red-900', label: 'High Risk', pct };
   };
 
   // Map a candidate to one of the flag bucket keys used by both the column
@@ -329,14 +329,14 @@ export function FlexCandidates({
   };
 
   // Returns the plain-language legend term for the Flex Flag export columns.
-  // Mirrors getFlag() thresholds: <8% Safest, 8–16% Safe, 16–23% Monitor, else blank.
+  // Mirrors getFlag() thresholds: <8% Safest, 8–16% Safe, 16–23% Monitor, ≥23% High Risk.
   const getFlexFlagLabel = (daysUsed: number, span: number | null): string => {
     if (!span || span <= 0) return '';
     const pct = (daysUsed / span) * 100;
     if (pct < 8) return 'Safest';
     if (pct < 16) return 'Safe';
     if (pct < 23) return 'Monitor';
-    return '';
+    return 'High Risk';
   };
 
   const handleDownloadFlexCandidates = () => {
@@ -518,6 +518,10 @@ export function FlexCandidates({
                 <Flag className="h-3 w-3 text-red-500" />
                 Monitor
               </span>
+              <span className="inline-flex items-center gap-1">
+                <Flag className="h-3 w-3 text-red-900" />
+                High Risk
+              </span>
             </div>
           </div>
         </div>
@@ -552,7 +556,7 @@ export function FlexCandidates({
                     {flagFilter.length === 0
                       ? 'All Flags'
                       : flagFilter.length === 1
-                        ? ({ green: 'Green', lightGreen: 'Blue', orange: 'Red', none: 'No Flag' }[flagFilter[0]])
+                        ? ({ green: 'Green', lightGreen: 'Blue', orange: 'Red', none: 'High Risk' }[flagFilter[0]])
                         : `${flagFilter.length} selected`}
                   </span>
                   <ChevronDown className="h-3 w-3 ml-1 shrink-0 opacity-50" />
@@ -563,7 +567,7 @@ export function FlexCandidates({
                   { key: 'green', label: 'Green', color: 'text-green-600', range: '<8%' },
                   { key: 'lightGreen', label: 'Blue', color: 'text-blue-500', range: '8–16%' },
                   { key: 'orange', label: 'Red', color: 'text-red-500', range: '16–23%' },
-                  { key: 'none', label: 'No Flag', color: 'text-muted-foreground', range: '≥23%' },
+                  { key: 'none', label: 'High Risk', color: 'text-red-900', range: '≥23%' },
                 ] as const).map(opt => {
                   const checked = flagFilter.includes(opt.key);
                   const toggle = () => {
