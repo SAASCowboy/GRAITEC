@@ -100,7 +100,7 @@ export function FlexCandidates({
     if (!span || span <= 0) return null;
     const pct = (daysUsed / span) * 100;
     if (pct < 8) return { color: 'text-green-600', label: 'Green', pct };
-    if (pct < 16) return { color: 'text-orange-500', label: 'Orange', pct };
+    if (pct < 16) return { color: 'text-blue-500', label: 'Blue', pct };
     if (pct < 23) return { color: 'text-red-500', label: 'Red', pct };
     return null;
   };
@@ -478,7 +478,7 @@ export function FlexCandidates({
                 Safest
               </span>
               <span className="inline-flex items-center gap-1">
-                <Flag className="h-3 w-3 text-orange-500" />
+                <Flag className="h-3 w-3 text-blue-500" />
                 Safe
               </span>
               <span className="inline-flex items-center gap-1">
@@ -519,7 +519,7 @@ export function FlexCandidates({
                     {flagFilter.length === 0
                       ? 'All Flags'
                       : flagFilter.length === 1
-                        ? ({ green: 'Green', lightGreen: 'Orange', orange: 'Red', none: 'No Flag' }[flagFilter[0]])
+                        ? ({ green: 'Green', lightGreen: 'Blue', orange: 'Red', none: 'No Flag' }[flagFilter[0]])
                         : `${flagFilter.length} selected`}
                   </span>
                   <ChevronDown className="h-3 w-3 ml-1 shrink-0 opacity-50" />
@@ -528,7 +528,7 @@ export function FlexCandidates({
               <PopoverContent align="start" className="w-44 p-1">
                 {([
                   { key: 'green', label: 'Green', color: 'text-green-600' },
-                  { key: 'lightGreen', label: 'Orange', color: 'text-orange-500' },
+                  { key: 'lightGreen', label: 'Blue', color: 'text-blue-500' },
                   { key: 'orange', label: 'Red', color: 'text-red-500' },
                   { key: 'none', label: 'No Flag', color: 'text-muted-foreground' },
                 ] as const).map(opt => {
