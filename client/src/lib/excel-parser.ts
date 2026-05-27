@@ -6,6 +6,7 @@ export interface FlexCandidate {
   email: string;
   product: string;
   daysUsed: number;
+  firstUsageDate?: string;
   lastUsageDate?: string;
   currentSubscription?: string;
 }
@@ -36,7 +37,7 @@ export interface AnalysisResult {
   };
   usage: {
     totalDaysByProduct: Record<string, number>;
-    totalDaysByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>>; // User -> Product -> { Days, LastDate }
+    totalDaysByUserProduct: Record<string, Record<string, { days: number, firstDate: string | null, lastDate: string | null }>>; // User -> Product -> { Days, FirstDate, LastDate }
     productVersions: Record<string, Record<string, number>>; // Product -> Version -> Days
     userProductVersions: Record<string, Record<string, { min: string, max: string }>>; // User -> Product -> { min, max } version strings
     totalUsageDays: number;
@@ -333,7 +334,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           };
 
           const usageByProduct: Record<string, number> = {};
-          const usageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+          const usageByUserProduct: Record<string, Record<string, { days: number, firstDate: string | null, lastDate: string | null }>> = {};
           const usageByUserProductOffering: Record<string, Record<string, Set<string>>> = {};
           const productVersions: Record<string, Record<string, number>> = {};
           const userProductVersions: Record<string, Record<string, { min: string, max: string }>> = {};
@@ -481,18 +482,23 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Usage by User for specific products
             if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
             
-            const current = usageByUserProduct[user][product] || { days: 0, lastDate: null };
+            const current = usageByUserProduct[user][product] || { days: 0, firstDate: null, lastDate: null };
             
             // Update last date if current row date is newer
             let newLastDate = current.lastDate;
+            let newFirstDate = current.firstDate;
             if (dateStr) {
                 if (!current.lastDate || dateStr > current.lastDate) {
                     newLastDate = dateStr;
+                }
+                if (!current.firstDate || dateStr < current.firstDate) {
+                    newFirstDate = dateStr;
                 }
             }
 
             usageByUserProduct[user][product] = {
                 days: current.days + countedDays,
+                firstDate: newFirstDate,
                 lastDate: newLastDate
             };
 
@@ -666,12 +672,18 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Calculate TOTAL days across all RELEVANT products for this user
             const totalDays = relevantEntries.reduce((sum, [_, data]) => sum + data.days, 0);
 
-            // Find the latest date among all products
+            // Find the latest and earliest date among all products
             let latestDate: string | null = null;
+            let earliestDate: string | null = null;
             relevantEntries.forEach(([_, data]) => {
                 if (data.lastDate) {
                     if (!latestDate || data.lastDate > latestDate) {
                         latestDate = data.lastDate;
+                    }
+                }
+                if (data.firstDate) {
+                    if (!earliestDate || data.firstDate < earliestDate) {
+                        earliestDate = data.firstDate;
                     }
                 }
             });
@@ -722,6 +734,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                   email,
                   product: productSummary, // Storing summary here for now as the interface expects string
                   daysUsed: totalDays,
+                  firstUsageDate: earliestDate || undefined,
                   lastUsageDate: latestDate || undefined,
                   currentSubscription
                 });

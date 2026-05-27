@@ -40,7 +40,7 @@ interface FlexCandidatesProps {
   onFilteredSavingsChange?: (savings: number) => void;
   totalAssets: number; // Total subscription assets - M2S seats are consumed by these first
   nonFlexMatchingCount?: number; // Count of non-Flex assets whose subscription matches the M2S product family. Defaults to (totalAssets - candidates.length) for backward compatibility.
-  usageByUserProduct?: Record<string, Record<string, { days: number, lastDate: string | null }>>; // Full usage data for pivot report
+  usageByUserProduct?: Record<string, Record<string, { days: number, firstDate: string | null, lastDate: string | null }>>; // Full usage data for pivot report
 }
 
 export function FlexCandidates({ 
@@ -62,10 +62,10 @@ export function FlexCandidates({
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
-  const [sortColumn, setSortColumn] = useState<'usage' | 'flexCost' | 'lastActive' | 'optimization' | null>(null);
+  const [sortColumn, setSortColumn] = useState<'usage' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const handleSort = (column: 'usage' | 'flexCost' | 'lastActive' | 'optimization') => {
+  const handleSort = (column: 'usage' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization') => {
     if (sortColumn === column) {
       if (sortDirection === 'asc') {
         setSortDirection('desc');
@@ -206,6 +206,13 @@ export function FlexCandidates({
           aVal = calculateFlexCost(a.product, a.daysUsed);
           bVal = calculateFlexCost(b.product, b.daysUsed);
           break;
+        case 'firstActive': {
+          const aDate = a.firstUsageDate ? new Date(a.firstUsageDate).getTime() : 0;
+          const bDate = b.firstUsageDate ? new Date(b.firstUsageDate).getTime() : 0;
+          aVal = aDate;
+          bVal = bDate;
+          break;
+        }
         case 'lastActive': {
           const aDate = a.lastUsageDate ? new Date(a.lastUsageDate).getTime() : 0;
           const bDate = b.lastUsageDate ? new Date(b.lastUsageDate).getTime() : 0;
@@ -620,6 +627,9 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('firstActive')} data-testid="sort-first-active">
+                    <div className="flex items-center justify-end gap-1">First Active {sortColumn === 'firstActive' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('lastActive')} data-testid="sort-last-active">
                     <div className="flex items-center justify-end gap-1">Last Active {sortColumn === 'lastActive' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
@@ -631,7 +641,7 @@ export function FlexCandidates({
               <tbody className="[&_tr:last-child]:border-0">
               {sortedCandidates.length === 0 ? (
                 <tr className="border-b">
-                  <td colSpan={9} className="h-24 text-center p-2">
+                  <td colSpan={10} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
@@ -713,6 +723,9 @@ export function FlexCandidates({
                       </td>
                       <td className="p-2 align-middle text-right font-mono text-sm text-amber-600">
                         ${flexCost.toLocaleString()}
+                      </td>
+                      <td className="p-2 align-middle text-right font-mono text-xs text-muted-foreground" data-testid={`text-first-active-${candidate.email}`}>
+                        {candidate.firstUsageDate || '-'}
                       </td>
                       <td className="p-2 align-middle text-right font-mono text-xs text-muted-foreground">
                         {candidate.lastUsageDate || '-'}

@@ -176,7 +176,7 @@ export default function Dashboard() {
     };
 
     const filteredUsageByProduct: Record<string, number> = {};
-    const filteredUsageByUserProduct: Record<string, Record<string, { days: number, lastDate: string | null }>> = {};
+    const filteredUsageByUserProduct: Record<string, Record<string, { days: number, firstDate: string | null, lastDate: string | null }>> = {};
     const matchedUsers = new Set<string>();
     
     Object.entries(data.usage.totalDaysByUserProduct).forEach(([user, products]) => {
