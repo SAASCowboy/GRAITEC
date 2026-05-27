@@ -63,10 +63,10 @@ export function FlexCandidates({
   const flagFilterKey = flagFilter.slice().sort().join(',');
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
-  const [sortColumn, setSortColumn] = useState<'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
+  const [sortColumn, setSortColumn] = useState<'usage' | 'daysSpan' | 'flag' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const handleSort = (column: 'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization') => {
+  const handleSort = (column: 'usage' | 'daysSpan' | 'flag' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization') => {
     if (sortColumn === column) {
       if (sortDirection === 'asc') {
         setSortDirection('desc');
@@ -247,6 +247,13 @@ export function FlexCandidates({
           const bDate = b.lastUsageDate ? new Date(b.lastUsageDate).getTime() : 0;
           aVal = aDate;
           bVal = bDate;
+          break;
+        }
+        case 'flag': {
+          const aSpan = getDaysSpan(a.firstUsageDate, a.lastUsageDate);
+          const bSpan = getDaysSpan(b.firstUsageDate, b.lastUsageDate);
+          aVal = aSpan && aSpan > 0 ? (a.daysUsed / aSpan) * 100 : Infinity;
+          bVal = bSpan && bSpan > 0 ? (b.daysUsed / bSpan) * 100 : Infinity;
           break;
         }
         case 'optimization': {
@@ -746,8 +753,8 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('daysSpan')} data-testid="sort-days-span">
                     <div className="flex items-center justify-end gap-1">Days {sortColumn === 'daysSpan' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
-                  <th className="h-10 px-2 text-center align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950">
-                    Flag
+                  <th className="h-10 px-2 text-center align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flag')} data-testid="sort-flag">
+                    <div className="flex items-center justify-center gap-1">Flag {sortColumn === 'flag' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
