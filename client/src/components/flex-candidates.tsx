@@ -218,6 +218,19 @@ export function FlexCandidates({
     }
   }, [m2sAssignments, onM2sAssignmentsChange]);
 
+  // Auto-select all filtered candidates when the flag filter changes.
+  // Selecting buckets immediately drives calculations; clearing resets selections.
+  useEffect(() => {
+    if (flagFilter.length > 0) {
+      const newSelected: Record<string, boolean> = {};
+      filteredCandidates.forEach(c => { newSelected[c.email] = true; });
+      onSelectionChange(newSelected);
+    } else {
+      onSelectionChange({});
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flagFilterKey, filteredCandidates]);
+
   const sortedCandidates = useMemo(() => {
     if (!sortColumn) return displayCandidates;
     const sorted = [...displayCandidates].sort((a, b) => {
