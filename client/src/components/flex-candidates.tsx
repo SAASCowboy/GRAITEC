@@ -308,6 +308,17 @@ export function FlexCandidates({
     onSelectionChange(newSelected);
   };
 
+  // Returns the plain-language legend term for the Flex Flag export columns.
+  // Mirrors getFlag() thresholds: <8% Safest, 8–16% Safe, 16–23% Monitor, else blank.
+  const getFlexFlagLabel = (daysUsed: number, span: number | null): string => {
+    if (!span || span <= 0) return '';
+    const pct = (daysUsed / span) * 100;
+    if (pct < 8) return 'Safest';
+    if (pct < 16) return 'Safe';
+    if (pct < 23) return 'Monitor';
+    return '';
+  };
+
   const handleDownloadFlexCandidates = () => {
     const ws = XLSX.utils.json_to_sheet(filteredCandidates.map(c => {
       // Use M2S override price if assigned
@@ -326,6 +337,7 @@ export function FlexCandidates({
         'Products Used': c.product,
         'Usage (days)': c.daysUsed,
         'Days': span ?? '',
+        'Flex Flag': getFlexFlagLabel(c.daysUsed, span),
         'Estimated Flex Cost': flexCost,
         'First Active': c.firstUsageDate ?? '',
         'Last Active': c.lastUsageDate ?? '',
@@ -407,6 +419,7 @@ export function FlexCandidates({
         'Total Days': totalDays,
         'First Active': range.firstDate ?? '',
         'Last Active': range.lastDate ?? '',
+        'Flex Flag': getFlexFlagLabel(totalDays, getDaysSpan(range.firstDate ?? undefined, range.lastDate ?? undefined)),
       };
 
       // Add each product as a column
@@ -760,7 +773,7 @@ export function FlexCandidates({
                     <div className="flex items-center justify-end gap-1">Days {sortColumn === 'daysSpan' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
                   <th className="h-10 px-2 text-center align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flag')} data-testid="sort-flag">
-                    <div className="flex items-center justify-center gap-1">Flag {sortColumn === 'flag' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                    <div className="flex items-center justify-center gap-1">FLEX FLAG {sortColumn === 'flag' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
