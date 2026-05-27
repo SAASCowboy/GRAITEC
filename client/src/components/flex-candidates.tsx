@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, Calendar, RefreshCw, FileSpreadsheet, Users, Filter, Flag } from "lucide-react";
+import { Download, Calculator, DollarSign, ArrowRight, ChevronDown, List, RefreshCw, FileSpreadsheet, Users, Filter, Flag } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,7 +59,7 @@ export function FlexCandidates({
 }: FlexCandidatesProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [threshold, setThreshold] = useState(1);
-  const [dateFilter, setDateFilter] = useState<string>("all");
+  const [flagFilter, setFlagFilter] = useState<'all' | 'green' | 'lightGreen' | 'orange' | 'none'>('all');
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
   const [sortColumn, setSortColumn] = useState<'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
@@ -76,19 +76,6 @@ export function FlexCandidates({
     } else {
       setSortColumn(column);
       setSortDirection('asc');
-    }
-  };
-
-  // Calculate date cutoffs
-  const getDateCutoff = (filter: string): Date | null => {
-    const now = new Date();
-    switch (filter) {
-      case "30": return new Date(now.setDate(now.getDate() - 30));
-      case "60": return new Date(now.setDate(now.getDate() - 60));
-      case "90": return new Date(now.setDate(now.getDate() - 90));
-      case "180": return new Date(now.setDate(now.getDate() - 180));
-      case "365": return new Date(now.setDate(now.getDate() - 365));
-      default: return null;
     }
   };
 
@@ -117,6 +104,20 @@ export function FlexCandidates({
     return null;
   };
 
+  // Map a candidate to one of the flag bucket keys used by both the column
+  // and the toolbar Flag filter. Mirrors the thresholds in `getFlag()`.
+  const getFlagKey = (
+    daysUsed: number,
+    span: number | null
+  ): 'green' | 'lightGreen' | 'orange' | 'none' => {
+    if (!span || span <= 0) return 'none';
+    const pct = (daysUsed / span) * 100;
+    if (pct < 8) return 'green';
+    if (pct < 16) return 'lightGreen';
+    if (pct < 23) return 'orange';
+    return 'none';
+  };
+
   const parseProductNames = (productSummary: string): string[] => {
     return productSummary.split(',').map(part => part.replace(/\s*\(\d+d\)\s*/g, '').trim()).filter(Boolean);
   };
@@ -132,14 +133,12 @@ export function FlexCandidates({
   }, [candidates]);
 
   const filteredCandidates = useMemo(() => {
-    const dateCutoff = getDateCutoff(dateFilter);
-    
     return candidates.filter(c => {
       if (!c.currentSubscription || c.currentSubscription === 'Unknown') return false;
       if (hideFlex) {
         const subLower = c.currentSubscription.toLowerCase();
         const productLower = c.product.toLowerCase();
-        if (subLower.includes('flex') || subLower.includes('token') || 
+        if (subLower.includes('flex') || subLower.includes('token') ||
             productLower.includes('flex') || productLower.includes('token')) {
           return false;
         }
@@ -148,13 +147,13 @@ export function FlexCandidates({
         const candidateProducts = parseProductNames(c.product);
         if (candidateProducts.length !== 1 || candidateProducts[0] !== productFilter) return false;
       }
-      if (dateCutoff && c.lastUsageDate) {
-        const candidateDate = new Date(c.lastUsageDate);
-        if (candidateDate < dateCutoff) return false;
+      if (flagFilter !== 'all') {
+        const span = getDaysSpan(c.firstUsageDate, c.lastUsageDate);
+        if (getFlagKey(c.daysUsed, span) !== flagFilter) return false;
       }
       return true;
     });
-  }, [candidates, hideFlex, dateFilter, productFilter]);
+  }, [candidates, hideFlex, productFilter, flagFilter]);
 
   const displayCandidates = useMemo(() => {
     if (productFilter === "all") return filteredCandidates;
@@ -479,19 +478,18 @@ export function FlexCandidates({
               <span className="text-xs text-muted-foreground">84d</span>
             </div>
 
-            {/* Date Filter - Compact */}
-            <Select value={dateFilter} onValueChange={setDateFilter}>
-              <SelectTrigger className="w-[100px] h-7 text-xs px-2">
-                <Calendar className="h-3 w-3 mr-1" />
-                <SelectValue placeholder="Active" />
+            {/* Flag Filter - Compact */}
+            <Select value={flagFilter} onValueChange={(v) => setFlagFilter(v as typeof flagFilter)}>
+              <SelectTrigger className="w-[120px] h-7 text-xs px-2" data-testid="select-flag-filter">
+                <Flag className="h-3 w-3 mr-1" />
+                <SelectValue placeholder="Flag" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Time</SelectItem>
-                <SelectItem value="30">30 Days</SelectItem>
-                <SelectItem value="60">60 Days</SelectItem>
-                <SelectItem value="90">90 Days</SelectItem>
-                <SelectItem value="180">6 Months</SelectItem>
-                <SelectItem value="365">1 Year</SelectItem>
+                <SelectItem value="all">All Flags</SelectItem>
+                <SelectItem value="green">Green</SelectItem>
+                <SelectItem value="lightGreen">Light Green</SelectItem>
+                <SelectItem value="orange">Orange</SelectItem>
+                <SelectItem value="none">No Flag</SelectItem>
               </SelectContent>
             </Select>
 
