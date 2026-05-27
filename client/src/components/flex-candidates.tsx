@@ -532,19 +532,19 @@ export function FlexCandidates({
             </CardDescription>
             <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground" data-testid="flag-legend">
               <span className="inline-flex items-center gap-1">
-                <Flag className="h-3 w-3 text-green-600" />
+                <Flag className="h-3 w-3 text-green-600" fill="currentColor" />
                 Safest
               </span>
               <span className="inline-flex items-center gap-1">
-                <Flag className="h-3 w-3 text-blue-500" />
+                <Flag className="h-3 w-3 text-blue-500" fill="currentColor" />
                 Safe
               </span>
               <span className="inline-flex items-center gap-1">
-                <Flag className="h-3 w-3 text-red-500" />
+                <Flag className="h-3 w-3 text-red-500" fill="currentColor" />
                 Monitor
               </span>
               <span className="inline-flex items-center gap-1">
-                <Flag className="h-3 w-3 text-red-900" />
+                <Flag className="h-3 w-3 text-red-900" fill="currentColor" />
                 High Risk
               </span>
             </div>
