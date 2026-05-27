@@ -527,10 +527,10 @@ export function FlexCandidates({
               </PopoverTrigger>
               <PopoverContent align="start" className="w-44 p-1">
                 {([
-                  { key: 'green', label: 'Green', color: 'text-green-600' },
-                  { key: 'lightGreen', label: 'Blue', color: 'text-blue-500' },
-                  { key: 'orange', label: 'Red', color: 'text-red-500' },
-                  { key: 'none', label: 'No Flag', color: 'text-muted-foreground' },
+                  { key: 'green', label: 'Green', color: 'text-green-600', range: '<8%' },
+                  { key: 'lightGreen', label: 'Blue', color: 'text-blue-500', range: '8–16%' },
+                  { key: 'orange', label: 'Red', color: 'text-red-500', range: '16–23%' },
+                  { key: 'none', label: 'No Flag', color: 'text-muted-foreground', range: '≥23%' },
                 ] as const).map(opt => {
                   const checked = flagFilter.includes(opt.key);
                   const toggle = () => {
@@ -549,6 +549,7 @@ export function FlexCandidates({
                       <Checkbox checked={checked} onCheckedChange={toggle} />
                       <Flag className={`h-3 w-3 ${opt.color}`} />
                       <span>{opt.label}</span>
+                      <span className="text-muted-foreground ml-auto">{opt.range}</span>
                     </label>
                   );
                 })}
