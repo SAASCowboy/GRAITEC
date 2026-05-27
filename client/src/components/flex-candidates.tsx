@@ -62,10 +62,10 @@ export function FlexCandidates({
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [productFilter, setProductFilter] = useState<string>("all");
   const [showM2SForm, setShowM2SForm] = useState(false);
-  const [sortColumn, setSortColumn] = useState<'usage' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
+  const [sortColumn, setSortColumn] = useState<'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization' | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const handleSort = (column: 'usage' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization') => {
+  const handleSort = (column: 'usage' | 'daysSpan' | 'flexCost' | 'firstActive' | 'lastActive' | 'optimization') => {
     if (sortColumn === column) {
       if (sortDirection === 'asc') {
         setSortDirection('desc');
@@ -90,6 +90,16 @@ export function FlexCandidates({
       case "365": return new Date(now.setDate(now.getDate() - 365));
       default: return null;
     }
+  };
+
+  // Number of whole days spanned between first and last active dates, inclusive
+  // of both endpoints. Returns null if either date is missing or unparseable.
+  const getDaysSpan = (firstUsageDate?: string, lastUsageDate?: string): number | null => {
+    if (!firstUsageDate || !lastUsageDate) return null;
+    const first = new Date(firstUsageDate).getTime();
+    const last = new Date(lastUsageDate).getTime();
+    if (isNaN(first) || isNaN(last)) return null;
+    return Math.floor((last - first) / 86400000) + 1;
   };
 
   const parseProductNames = (productSummary: string): string[] => {
@@ -201,6 +211,10 @@ export function FlexCandidates({
         case 'usage':
           aVal = a.daysUsed;
           bVal = b.daysUsed;
+          break;
+        case 'daysSpan':
+          aVal = getDaysSpan(a.firstUsageDate, a.lastUsageDate) ?? 0;
+          bVal = getDaysSpan(b.firstUsageDate, b.lastUsageDate) ?? 0;
           break;
         case 'flexCost':
           aVal = calculateFlexCost(a.product, a.daysUsed);
@@ -624,6 +638,9 @@ export function FlexCandidates({
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('usage')} data-testid="sort-usage">
                     <div className="flex items-center justify-end gap-1">Usage {sortColumn === 'usage' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
+                  <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('daysSpan')} data-testid="sort-days-span">
+                    <div className="flex items-center justify-end gap-1">Days {sortColumn === 'daysSpan' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
+                  </th>
                   <th className="h-10 px-2 text-right align-middle font-medium text-muted-foreground bg-white dark:bg-slate-950 cursor-pointer select-none hover:text-foreground transition-colors" onClick={() => handleSort('flexCost')} data-testid="sort-flex-cost">
                     <div className="flex items-center justify-end gap-1">Flex Cost {sortColumn === 'flexCost' ? (sortDirection === 'asc' ? '▲' : '▼') : ''}</div>
                   </th>
@@ -641,7 +658,7 @@ export function FlexCandidates({
               <tbody className="[&_tr:last-child]:border-0">
               {sortedCandidates.length === 0 ? (
                 <tr className="border-b">
-                  <td colSpan={10} className="h-24 text-center p-2">
+                  <td colSpan={11} className="h-24 text-center p-2">
                     No candidates found matching criteria.
                   </td>
                 </tr>
@@ -720,6 +737,12 @@ export function FlexCandidates({
                       </td>
                       <td className="p-2 align-middle text-right font-mono text-sm">
                         {candidate.daysUsed}d
+                      </td>
+                      <td className="p-2 align-middle text-right font-mono text-sm" data-testid={`text-days-span-${candidate.email}`}>
+                        {(() => {
+                          const span = getDaysSpan(candidate.firstUsageDate, candidate.lastUsageDate);
+                          return span === null ? '-' : `${span}d`;
+                        })()}
                       </td>
                       <td className="p-2 align-middle text-right font-mono text-sm text-amber-600">
                         ${flexCost.toLocaleString()}
