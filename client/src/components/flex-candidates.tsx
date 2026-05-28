@@ -631,7 +631,7 @@ export function FlexCandidates({
                       data-testid={`option-flag-${opt.key}`}
                     >
                       <Checkbox checked={checked} onCheckedChange={toggle} />
-                      <Flag className={`h-3 w-3 ${opt.color}`} />
+                      <Flag className={`h-3 w-3 ${opt.color}`} fill="currentColor" />
                       <span>{opt.label}</span>
                       <span className="text-muted-foreground ml-auto">{opt.range}</span>
                     </label>
