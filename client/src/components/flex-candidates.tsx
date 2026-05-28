@@ -229,8 +229,15 @@ export function FlexCandidates({
   const selectedCandidatesRef = useRef(selectedCandidates);
   selectedCandidatesRef.current = selectedCandidates;
 
+  // Stable ref for flagFilterKey — lets the product-filter effect read the
+  // current flag filter state without adding it to its dependency array
+  // (which would cause double-firing when both filters change together).
+  const flagFilterKeyRef = useRef(flagFilterKey);
+  flagFilterKeyRef.current = flagFilterKey;
+
   // Tracks emails the user has explicitly unchecked so their intent is preserved
-  // when the flag filter changes. Cleared whenever the flag filter is reset to "".
+  // when the flag filter or product filter changes. Cleared whenever the flag
+  // filter is reset to "".
   const manuallyUnchecked = useRef<Set<string>>(new Set());
 
   // Smarter merge when the flag filter changes:
@@ -255,6 +262,21 @@ export function FlexCandidates({
       onSelectionChange({});
     }
   }, [flagFilterKey, onSelectionChange]);
+
+  // When the product filter changes while a flag filter is active, apply the
+  // same merge logic so manual deselections are preserved. When no flag filter
+  // is active this is a no-op (the product filter just re-slices the visible
+  // rows without changing the overall selection state).
+  useEffect(() => {
+    if (flagFilterKeyRef.current === '') return;
+    const merged: Record<string, boolean> = { ...selectedCandidatesRef.current };
+    filteredCandidatesRef.current.forEach(c => {
+      if (!manuallyUnchecked.current.has(c.email)) {
+        merged[c.email] = true;
+      }
+    });
+    onSelectionChange(merged);
+  }, [productFilter, onSelectionChange]);
 
   const sortedCandidates = useMemo(() => {
     if (!sortColumn) return displayCandidates;
