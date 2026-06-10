@@ -67,6 +67,39 @@ export function nameMatchesM2S(name: string | undefined | null, m2sSubscription:
 }
 
 /**
+ * Standalone premium subscriptions that share a keyword with a collection's
+ * member list but are NOT actually seats of that collection. For example
+ * "Vault Professional" contains "vault" (a PDMC member keyword used to match a
+ * candidate's Vault *tool* usage), but a standalone Vault Professional
+ * subscription is its own product — its seats must not be counted against a
+ * collection's M2S seat pool. (Collections bundle Vault *Basic*, not Pro.)
+ */
+function isStandaloneNonCollection(name: string): boolean {
+  const n = name.toLowerCase();
+  return n.includes("vault") && n.includes("professional");
+}
+
+/**
+ * Returns true if an existing *subscription* offering should be counted as a
+ * seat belonging to the chosen M2S product family. This is stricter than
+ * `nameMatchesM2S`: when the M2S target is a collection, standalone premium
+ * subscriptions (e.g. Vault Professional) are excluded so their seats don't
+ * inflate the collection's occupied-seat count. Candidate *usage* eligibility
+ * is unaffected — it still uses `candidateMatchesM2S` / `nameMatchesM2S`.
+ */
+export function subscriptionMatchesM2S(
+  offeringName: string | undefined | null,
+  m2sSubscription: string,
+): boolean {
+  const isCollection =
+    m2sSubscription === "AEC Collection" || m2sSubscription === "PDMC Collection";
+  if (isCollection && offeringName && isStandaloneNonCollection(offeringName)) {
+    return false;
+  }
+  return nameMatchesM2S(offeringName, m2sSubscription);
+}
+
+/**
  * Returns true if a Flex candidate's actual product usage contains at least
  * one product covered by the M2S subscription. The `product` field is a
  * summary like "AutoCAD (10d), Revit (5d)".

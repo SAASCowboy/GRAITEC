@@ -10,7 +10,7 @@ import { SuccessPlanView } from "@/components/success-plan-view";
 import { parseExcelFile, type AnalysisResult } from "@/lib/excel-parser";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { getOptimizerRecommendations, calculateASATieredPrice } from "@/lib/optimizer-logic";
-import { nameMatchesM2S, candidateMatchesM2S } from "@/lib/m2s-matching";
+import { subscriptionMatchesM2S, candidateMatchesM2S } from "@/lib/m2s-matching";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Activity, FileText, LayoutDashboard, Target } from "lucide-react";
@@ -363,7 +363,7 @@ export default function Dashboard() {
 
     // Total assets whose offering matches the M2S subscription product family.
     const matchingTotalAssets = subs
-      .filter(sub => nameMatchesM2S(sub.offeringName, m2sConfig.subscription))
+      .filter(sub => subscriptionMatchesM2S(sub.offeringName, m2sConfig.subscription))
       .reduce((sum, sub) => sum + (sub.quantity || 0), 0);
 
     // Apply the same hideFlex filter to candidates that the table uses for displayedFlexCount,
