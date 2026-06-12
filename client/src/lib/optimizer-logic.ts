@@ -586,6 +586,15 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "CAD/BIM Standards",
       recommendations: filterByScore([
         {
+          text: "MCP Services",
+          description: "GRAITEC professional services to deploy Model Context Protocol (MCP) servers that bridge AI assistants and your Revit and Autodesk environment, turning plain-English prompts into governed model actions (AI is the client, the MCP server is the controlled, standardized toolset). • Natural-language model RFIs: managers and stakeholders query live Revit data with a simple prompt such as \"extract the Level 1 concrete quantities from Project XX\" — no Revit expertise or extra license seat required. • Agentic Revit and Advance Design automation: AI agents orchestrate end-to-end exchanges through the API and MCP (\"export Level 1 to Advance Design, design the RC columns, then update Revit\"), eliminating manual import/export and low-value clicks. • Predictive AI pre-dimensioning in Revit: generate preliminary framing (beams, slabs, columns, walls) and reinforcement ratios from an early-stage prompt for instant structural feasibility feedback during concept design. • AI-BIM readiness and governance: audit your Revit/Autodesk environment, score data quality, and establish the metadata standards and secure toolset definitions an MCP server needs to act reliably on your models. • RAG knowledge base setup: connect your SharePoint/cloud content with a cognitive search index and baseline prompt engineering so AI answers, queries, and actions stay standardized and accurate. Engagement includes discovery of current Revit workflows, MCP server configuration for your disciplines (Architecture, Structure, MEP), agent deployment with internal validation checks, and team enablement.",
+          shortDescription: "AI + MCP servers connected to Revit",
+          condition: true,
+          type: "service",
+          price: 52000,
+          scoreRange: [0, 5] as [number, number]
+        },
+        {
           text: "Revit for Architecture Up and Ready",
           description: "Comprehensive BIM implementation for architectural teams. • 634% average ROI across BIM implementations (ASCE study) • 82% of BIM users report very positive productivity impact • Up to 20% reduction in project costs • Production-ready environments in weeks. Configure Revit templates, create custom family libraries, establish naming conventions, and document SOPs. Role-based training and quality control checkpoints for maximum consistency.",
           shortDescription: "Complete Revit architecture deployment",
@@ -1434,6 +1443,7 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "ACC Innovate", description: "Full ACC platform implementation.", shortDescription: "Complete ACC deployment", condition: true, type: "service", price: 25000, scoreRange: [1,5] },
     ], "Collaboration & Coordination"),
     ...buildItems([
+      { text: "MCP Services", description: "Deploy Model Context Protocol (MCP) servers connecting AI assistants to Revit and Autodesk for natural-language model queries, agentic Revit/Advance Design automation, predictive pre-dimensioning, AI-BIM readiness, and RAG knowledge base setup.", shortDescription: "AI + MCP servers connected to Revit", condition: true, type: "service", price: 52000, scoreRange: [1,5] },
       { text: "Revit Essentials Training", description: "Foundational Revit BIM training.", shortDescription: "BIM fundamentals training", condition: true, type: "training", price: 8000, scoreRange: [1,5] },
       { text: "Civil 3D Essentials Training", description: "Infrastructure design fundamentals.", shortDescription: "Civil design fundamentals", condition: true, type: "training", price: 8000, scoreRange: [1,5] },
       { text: "AutoCAD Essentials Training", description: "Core 2D/3D drafting skills.", shortDescription: "CAD fundamentals training", condition: true, type: "training", price: 5000, scoreRange: [1,5] },
