@@ -1971,5 +1971,8 @@ export const generateSuccessOutcomes = (
     });
   }
 
-  return outcomes.slice(0, 2);
+  // When MCP A.I. Services is selected its outcome is pushed after the forEach loop,
+  // so allow one extra slot to guarantee it is always returned.
+  const sliceLimit = selectedServices.has("MCP A.I. Services") ? 3 : 2;
+  return outcomes.slice(0, sliceLimit);
 };
