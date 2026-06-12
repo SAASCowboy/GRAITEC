@@ -1,5 +1,5 @@
 import { AnalysisResult } from "@/lib/excel-parser";
-import { calculateSectionScore, getOptimizerRecommendations, generateSuccessOutcomes, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
+import { calculateSectionScore, getOptimizerRecommendations, getFullCatalog, generateSuccessOutcomes, calculateASATieredPrice, PSO_ENGAGEMENT_DETAILS, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateFlexCost, getSubscriptionCost } from "@/lib/pricing-estimator";
 import { Separator } from "@/components/ui/separator";
@@ -203,10 +203,13 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
     };
   });
 
-  // Get full recommendation details for selected services
-  const allRecommendations = getOptimizerRecommendations(data).flatMap(s => s.recommendations);
+  // Get full recommendation details for selected services (including catalog-only items)
+  const allRecommendations = getOptimizerRecommendations(data, userScores, industryMode).flatMap(s => s.recommendations);
+  const fullCatalog = getFullCatalog(data, industryMode);
   const selectedServiceDetails = Array.from(selectedServices).map(serviceName => {
-    return allRecommendations.find(r => r.text === serviceName) || { text: serviceName, description: "Service details not available", price: 0 };
+    return allRecommendations.find(r => r.text === serviceName)
+      || fullCatalog.find(c => c.text === serviceName)
+      || { text: serviceName, description: "Service details not available", price: 0 };
   });
 
   // Flex Analysis
@@ -668,24 +671,92 @@ export function ReportView({ data, selectedServices, servicesCost, flexSavings, 
 
                     <div className="space-y-4">
                         <h3 className="font-bold text-lg text-slate-800 border-b pb-2">Selected Enhancements</h3>
-                        {selectedServiceDetails.map((service, i) => (
-                            <div key={i} className="report-item print-item p-4 border rounded-lg bg-slate-50 border-slate-200">
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-3">
-                                        <CheckCircle2 className="w-5 h-5 text-blue-600" />
-                                        <span className="font-medium text-slate-900 text-lg">{service.text}</span>
+                        {selectedServiceDetails.map((service, i) => {
+                            const engagement = PSO_ENGAGEMENT_DETAILS[service.text];
+                            return engagement ? (
+                                <div key={i} className="report-item print-item border rounded-lg bg-slate-50 border-slate-200 overflow-hidden">
+                                    <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-[#1E0F69]">
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 className="w-5 h-5 text-[#EB9105]" />
+                                            <span className="font-semibold text-white text-lg">{service.text}</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs text-white/70 bg-white/10 px-2 py-1 rounded">{engagement.timeline}</span>
+                                            <span className="font-mono text-white bg-[#EB9105] px-2 py-1 rounded text-sm">
+                                                ${service.price?.toLocaleString() || '0'}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <span className="font-mono text-slate-600 bg-slate-200 px-2 py-1 rounded text-sm">
-                                        ${service.text === 'GRAITEC ASA Premium Support' 
-                                          ? calculateASATieredPrice(seatCounts[service.text] || data.subscriptions.totalAssets || 10).toLocaleString()
-                                          : (service.price?.toLocaleString() || '0')}
-                                    </span>
+                                    <div className="p-4 space-y-4">
+                                        <p className="text-slate-700 text-sm leading-relaxed">{engagement.scope}</p>
+                                        <div>
+                                            <h4 className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                                                <ClipboardList className="w-4 h-4 text-[#EB9105]" />
+                                                Deliverables
+                                            </h4>
+                                            <ol className="space-y-1.5">
+                                                {engagement.deliverables.map((d, di) => (
+                                                    <li key={di} className="text-sm text-slate-600 flex gap-2">
+                                                        <span className="font-bold text-[#EB9105] shrink-0">{di + 1}.</span>
+                                                        <span>{d}</span>
+                                                    </li>
+                                                ))}
+                                            </ol>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                                                <Flag className="w-4 h-4 text-[#1E0F69]" />
+                                                Engagement Phases
+                                            </h4>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                {engagement.phases.map((phase, pi) => (
+                                                    <div key={pi} className="p-2.5 bg-white rounded border border-slate-200">
+                                                        <div className="font-medium text-slate-800 text-xs">{phase.name}</div>
+                                                        <div className="text-[#EB9105] text-xs font-medium">{phase.duration}</div>
+                                                        <ul className="mt-1 space-y-0.5">
+                                                            {phase.activities.map((a, ai) => (
+                                                                <li key={ai} className="text-xs text-slate-500">• {a}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                                                <TrendingUp className="w-4 h-4 text-emerald-600" />
+                                                Key Outcomes
+                                            </h4>
+                                            <ul className="space-y-1">
+                                                {engagement.outcomes.map((o, oi) => (
+                                                    <li key={oi} className="text-sm text-slate-600 flex gap-2">
+                                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                                        <span>{o}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </div>
                                 </div>
-                                <p className="text-slate-600 text-sm leading-relaxed pl-8">
-                                    {service.description}
-                                </p>
-                            </div>
-                        ))}
+                            ) : (
+                                <div key={i} className="report-item print-item p-4 border rounded-lg bg-slate-50 border-slate-200">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                                            <span className="font-medium text-slate-900 text-lg">{service.text}</span>
+                                        </div>
+                                        <span className="font-mono text-slate-600 bg-slate-200 px-2 py-1 rounded text-sm">
+                                            ${service.text === 'GRAITEC ASA Premium Support' 
+                                              ? calculateASATieredPrice(seatCounts[service.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                                              : (service.price?.toLocaleString() || '0')}
+                                        </span>
+                                    </div>
+                                    <p className="text-slate-600 text-sm leading-relaxed pl-8">
+                                        {service.description}
+                                    </p>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             ) : (

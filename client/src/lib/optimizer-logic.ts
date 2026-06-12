@@ -415,6 +415,77 @@ interface Recommendation {
   priceTiers?: Record<string, { label: string; price: number }>;
 }
 
+export interface PSOEngagementDetail {
+  scope: string;
+  deliverables: string[];
+  timeline: string;
+  phases: { name: string; duration: string; activities: string[] }[];
+  outcomes: string[];
+}
+
+export const PSO_ENGAGEMENT_DETAILS: Record<string, PSOEngagementDetail> = {
+  "MCP A.I. Services": {
+    scope: "GRAITEC architects and deploys a Model Context Protocol (MCP) server layer that connects AI assistants directly to your Revit and Autodesk environment. AI is the client; the MCP server is the controlled, standardized toolset for your engineering disciplines — ensuring every AI prompt, query, and action operates within governed, validated boundaries.",
+    deliverables: [
+      "AI-BIM Readiness Assessment — audit of your Revit/Autodesk environment including data quality scores, metadata gap analysis, and governance recommendations",
+      "Configured MCP Server(s) — per-discipline setup (Architecture, Structure, MEP) with secure toolset definitions and validated API connectivity",
+      "Agentic Workflow Implementation — at least one end-to-end agentic automation (e.g. Manager RFI prompt→Revit model query, or Revit↔Advance Design AI-driven handoff eliminating manual import/export)",
+      "Predictive Pre-dimensioning Library — curated prompt set for structural feasibility queries (framing, reinforcement ratios) that generate directly inside Revit from an early-stage description",
+      "RAG Knowledge Base — SharePoint/cloud content connected to a cognitive search index with baseline prompt engineering for standardized AI responses",
+      "Team Enablement Package — enablement workshop, governance documentation, and MCP server handover guide for IT and power users"
+    ],
+    timeline: "8–12 weeks",
+    phases: [
+      {
+        name: "Discovery & AI-BIM Readiness",
+        duration: "Weeks 1–2",
+        activities: [
+          "Current-state Revit workflow mapping across disciplines",
+          "Data quality and metadata completeness audit",
+          "Autodesk toolchain environment assessment",
+          "Governance gap analysis and MCP toolset scoping"
+        ]
+      },
+      {
+        name: "MCP Server Configuration",
+        duration: "Weeks 3–5",
+        activities: [
+          "MCP server infrastructure setup and security configuration",
+          "Per-discipline toolset definition (Architecture, Structure, MEP)",
+          "API connectivity validation with Revit and Autodesk platform",
+          "Prompt schema and action boundary definition"
+        ]
+      },
+      {
+        name: "Agentic Workflows & RAG Build",
+        duration: "Weeks 6–9",
+        activities: [
+          "Agentic automation implementation (Revit↔Advance Design or Manager RFI workflow)",
+          "Predictive pre-dimensioning prompt library development and Revit validation",
+          "RAG knowledge base construction from SharePoint/cloud content",
+          "Cognitive search index configuration and baseline prompt engineering"
+        ]
+      },
+      {
+        name: "Validation & Team Enablement",
+        duration: "Weeks 10–12",
+        activities: [
+          "End-to-end workflow testing and internal validation checks",
+          "Team enablement workshop (power users, IT, managers)",
+          "Governance documentation and MCP server handover guide",
+          "Client sign-off and post-engagement support plan"
+        ]
+      }
+    ],
+    outcomes: [
+      "Managers query live Revit model data with plain-English prompts — no Revit license or expertise required",
+      "Revit↔Advance Design data exchange automated end-to-end, eliminating 10–15 manual import/export steps",
+      "Preliminary structural framing and reinforcement ratios generated in Revit from a single early-stage prompt",
+      "All AI responses, queries, and model actions governed by standardized MCP server definitions"
+    ]
+  }
+};
+
 export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: Record<string, number>, industryMode: IndustryMode = 'AEC') => {
   const usageMap = data.usage.totalDaysByProduct;
   const _hasUsage = (kw: string[]) => hasUsage(usageMap, kw);
@@ -1851,6 +1922,54 @@ export const generateSuccessOutcomes = (
         break;
     }
   });
+
+  // MCP A.I. Services: inject dedicated AI/MCP outcome when selected
+  if (selectedServices.has("MCP A.I. Services")) {
+    outcomes.push({
+      title: "AI Workflow Automation with MCP",
+      description: "Deploy a governed Model Context Protocol layer connecting AI assistants directly to Revit and your Autodesk environment — turning natural-language prompts into live model actions, automated cross-application workflows, and instant structural feasibility feedback.",
+      targetMetrics: [
+        {
+          metric: "Model RFI Response Time",
+          current: "Hours of manual model lookup",
+          target: "< 5 min via AI prompt",
+          benchmark: "MCP-powered query delivers live Revit data without opening the application or requiring a Revit license"
+        },
+        {
+          metric: "Revit–Advance Design Handoff Steps",
+          current: "10–15 manual steps",
+          target: "1 AI-triggered workflow",
+          benchmark: "Agentic MCP exchange eliminates manual import/export between BIM authoring and structural analysis tools"
+        },
+        {
+          metric: "Structural Pre-dimensioning Speed",
+          current: "1–2 days traditional sizing",
+          target: "< 30 min AI-assisted",
+          benchmark: "Predictive AI in Revit generates preliminary framing and reinforcement ratios from a single prompt"
+        }
+      ],
+      roiBenchmarks: [
+        {
+          label: "Non-expert Model Access",
+          value: "Zero Revit seats needed",
+          industry: "Managers and stakeholders query live Revit data via AI — no license or Revit training required"
+        },
+        {
+          label: "Cross-app Automation",
+          value: "60–80% steps eliminated",
+          industry: "Agentic Revit↔Advance Design MCP workflows remove repetitive manual import/export"
+        },
+        {
+          label: "Concept Feasibility Speed",
+          value: "Days → < 30 min",
+          industry: "AI pre-dimensioning in Revit accelerates early structural decisions from days to minutes"
+        }
+      ],
+      timeframe: "8–12 weeks",
+      priority: "high",
+      category: "CAD/BIM Standards"
+    });
+  }
 
   return outcomes.slice(0, 2);
 };

@@ -32,7 +32,7 @@ import {
   Wand2
 } from "lucide-react";
 import type { AnalysisResult } from "@/lib/excel-parser";
-import { getOptimizerRecommendations, calculateSectionScore, calculateASATieredPrice, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
+import { getOptimizerRecommendations, getFullCatalog, calculateSectionScore, calculateASATieredPrice, PSO_ENGAGEMENT_DETAILS, type IndustryMode, getCategoriesForMode } from "@/lib/optimizer-logic";
 import { useToast } from "@/hooks/use-toast";
 
 interface SuccessPlanViewProps {
@@ -362,10 +362,14 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
   const categories = getCategoriesForMode(industryMode);
 
   const selectedProducts = useMemo(() => {
-    return recommendations
+    const fromRecommendations = recommendations
       .flatMap(cat => cat.recommendations)
       .filter(rec => selectedServices.has(rec.text));
-  }, [recommendations, selectedServices]);
+    const displayTexts = new Set(fromRecommendations.map(r => r.text));
+    const fullCatalog = getFullCatalog(data, industryMode);
+    const fromCatalog = fullCatalog.filter(c => selectedServices.has(c.text) && !displayTexts.has(c.text));
+    return [...fromRecommendations, ...fromCatalog];
+  }, [recommendations, selectedServices, data, industryMode]);
 
   const categoryScores = useMemo(() => {
     return recommendations.map(cat => {
@@ -1116,22 +1120,90 @@ export function SuccessPlanView({ data, selectedServices, userScores, outcomeSta
               Selected Solutions ({selectedProducts.length})
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {selectedProducts.map((product, i) => (
-                <div key={i} className="flex items-start gap-3 p-4 bg-gradient-to-r from-[#1E0F69]/5 to-transparent rounded-lg border border-[#1E0F69]/20">
-                  <ArrowRight className="w-5 h-5 text-[#EB9105] flex-shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-medium text-slate-900">{product.text}</div>
-                    <div className="text-sm text-slate-500 mt-1">{product.description}</div>
-                    {product.price > 0 && (
-                      <div className="text-sm font-medium text-[#EB9105] mt-2">
-                        ${product.text === 'GRAITEC ASA Premium Support' 
-                          ? calculateASATieredPrice(seatCounts[product.text] || data.subscriptions.totalAssets || 10).toLocaleString()
-                          : product.price.toLocaleString()}/year
+              {selectedProducts.map((product, i) => {
+                const engagement = PSO_ENGAGEMENT_DETAILS[product.text];
+                return engagement ? (
+                  <div key={i} className="col-span-1 md:col-span-2 border rounded-xl overflow-hidden border-[#1E0F69]/30">
+                    <div className="flex items-center justify-between p-4 bg-[#1E0F69] text-white">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-5 h-5 text-[#EB9105]" />
+                        <span className="font-semibold">{product.text}</span>
                       </div>
-                    )}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-white/70 bg-white/10 px-2 py-1 rounded">{engagement.timeline}</span>
+                        {product.price > 0 && (
+                          <span className="text-sm font-mono text-white bg-[#EB9105] px-2 py-1 rounded">${product.price.toLocaleString()}/year</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="p-4 bg-gradient-to-r from-[#1E0F69]/5 to-transparent space-y-4">
+                      <p className="text-sm text-slate-700 leading-relaxed">{engagement.scope}</p>
+                      <div>
+                        <div className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                          <ClipboardList className="w-4 h-4 text-[#EB9105]" />
+                          Deliverables
+                        </div>
+                        <ol className="space-y-1.5">
+                          {engagement.deliverables.map((d, di) => (
+                            <li key={di} className="text-sm text-slate-600 flex gap-2">
+                              <span className="font-bold text-[#EB9105] shrink-0">{di + 1}.</span>
+                              <span>{d}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                          <Flag className="w-4 h-4 text-[#1E0F69]" />
+                          Engagement Phases
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {engagement.phases.map((phase, pi) => (
+                            <div key={pi} className="p-2.5 bg-white rounded-lg border border-[#1E0F69]/15">
+                              <div className="font-medium text-slate-800 text-xs">{phase.name}</div>
+                              <div className="text-[#EB9105] text-xs font-medium">{phase.duration}</div>
+                              <ul className="mt-1 space-y-0.5">
+                                {phase.activities.map((a, ai) => (
+                                  <li key={ai} className="text-xs text-slate-500">• {a}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                          <Award className="w-4 h-4 text-emerald-600" />
+                          Key Outcomes
+                        </div>
+                        <ul className="space-y-1">
+                          {engagement.outcomes.map((o, oi) => (
+                            <li key={oi} className="text-sm text-slate-600 flex gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                              <span>{o}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ) : (
+                  <div key={i} className="flex items-start gap-3 p-4 bg-gradient-to-r from-[#1E0F69]/5 to-transparent rounded-lg border border-[#1E0F69]/20">
+                    <ArrowRight className="w-5 h-5 text-[#EB9105] flex-shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-medium text-slate-900">{product.text}</div>
+                      <div className="text-sm text-slate-500 mt-1">{product.description}</div>
+                      {product.price > 0 && (
+                        <div className="text-sm font-medium text-[#EB9105] mt-2">
+                          ${product.text === 'GRAITEC ASA Premium Support'
+                            ? calculateASATieredPrice(seatCounts[product.text] || data.subscriptions.totalAssets || 10).toLocaleString()
+                            : product.price.toLocaleString()}/year
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
