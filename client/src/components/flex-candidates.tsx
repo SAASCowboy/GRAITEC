@@ -263,10 +263,10 @@ export function FlexCandidates({
     }
   }, [flagFilterKey, onSelectionChange]);
 
-  // When the product filter changes while a flag filter is active, apply the
-  // same merge logic so manual deselections are preserved. When no flag filter
-  // is active this is a no-op (the product filter just re-slices the visible
-  // rows without changing the overall selection state).
+  // When the product filter or hideFlex toggle changes while a flag filter is
+  // active, apply the same merge logic so manual deselections are preserved.
+  // When no flag filter is active this is a no-op (the filters just re-slice
+  // the visible rows without changing the overall selection state).
   useEffect(() => {
     if (flagFilterKeyRef.current === '') return;
     const merged: Record<string, boolean> = { ...selectedCandidatesRef.current };
@@ -276,7 +276,7 @@ export function FlexCandidates({
       }
     });
     onSelectionChange(merged);
-  }, [productFilter, onSelectionChange]);
+  }, [productFilter, hideFlex, onSelectionChange]);
 
   const sortedCandidates = useMemo(() => {
     if (!sortColumn) return displayCandidates;
