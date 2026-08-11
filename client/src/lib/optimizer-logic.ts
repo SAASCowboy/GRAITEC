@@ -122,22 +122,22 @@ export const PRODUCT_USER_MAPPING: Record<string, { keywords: string[], abbrev: 
   "Strucsoft MWF Pro Metal by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
   "Strucsoft MWF Pro Wood by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
   "IDEATE Software Bundle by GRAITEC": { keywords: ["revit"], abbrev: "RVT" },
-  "GRAITEC FileSync": { keywords: ["docs", "bim 360", "construction cloud", "revit", "civil"], abbrev: "ACC" },
+  "GRAITEC FileSync": { keywords: ["docs", "bim 360", "construction cloud", "forma", "revit", "civil"], abbrev: "Forma" },
   "GRAITEC Advance Workshop": { keywords: ["advance steel", "revit"], abbrev: "AS/RVT" },
   
   // Autodesk Products
   "Autodesk Vault Professional": { keywords: ["inventor", "autocad"], abbrev: "INV/ACAD" },
-  "Autodesk Docs": { keywords: ["revit", "civil", "autocad"], abbrev: "RVT/C3D" },
+  "Forma Data Management": { keywords: ["forma data management", "docs", "revit", "civil", "autocad"], abbrev: "RVT/C3D" },
   "Autodesk Navisworks Manage": { keywords: ["revit", "civil", "navisworks"], abbrev: "RVT/C3D" },
-  "Autodesk BIM Collaborate Pro": { keywords: ["revit", "civil 3d"], abbrev: "RVT/C3D" },
-  "Autodesk Build Unlimited": { keywords: ["construction cloud", "bim 360", "docs"], abbrev: "ACC" },
-  "Autodesk Build": { keywords: ["construction cloud", "bim 360", "revit"], abbrev: "ACC" },
+  "Forma Design Collaboration": { keywords: ["design collaboration", "collaborate pro", "revit", "civil 3d"], abbrev: "RVT/C3D" },
+  "Forma Build Unlimited": { keywords: ["forma build", "construction cloud", "bim 360", "docs"], abbrev: "Forma" },
+  "Forma Build": { keywords: ["forma build", "build", "construction cloud", "bim 360", "revit"], abbrev: "Forma" },
   "Autodesk Revit": { keywords: ["autocad", "civil"], abbrev: "ACAD/C3D" },
   "Autodesk AutoCAD": { keywords: ["autocad lt", "dwg"], abbrev: "ACAD-LT" },
   "Autodesk Inventor Professional": { keywords: ["autocad", "fusion"], abbrev: "ACAD" },
   "Autodesk Civil 3D": { keywords: ["autocad", "infraworks"], abbrev: "ACAD" },
   "Autodesk InfraWorks": { keywords: ["civil 3d", "civil3d", "autocad"], abbrev: "C3D" },
-  "Autodesk Takeoff": { keywords: ["docs", "bim 360", "revit"], abbrev: "ACC" },
+  "Forma Takeoff": { keywords: ["takeoff", "docs", "bim 360", "revit"], abbrev: "Forma" },
   "AEC Collection": { keywords: ["revit", "autocad", "civil", "navisworks"], abbrev: "RVT/ACAD" },
   "Product Design & Manufacturing Collection": { keywords: ["inventor", "autocad", "fusion"], abbrev: "INV/ACAD" }
 };
@@ -162,16 +162,16 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       if (_hasUsage(['model management bundle', 'model management'])) {
           score = 5;
           const days = _getDays(['model management bundle', 'model management']);
-          rationale = `**Enterprise-grade Model Management Bundle** detected with **${days} days** of usage. This comprehensive solution includes Autodesk Docs, Model Coordination, Design Collaboration, Navisworks Manage, Assemble, Tandem, ReCap Pro, and Insight - providing unlimited access for the entire team. Your organization has achieved **optimal model management maturity** with automated clash detection, quantity takeoff, and digital twin capabilities.`;
+          rationale = `**Enterprise-grade Model Management Bundle** detected with **${days} days** of usage. This comprehensive solution includes Forma Data Management, Model Coordination, Design Collaboration, Navisworks Manage, Assemble, Tandem, ReCap Pro, and Insight - providing unlimited access for the entire team. Your organization has achieved **optimal model management maturity** with automated clash detection, quantity takeoff, and digital twin capabilities.`;
       }
-      else if (_hasUsage(['vault professional', 'construction cloud', 'bim 360', 'cloud models'])) {
+      else if (_hasUsage(['vault professional', 'construction cloud', 'bim 360', 'cloud models', 'forma'])) {
           score = 5;
-          const days = _getDays(['vault professional', 'construction cloud', 'bim 360', 'cloud models']);
+          const days = _getDays(['vault professional', 'construction cloud', 'bim 360', 'cloud models', 'forma']);
           rationale = `**Advanced CDE adoption** detected with **${days} days** of usage across the team. This indicates a **high level of maturity** in handling secure, centralized model management, ensuring data integrity and facilitating sophisticated cloud-based workflows. The organization is effectively leveraging premium data environments to mitigate risk and streamline project delivery.`;
       }
-      else if (_hasUsage(['vault', 'docs', 'autodesk docs', 'cloud models'])) {
+      else if (_hasUsage(['vault', 'docs', 'autodesk docs', 'cloud models', 'forma data management'])) {
           score = 3;
-          const days = _getDays(['vault', 'docs', 'autodesk docs', 'cloud models']);
+          const days = _getDays(['vault', 'docs', 'autodesk docs', 'cloud models', 'forma data management']);
           rationale = `**Basic data management tools** are in use (**${days} days**), providing a fundamental layer of security. However, there are **significant opportunities** to deepen cloud integration and automation. Consider upgrading to the Autodesk Model Management Bundle for unlimited access to comprehensive CDE capabilities, automatic clash detection, and digital twin functionality.`;
       }
       else if (_hasUsage(['revit', 'civil 3d'])) {
@@ -181,7 +181,7 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
       }
       else {
           score = 1;
-          rationale = "**No centralized data management** system was detected in the usage patterns. This presents a **critical risk** to data integrity and project continuity. The Autodesk Model Management Bundle offers a comprehensive solution with Autodesk Docs, Model Coordination, Navisworks Manage, and digital twin capabilities for enterprise-wide model management.";
+          rationale = "**No centralized data management** system was detected in the usage patterns. This presents a **critical risk** to data integrity and project continuity. The Autodesk Model Management Bundle offers a comprehensive solution with Forma Data Management, Model Coordination, Navisworks Manage, and digital twin capabilities for enterprise-wide model management.";
       }
       break;
 
@@ -191,14 +191,14 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           const days = _getDays(['model management bundle', 'model management']);
           rationale = `**Enterprise-grade collaboration** with the Model Management Bundle (**${days} days** usage). This comprehensive solution includes Model Coordination for automatic clash detection, Design Collaboration for multi-discipline worksharing, and Navisworks Manage for advanced 5D analysis. Your team has **unlimited access** to real-time cloud coordination across all stakeholders.`;
       }
-      else if (_hasUsage(['collaborate pro', 'bim 360 design'])) {
+      else if (_hasUsage(['collaborate pro', 'bim 360 design', 'design collaboration'])) {
           score = 5;
-          const days = _getDays(['collaborate pro', 'bim 360 design']);
+          const days = _getDays(['collaborate pro', 'bim 360 design', 'design collaboration']);
           rationale = `**Real-time cloud worksharing** is actively used (**${days} days**), demonstrating a **mature collaborative environment**. The team is effectively breaking down silos between disciplines, enabling simultaneous co-authoring and reducing coordination latency. This high level of alignment minimizes rework and accelerates project timelines.`;
       }
-      else if (_hasUsage(['collaborate', 'bim 360 coordinate', 'cloud models'])) {
+      else if (_hasUsage(['collaborate', 'bim 360 coordinate', 'cloud models', 'design collaboration'])) {
           score = 4;
-          const days = _getDays(['collaborate', 'bim 360 coordinate', 'cloud models']);
+          const days = _getDays(['collaborate', 'bim 360 coordinate', 'cloud models', 'design collaboration']);
           rationale = `**Cloud coordination is active** with **${days} days** of usage, showing a strong commitment to issue resolution. Consider upgrading to the Autodesk Model Management Bundle for unlimited team access to Design Collaboration, Model Coordination, and Navisworks Manage in one comprehensive package.`;
       }
       else if (_hasUsage(['navisworks manage'])) {
@@ -317,9 +317,9 @@ export const calculateSectionScore = (sectionTitle: string, data: AnalysisResult
           const days = _getDays(['build', 'plangrid', 'takeoff']);
           rationale = `**Integrated construction lifecycle** is active (**${days} days**), connecting design data directly to the field. This **seamless handover process** minimizes data loss and ensures that the field team is building from the most current information, closing the loop between office and jobsite.`;
       }
-      else if (_hasUsage(['docs'])) {
+      else if (_hasUsage(['docs', 'forma data management'])) {
           score = 2;
-          const days = _getDays(['docs']);
+          const days = _getDays(['docs', 'forma data management']);
           rationale = `**Basic cloud document storage** is in use (**${days} days**), allowing for file sharing. However, **limited connectivity to field-specific tools** means that construction administration likely relies on disjointed emails and downloaded PDFs, increasing the risk of building from outdated plans.`;
       }
       else {
@@ -530,19 +530,19 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
       title: "Model Management",
       recommendations: filterByScore([
         {
-          text: "Autodesk Docs Essentials Training",
+          text: "Forma Data Management Essentials Training",
           description: "Foundational training to establish your Common Data Environment (CDE). • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Covers folder structures, permission configuration, automated notifications, file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
           shortDescription: "Cloud document management training",
-          condition: _hasUsage(['docs', 'bim 360', 'construction cloud']) || _hasUsage(['revit', 'civil']),
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'forma']) || _hasUsage(['revit', 'civil']),
           type: "training",
           price: 1000,
           scoreRange: [1, 2] as [number, number]
         },
         {
           text: "Model Coordination Essentials Training",
-          description: "Training on Autodesk Model Coordination for automated clash detection in the cloud. • Learn to set up coordination spaces and configure clash detection rules • Understand clash grouping, filtering, and assignment workflows • Create and manage issues for team resolution tracking • Integrate with Autodesk Docs for seamless model publishing • Covers real-time coordination dashboards and reporting • Ideal foundation for teams beginning cloud-based model coordination",
+          description: "Training on Autodesk Model Coordination for automated clash detection in the cloud. • Learn to set up coordination spaces and configure clash detection rules • Understand clash grouping, filtering, and assignment workflows • Create and manage issues for team resolution tracking • Integrate with Forma Data Management for seamless model publishing • Covers real-time coordination dashboards and reporting • Ideal foundation for teams beginning cloud-based model coordination",
           shortDescription: "Cloud clash detection training",
-          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil', 'navisworks']),
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'forma', 'revit', 'civil', 'navisworks']),
           type: "training",
           price: 500,
           scoreRange: [2, 4] as [number, number]
@@ -558,9 +558,9 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC FileSync",
-          description: "Enterprise file synchronization between Autodesk Construction Cloud, BIM 360, Procore, SharePoint, OneDrive, and local servers. • Eliminates 35% non-productive time spent on file management • 95% reduction in file access delays (hours to minutes for large project files) • Real-time bidirectional updates with advanced conflict resolution • Automated backups with configurable retention policies, detailed audit logs for compliance, web dashboard for monitoring, and REST API for custom integrations. Ensure teams always work on current data.",
+          description: "Enterprise file synchronization between Autodesk Forma, BIM 360, Procore, SharePoint, OneDrive, and local servers. • Eliminates 35% non-productive time spent on file management • 95% reduction in file access delays (hours to minutes for large project files) • Real-time bidirectional updates with advanced conflict resolution • Automated backups with configurable retention policies, detailed audit logs for compliance, web dashboard for monitoring, and REST API for custom integrations. Ensure teams always work on current data.",
           shortDescription: "Multi-platform file synchronization",
-          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'revit', 'civil']),
+          condition: _hasUsage(['docs', 'bim 360', 'construction cloud', 'forma', 'revit', 'civil']),
           type: "product",
           price: 5880,
           scoreRange: [1, 4] as [number, number]
@@ -593,10 +593,10 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Autodesk Docs",
-          description: "Cloud-based document management for AEC projects. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
+          text: "Forma Data Management",
+          description: "Cloud-based document management for AEC projects. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Forma with 400+ integrations.",
           shortDescription: "Cloud document management platform",
-          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360', 'forma data management']),
           type: "autodesk",
           price: 540,
           scoreRange: [1, 3] as [number, number]
@@ -616,8 +616,8 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "Autodesk BIM Collaborate Pro Essentials Training",
-          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in ACC, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
+          text: "Forma Design Collaboration Essentials Training",
+          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in Autodesk Forma, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
           shortDescription: "Enable real-time cloud worksharing",
           condition: _hasUsage(['revit', 'civil 3d']),
           type: "training",
@@ -634,16 +634,16 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Autodesk BIM Collaborate Pro",
+          text: "Forma Design Collaboration",
           description: "Real-time cloud worksharing for Revit and Civil 3D. • 83% faster model syncing (Designer Group case study) • 30% improvement in project coordination (Jacobs Engineering) • 79% of BIM users report improved project outcomes • Co-author models simultaneously across offices with automatic synchronization, design review tools, and package publishing for consultant coordination.",
           shortDescription: "Real-time cloud design collaboration",
-          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
+          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r', 'design collaboration']),
           type: "autodesk",
           price: 925,
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Autodesk Build Unlimited",
+          text: "Forma Build Unlimited",
           description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • Project management hub for RFIs, submittals, meeting minutes • Quality management with customizable checklists and issue tracking • Safety management with standardized forms and mobile access • Cost control connecting field data to financial impacts in real-time • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ pre-built integrations • Single source of truth reducing rework and miscommunication",
           shortDescription: "Unlimited construction management platform",
           condition: !_hasUsage(['build', 'bim 360 field']),
@@ -830,7 +830,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC ASA Premium Support",
-          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
+          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Forma Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
           shortDescription: "Priority technical support",
           condition: true,
           type: "service",
@@ -861,7 +861,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Autodesk Build",
+          text: "Forma Build",
           description: "Complete construction project management connecting office to field. • 3x productivity increase documented (CPPI case study) • 75% faster drawing distribution to field teams • 22% field productivity increase reported • RFIs, submittals, quality, safety, cost management, and real-time mobile access with offline capabilities for remote jobsites.",
           shortDescription: "End-to-end construction management",
           condition: !_hasUsage(['build']),
@@ -870,7 +870,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "Autodesk Takeoff",
+          text: "Forma Takeoff",
           description: "Quantification tool for 2D and 3D construction takeoffs. Extract quantities from PDFs and models for accurate estimating and bid preparation.",
           shortDescription: "2D/3D quantity takeoff for estimating",
           condition: !_hasUsage(['takeoff']),
@@ -969,7 +969,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 4] as [number, number]
         },
         {
-          text: "Autodesk Docs Essentials Training",
+          text: "Forma Data Management Essentials Training",
           description: "Foundational training to establish your Common Data Environment (CDE) for manufacturing teams. • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Covers folder structures, permission configuration, automated notifications, file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
           shortDescription: "Cloud document management training",
           condition: true,
@@ -978,10 +978,10 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "Autodesk Docs",
-          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
+          text: "Forma Data Management",
+          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Forma with 400+ integrations.",
           shortDescription: "Cloud document management platform",
-          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360', 'forma data management']),
           type: "autodesk",
           price: 540,
           scoreRange: [1, 3] as [number, number]
@@ -1042,8 +1042,8 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "Autodesk BIM Collaborate Pro Essentials Training",
-          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in ACC, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
+          text: "Forma Design Collaboration Essentials Training",
+          description: "In-depth training on real-time Revit cloud worksharing that transforms how distributed teams collaborate on shared models. Master central model creation and hosting in Autodesk Forma, configure team member permissions and design review workflows, understand package publishing and consumption for consultant coordination, and establish communication protocols using integrated commenting and markup tools. The course covers conflict resolution strategies when multiple users edit simultaneously, best practices for model organization to minimize synchronization conflicts, and troubleshooting common cloud worksharing issues. Ideal for multi-office firms and projects with external consultants.",
           shortDescription: "Enable real-time cloud worksharing",
           condition: _hasUsage(['revit', 'civil 3d']),
           type: "training",
@@ -1060,16 +1060,16 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Autodesk BIM Collaborate Pro",
+          text: "Forma Design Collaboration",
           description: "Real-time cloud worksharing for Revit and Civil 3D. • 83% faster model syncing (Designer Group case study) • 30% improvement in project coordination (Jacobs Engineering) • 79% of BIM users report improved project outcomes • Co-author models simultaneously across offices with automatic synchronization, design review tools, and package publishing for consultant coordination.",
           shortDescription: "Real-time cloud design collaboration",
-          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r']),
+          condition: !_hasUsage(['bim collaborate', 'collaborate pro', 'c4r', 'design collaboration']),
           type: "autodesk",
           price: 925,
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Autodesk Build Unlimited",
+          text: "Forma Build Unlimited",
           description: "Comprehensive construction management connecting office to field with unlimited sheets. • Unlimited document sheets (no per-sheet limits) • Project management hub for RFIs, submittals, meeting minutes • Quality management with customizable checklists and issue tracking • Safety management with standardized forms and mobile access • Cost control connecting field data to financial impacts in real-time • Best-in-class mobile app for iOS/Android with offline sync • 24/5 expert support and 200+ pre-built integrations • Single source of truth reducing rework and miscommunication",
           shortDescription: "Unlimited construction management platform",
           condition: !_hasUsage(['build', 'bim 360 field']),
@@ -1078,7 +1078,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 5] as [number, number]
         },
         {
-          text: "Autodesk Docs Essentials Training",
+          text: "Forma Data Management Essentials Training",
           description: "Foundational training to establish your Common Data Environment (CDE) for manufacturing teams. • 97% faster model access: Cloud reduces file opening from 29 minutes (VPN) to under 1 minute • 33-47% operational cost reduction through centralized document management • 92.6% user satisfaction rating for collaboration effectiveness • Covers folder structures, permission configuration, automated notifications, file uploads, version history, markup tools, and mobile access for seamless transition from traditional file servers.",
           shortDescription: "Cloud document management training",
           condition: true,
@@ -1087,10 +1087,10 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 2] as [number, number]
         },
         {
-          text: "Autodesk Docs",
-          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Construction Cloud with 400+ integrations.",
+          text: "Forma Data Management",
+          description: "Cloud-based document management for engineering and manufacturing teams. • 97% faster model access vs VPN (29 min → 1 min) • 40%+ productivity boost for smaller teams • 33% operational cost reduction • Centralized file storage, version control, markup tools, and access from anywhere. Foundation of Autodesk Forma with 400+ integrations.",
           shortDescription: "Cloud document management platform",
-          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360']),
+          condition: !_hasUsage(['docs', 'construction cloud', 'bim 360', 'forma data management']),
           type: "autodesk",
           price: 540,
           scoreRange: [1, 3] as [number, number]
@@ -1147,7 +1147,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "AutoCAD Electrical Innovate",
-          description: "Strategic transformation for electrical design departments. • Digital Thread Analysis: Map data flow from electrical design through manufacturing and service • Multi-Discipline Coordination: Integrate electrical with mechanical and plant design workflows • Cloud Collaboration: Implement Autodesk Docs for distributed team access • Automation Strategy: Design rule-based circuit generation and report automation • Quality Assurance: Implement design validation and error-checking procedures • Knowledge Management: Capture tribal knowledge in reusable templates and standards • Change Process: Establish revision control and approval workflows • Strategic roadmap for electrical design excellence with phased implementation",
+          description: "Strategic transformation for electrical design departments. • Digital Thread Analysis: Map data flow from electrical design through manufacturing and service • Multi-Discipline Coordination: Integrate electrical with mechanical and plant design workflows • Cloud Collaboration: Implement Forma Data Management for distributed team access • Automation Strategy: Design rule-based circuit generation and report automation • Quality Assurance: Implement design validation and error-checking procedures • Knowledge Management: Capture tribal knowledge in reusable templates and standards • Change Process: Establish revision control and approval workflows • Strategic roadmap for electrical design excellence with phased implementation",
           shortDescription: "Strategic electrical transformation",
           condition: _hasUsage(['autocad electrical', 'electrical']),
           type: "service",
@@ -1272,9 +1272,9 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [2, 4] as [number, number]
         },
         {
-          text: "Vault Professional with Autodesk Construction Cloud Innovate",
-          description: "Strategic integration connecting Vault Professional PDM to Autodesk Construction Cloud (ACC). • Architecture Design: Define data flow between manufacturing PDM and construction project management • Connector Setup: Configure bi-directional sync between Vault and ACC/BIM 360 • Document Publishing: Automate release of manufacturing documents to construction teams • Cross-Discipline Coordination: Bridge engineering design data with field construction workflows • Access Control: Configure role-based permissions across both platforms • Training: Role-based training for engineering and construction stakeholders • Ideal for firms bridging manufacturing and construction disciplines",
-          shortDescription: "Vault to ACC integration",
+          text: "Vault Professional with Autodesk Forma Innovate",
+          description: "Strategic integration connecting Vault Professional PDM to Autodesk Forma (formerly Autodesk Construction Cloud). • Architecture Design: Define data flow between manufacturing PDM and construction project management • Connector Setup: Configure bi-directional sync between Vault and Forma/BIM 360 • Document Publishing: Automate release of manufacturing documents to construction teams • Cross-Discipline Coordination: Bridge engineering design data with field construction workflows • Access Control: Configure role-based permissions across both platforms • Training: Role-based training for engineering and construction stakeholders • Ideal for firms bridging manufacturing and construction disciplines",
+          shortDescription: "Vault to Forma integration",
           condition: _hasUsage(['vault']),
           type: "service",
           price: 9500,
@@ -1317,7 +1317,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
           scoreRange: [1, 3] as [number, number]
         },
         {
-          text: "Plant 3D with BIM Collaborate Pro Up and Ready",
+          text: "Plant 3D with Forma Design Collaboration Up and Ready",
           description: "Cloud-connected Plant 3D implementation for distributed teams. • Project Setup: Configure cloud-hosted projects with role-based access • P&ID Standards: Implement symbol libraries and tag formats • Piping Specifications: Configure spec-driven component selection • Collaboration Workflows: Set up check-in/check-out and conflict resolution • Isometric Configuration: Customize fabrication isometric styles and outputs • Integration: Connect with Navisworks for coordination and clash detection • Includes User Training for design team",
           shortDescription: "Cloud plant design deployment",
           condition: _hasUsage(['plant 3d', 'autocad plant']),
@@ -1336,7 +1336,7 @@ export const getOptimizerRecommendations = (data: AnalysisResult, userScores?: R
         },
         {
           text: "GRAITEC ASA Premium Support",
-          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Construction Cloud Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
+          description: "GRAITEC Advantage Support delivers enhanced technical assistance with proven ROI. • 75% material retention when learning is applied on the job vs 5-10% from self-paced LMS (National Training Laboratories) • 19-23% performance improvement with ongoing coaching vs LMS-only training (Gallup & Sales Executive Council) • BENEFITS: Custom installation and deployment assistance | File and application behavior troubleshooting and resolution | Seamless case escalation for complex issues | Autodesk Forma Account Activation assistance | Autodesk Account and User Management consulting including Usage Reporting | Personalized expert-led how-to guidance for key features and functions | Live support and subscription management for GRAITEC, Autodesk, Ideate, StrucSoft, and Bluebeam software | Seasoned enablement team of subject matter and industry experts",
           shortDescription: "Priority technical support",
           condition: true,
           type: "service",
@@ -1488,21 +1488,21 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
 
   const aecAll: CatalogItem[] = [
     ...buildItems([
-      { text: "Autodesk Docs Essentials Training", description: "Foundational training for Common Data Environment.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "Forma Data Management Essentials Training", description: "Foundational training for Common Data Environment.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Revit", description: "100+ productivity features for Revit.", shortDescription: "Revit productivity suite", condition: true, type: "product", price: 1500, scoreRange: [1,5] },
       { text: "IDEATE Software Bundle by GRAITEC", description: "Revit productivity tools: BIMLink, Explorer, Sticky, StyleManager.", shortDescription: "Revit data management tools", condition: true, type: "product", price: 1495, scoreRange: [1,5] },
-      { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
-      { text: "Autodesk BIM Collaborate Pro", description: "Cloud worksharing and design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
-      { text: "Autodesk Build", description: "Field management and quality workflows.", shortDescription: "Construction field management", condition: true, type: "autodesk", price: 1680, scoreRange: [1,5] },
+      { text: "Forma Data Management", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
+      { text: "Forma Design Collaboration", description: "Cloud worksharing and design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
+      { text: "Forma Build", description: "Field management and quality workflows.", shortDescription: "Construction field management", condition: true, type: "autodesk", price: 1680, scoreRange: [1,5] },
       { text: "Autodesk Navisworks Manage", description: "Clash detection and model coordination.", shortDescription: "Model coordination & clash detection", condition: true, type: "autodesk", price: 2835, scoreRange: [1,5] },
       { text: "AEC Collection", description: "Architecture, Engineering & Construction Collection.", shortDescription: "Complete AEC software suite", condition: true, type: "autodesk", price: 3675, scoreRange: [1,5] },
-      { text: "Autodesk Takeoff", description: "2D/3D quantification for cost estimation.", shortDescription: "Quantity takeoff & estimation", condition: true, type: "autodesk", price: 1250, scoreRange: [1,5] },
+      { text: "Forma Takeoff", description: "2D/3D quantification for cost estimation.", shortDescription: "Quantity takeoff & estimation", condition: true, type: "autodesk", price: 1250, scoreRange: [1,5] },
       { text: "Autodesk InfraWorks", description: "Infrastructure design and visualization.", shortDescription: "Infrastructure planning & design", condition: true, type: "autodesk", price: 2155, scoreRange: [1,5] },
     ], "Model Management"),
     ...buildItems([
       { text: "Navisworks Manage Essentials Training", description: "Model aggregation and clash detection training.", shortDescription: "Foundation for model coordination", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
-      { text: "Autodesk BIM Collaborate Pro Essentials Training", description: "Cloud worksharing and design review training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
-      { text: "ACC Innovate", description: "Full ACC platform implementation.", shortDescription: "Complete ACC deployment", condition: true, type: "service", price: 25000, scoreRange: [1,5] },
+      { text: "Forma Design Collaboration Essentials Training", description: "Cloud worksharing and design review training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
+      { text: "Autodesk Forma Innovate", description: "Full Autodesk Forma platform implementation.", shortDescription: "Complete Autodesk Forma deployment", condition: true, type: "service", price: 25000, scoreRange: [1,5] },
     ], "Collaboration & Coordination"),
     ...buildItems([
       { text: "MCP A.I. Services", description: "Deploy Model Context Protocol (MCP) servers connecting AI assistants to Revit and Autodesk for natural-language model queries, agentic Revit/Advance Design automation, predictive pre-dimensioning, AI-BIM readiness, and RAG knowledge base setup.", shortDescription: "AI + MCP servers connected to Revit", condition: true, type: "service", price: 52000, scoreRange: [1,5] },
@@ -1526,8 +1526,8 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "Autodesk Vault Professional", description: "Enterprise PDM for manufacturing.", shortDescription: "Enterprise product data management", condition: true, type: "autodesk", price: 870, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Vault", description: "Vault productivity extension.", shortDescription: "Vault workflow automation", condition: true, type: "product", price: 245, scoreRange: [1,5] },
       { text: "GRAITEC PowerPack for Plant 3D", description: "Plant 3D workflow automation.", shortDescription: "Plant 3D workflow automation", condition: true, type: "product", price: 980, scoreRange: [1,5] },
-      { text: "Autodesk Docs Essentials Training", description: "CDE training for manufacturing teams.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
-      { text: "Autodesk Docs", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
+      { text: "Forma Data Management Essentials Training", description: "CDE training for manufacturing teams.", shortDescription: "Cloud document management training", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
+      { text: "Forma Data Management", description: "Cloud-based document management.", shortDescription: "Cloud document management platform", condition: true, type: "autodesk", price: 540, scoreRange: [1,5] },
     ], "Data Management"),
     ...buildItems([
       { text: "Autodesk Vault Connector", description: "Free PDM-to-PLM connector.", shortDescription: "Free PDM-to-PLM connector", condition: true, type: "autodesk", price: 0, scoreRange: [1,5] },
@@ -1537,9 +1537,9 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
     ], "PLM"),
     ...buildItems([
       { text: "Navisworks Manage Essentials Training", description: "Model coordination training.", shortDescription: "Foundation for model coordination", condition: true, type: "training", price: 1000, scoreRange: [1,5] },
-      { text: "Autodesk BIM Collaborate Pro Essentials Training", description: "Cloud worksharing training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
+      { text: "Forma Design Collaboration Essentials Training", description: "Cloud worksharing training.", shortDescription: "Enable real-time cloud worksharing", condition: true, type: "training", price: 1500, scoreRange: [1,5] },
       { text: "Autodesk Navisworks Manage", description: "Clash detection and coordination.", shortDescription: "Model coordination & clash detection", condition: true, type: "autodesk", price: 2835, scoreRange: [1,5] },
-      { text: "Autodesk BIM Collaborate Pro", description: "Cloud design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
+      { text: "Forma Design Collaboration", description: "Cloud design coordination.", shortDescription: "Cloud design coordination", condition: true, type: "autodesk", price: 925, scoreRange: [1,5] },
     ], "Collaboration & Coordination"),
     ...buildItems([
       { text: "Vault Unlimited Remote Support with Upgrades", description: "Unlimited Vault support & upgrades.", shortDescription: "Unlimited Vault support & upgrades", condition: true, type: "service", price: 3995, scoreRange: [1,5] },
@@ -1552,11 +1552,11 @@ export const getFullCatalog = (data: AnalysisResult, industryMode: IndustryMode 
       { text: "Vault Professional with Custom Objects Empower Up", description: "Custom Vault object management.", shortDescription: "Custom Vault object management", condition: true, type: "service", price: 13000, scoreRange: [1,5] },
       { text: "Vault Professional with Data Standard and Data Loading Services Empower Up", description: "Data Standard + data migration.", shortDescription: "Data Standard + data migration", condition: true, type: "service", price: 23000, scoreRange: [1,5] },
       { text: "Vault Multi Step Upgrade", description: "Multi-version Vault upgrade.", shortDescription: "Multi-version Vault upgrade", condition: true, type: "service", price: 6250, scoreRange: [1,5] },
-      { text: "Vault Professional with Autodesk Construction Cloud Innovate", description: "Vault to ACC integration.", shortDescription: "Vault to ACC integration", condition: true, type: "service", price: 9500, scoreRange: [1,5] },
+      { text: "Vault Professional with Autodesk Forma Innovate", description: "Vault to Forma integration.", shortDescription: "Vault to Forma integration", condition: true, type: "service", price: 9500, scoreRange: [1,5] },
       { text: "Vault Health Check", description: "Comprehensive Vault environment audit.", shortDescription: "Vault environment audit", condition: true, type: "service", price: 3750, scoreRange: [1,5] },
       { text: "Vault One Step Upgrade", description: "Managed Vault upgrade.", shortDescription: "Managed Vault upgrade", condition: true, type: "service", price: 2250, scoreRange: [1,5] },
       { text: "Plant 3D User Essentials Training", description: "Plant design fundamentals.", shortDescription: "Plant design fundamentals", condition: true, type: "training", price: 9000, scoreRange: [1,5] },
-      { text: "Plant 3D with BIM Collaborate Pro Up and Ready", description: "Cloud plant design deployment.", shortDescription: "Cloud plant design deployment", condition: true, type: "service", price: 11000, scoreRange: [1,5] },
+      { text: "Plant 3D with Forma Design Collaboration Up and Ready", description: "Cloud plant design deployment.", shortDescription: "Cloud plant design deployment", condition: true, type: "service", price: 11000, scoreRange: [1,5] },
       { text: "Plant Roadmap Workshop", description: "Plant engineering strategy.", shortDescription: "Plant engineering strategy", condition: true, type: "service", price: 1000, scoreRange: [1,5] },
       { text: "GRAITEC ASA Premium Support", description: "Enhanced technical assistance with priority support.", shortDescription: "Priority technical support", condition: true, type: "service", price: calculateASATieredPrice(data.subscriptions.totalAssets || 10), scoreRange: [1,5] },
     ], "Support and Training"),
@@ -1721,7 +1721,7 @@ export const generateSuccessOutcomes = (
             {
               label: "Model Sync Speed",
               value: "83% faster",
-              industry: "BIM Collaborate Pro delivers 83% faster model syncing (Designer Group case study)"
+              industry: "Forma Design Collaboration delivers 83% faster model syncing (Designer Group case study)"
             }
           ],
           timeframe: "60 days",
@@ -1883,13 +1883,13 @@ export const generateSuccessOutcomes = (
               metric: "Field Productivity",
               current: score < 3 ? "Manual processes" : "Partial digital",
               target: "3x improvement",
-              benchmark: "CPPI case study: Autodesk Build delivers 3x productivity increase for field teams"
+              benchmark: "CPPI case study: Forma Build delivers 3x productivity increase for field teams"
             },
             {
               metric: "Drawing Distribution",
               current: score < 3 ? "Days (manual)" : "Hours",
               target: "75% faster",
-              benchmark: "Autodesk Build users report 75% faster drawing distribution to field"
+              benchmark: "Forma Build users report 75% faster drawing distribution to field"
             },
             {
               metric: "Field Team Efficiency",

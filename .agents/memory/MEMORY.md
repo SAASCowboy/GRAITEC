@@ -1,0 +1,1 @@
+- [Product name cross-file coupling](product-name-coupling.md) — product renames must mirror every lookup table; pricing/detection keys must keep legacy names for old customer exports.

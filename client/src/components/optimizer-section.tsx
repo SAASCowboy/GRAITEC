@@ -42,16 +42,17 @@ const MFG_CATEGORIES = [
 
 const AUTODESK_PRODUCT_URLS: Record<string, string> = {
   "Autodesk Vault Professional": "https://www.autodesk.com/products/vault",
-  "Autodesk Docs": "https://www.autodesk.com/products/autodesk-docs",
+  "Forma Data Management": "https://www.autodesk.com/products/autodesk-docs",
   "Autodesk Navisworks Manage": "https://www.autodesk.com/products/navisworks",
-  "Autodesk BIM Collaborate Pro": "https://www.autodesk.com/products/bim-collaborate",
-  "Autodesk Build": "https://construction.autodesk.com/products/autodesk-build/",
+  "Forma Design Collaboration": "https://www.autodesk.com/products/bim-collaborate",
+  "Forma Build": "https://construction.autodesk.com/products/autodesk-build/",
+  "Forma Takeoff": "https://construction.autodesk.com/products/autodesk-takeoff/",
   "Autodesk Revit": "https://www.autodesk.com/products/revit",
   "Autodesk AutoCAD": "https://www.autodesk.com/products/autocad",
   "Autodesk Inventor Professional": "https://www.autodesk.com/products/inventor",
   "AEC Collection": "https://www.autodesk.com/collections/architecture-engineering-construction",
   "Product Design & Manufacturing Collection": "https://www.autodesk.com/collections/product-design-manufacturing",
-  "Autodesk Build Unlimited": "https://construction.autodesk.com/products/autodesk-build/"
+  "Forma Build Unlimited": "https://construction.autodesk.com/products/autodesk-build/"
 };
 
 export interface CustomScorecardItem {

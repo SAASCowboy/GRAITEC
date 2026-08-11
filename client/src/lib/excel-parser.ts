@@ -61,9 +61,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const result: AnalysisResult = {
           subscriptions: { totalAssets: 0, details: [], list: [] },
           users: { verified: 0, unverified: 0, totalUsers: 0, details: [], userSubscriptions: {}, userSubscriptionsList: {}, userSubscriptionIds: {} },
-          usage: { 
-            totalDaysByProduct: {}, 
-            totalDaysByUserProduct: {}, 
+          usage: {
+            totalDaysByProduct: {},
+            totalDaysByUserProduct: {},
             productVersions: {},
             userProductVersions: {},
             totalUsageDays: 0,
@@ -85,12 +85,12 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         if (subSheetName) {
           const subData = utils.sheet_to_json(workbook.Sheets[subSheetName]);
           result.subscriptions.details = subData;
-          
+
           // Debug: Log first row columns to help identify correct column names
           if (subData.length > 0) {
             console.log('Subscription columns found:', Object.keys(subData[0]));
           }
-          
+
           let totalAssets = 0;
           const subscriptionsList: SubscriptionDetail[] = [];
 
@@ -119,23 +119,23 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           subData.forEach((row: any) => {
             const qtyVal = getValue(row, ['Seats', 'Seat', 'Quantity', 'Qty']);
             const qty = Number(qtyVal);
-            
+
             // Extract subscription ID
             const subscriptionId = getValue(row, ['subscription_id', 'Subscription ID', 'SubscriptionID', 'Subscription Id', 'Sub ID', 'Contract ID', 'Contract Number', 'Serial Number', 'Serial']);
-            
+
             // Extract subscription details first to check for Build Unlimited
             const offeringName = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service']) || 'Unknown Product';
 
             if (String(offeringName).toLowerCase().includes('model management bundle')) {
               if (subscriptionId) mmbSubscriptionIds.add(String(subscriptionId));
             }
-            
+
             // Detect "Build Unlimited" for other logic; any 9999-qty subscription counts as 1 seat
-            const isBuildUnlimited = String(offeringName).toLowerCase().includes('build') && 
-                                     String(offeringName).toLowerCase().includes('unlimited') && 
+            const isBuildUnlimited = String(offeringName).toLowerCase().includes('build') &&
+                                     String(offeringName).toLowerCase().includes('unlimited') &&
                                      qty === 9999;
             const validQty = qty === 9999 ? 1 : (!isNaN(qty) ? qty : 1);
-            
+
             if (!isNaN(qty)) {
                 totalAssets += qty === 9999 ? 1 : qty;
             } else {
@@ -143,7 +143,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             }
             const startDate = parseDate(getValue(row, ['start_date', 'Start Date', 'Term Start', 'Begin Date', 'Start', 'Contract Start', 'Subscription Start', 'StartDate']));
             const endDate = parseDate(getValue(row, ['end_date', 'End Date', 'Term End', 'Expiration', 'End', 'Contract End', 'Subscription End', 'Expiry', 'Renewal Date', 'EndDate']));
-            
+
             // Try to get term directly from the data if available
             let termFromData = getValue(row, ['Term', 'Contract Term', 'Subscription Term', 'Duration', 'Period', 'Term Length']);
 
@@ -172,10 +172,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 quantity: validQty
             });
           });
-          
+
           // Fallback if loop didn't run or total is 0 (unlikely with subData.length > 0)
           if (totalAssets === 0 && subData.length > 0) totalAssets = subData.length;
-          
+
           if (mmbSubscriptionIds.size > 0) {
             console.log('[Parser] Model Management Bundle subscription IDs detected:', [...mmbSubscriptionIds]);
           }
@@ -200,11 +200,11 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         if (userSheetName) {
           const userData = utils.sheet_to_json(workbook.Sheets[userSheetName]);
           result.users.details = userData;
-          
+
           if (userData.length > 0) {
             console.log('Users tab columns found:', Object.keys(userData[0]));
           }
-          
+
           let verified = 0;
           let unverified = 0;
 
@@ -230,22 +230,22 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Extract Subscription info if available
             const email = getValue(row, ['Email', 'User', 'Name']);
-            
+
             // Track unique users
             if (email) {
               allUniqueUsers.add(String(email).toLowerCase().trim());
             }
-            
+
             // Priority given to "Offering Name" if available, then fallback to other keys
             const subscription = getValue(row, ['Offering Name', 'Offering', 'Product', 'Service', 'Subscription', 'Access', 'License']);
-            
+
             const userSubId = getValue(row, ['subscription_id', 'Subscription ID', 'SubscriptionID', 'Sub ID']);
-            
+
             if (email && subscription) {
                 const subName = String(subscription);
                 const subLower = subName.toLowerCase();
                 const emailKey = String(email).toLowerCase();
-                
+
                 // Track ALL subscriptions per user for filtering
                 if (!userSubscriptionsList[emailKey]) {
                   userSubscriptionsList[emailKey] = [];
@@ -253,7 +253,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 if (!userSubscriptionsList[emailKey].includes(subName)) {
                   userSubscriptionsList[emailKey].push(subName);
                 }
-                
+
                 // Track subscription IDs per user for filtering by specific subscription
                 if (userSubId) {
                   const subIdStr = String(userSubId).trim();
@@ -270,12 +270,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                     }
                   }
                 }
-                
+
                 // Tiered primary subscription priority: Desktop (3) > Flex (2) > Cloud/MMB (1)
                 const isMMB = userSubId ? mmbSubscriptionIds.has(String(userSubId).trim()) : false;
                 const isCloudOrMMB = isMMB ||
-                                subLower.includes('cloud') || 
-                                subLower.includes('acc') || 
+                                subLower.includes('cloud') ||
+                                subLower.includes('acc') ||
+                                subLower.includes('forma') ||
                                 subLower.includes('bim') ||
                                 subLower.includes('docs') ||
                                 subLower.includes('insight') ||
@@ -284,7 +285,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                                 subLower.includes('web') ||
                                 subLower.includes('connect');
                 const isFlex = subLower.includes('flex');
-                
+
                 const tier = isCloudOrMMB ? 1 : (isFlex ? 2 : 3);
 
                 if (!userSubscriptions[emailKey]) {
@@ -304,7 +305,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.users.userSubscriptions = userSubscriptions;
           result.users.userSubscriptionsList = userSubscriptionsList;
           result.users.userSubscriptionIds = userSubscriptionIds;
-          
+
           console.log('[Parser] userSubscriptionsList entries:', Object.keys(userSubscriptionsList).length);
           console.log('[Parser] userSubscriptionIds entries:', Object.keys(userSubscriptionIds).length);
           console.log('[Parser] userSubscriptions entries:', Object.keys(userSubscriptions).length);
@@ -323,7 +324,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
         const usageSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('usage'));
         if (usageSheetName) {
           const usageData = utils.sheet_to_json(workbook.Sheets[usageSheetName]);
-          
+
           // Helper to find column values flexibly
           const getValue = (row: any, keys: string[]) => {
             for (const k of keys) {
@@ -340,10 +341,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           const userProductVersions: Record<string, Record<string, { min: string, max: string }>> = {};
           const usageByDate: Record<string, number> = {};
           const usageByDateCategory: Record<string, { cad2d: number; bim3d: number; cloud: number }> = {};
-          
+
           // Deduplication: Track unique user+product+date combinations to avoid double-counting
           const seenUserProductDate = new Set<string>();
-          
+
           // Category classification keywords
           const products2D = ['autocad lt', 'autocad electrical', 'autocad mechanical', 'autocad architecture', 'autocad mep', 'autocad map', 'autocad plant', 'dwg trueview', 'sketchbook'];
           const products3D = ['revit', 'civil 3d', 'civil3d', 'inventor', 'fusion', '3ds max', 'maya', 'navisworks', 'infraworks', 'advance steel', 'robot structural', 'formit', 'alias', 'vred', 'moldflow', 'powermill', 'powershape', 'powerinspect', 'featurecam', 'netfabb', 'nastran', 'cfd', 'recap', 'twinmotion', 'fabrication', 'structural bridge'];
@@ -352,14 +353,14 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           usageData.forEach((row: any) => {
             const product = getValue(row, ['product_name', 'Product', 'Item', 'Service']) || 'Unknown Product';
             const user = getValue(row, ['User', 'Email', 'Name']) || 'Unknown User';
-            
+
             // Track unique users from usage data
             if (user && user !== 'Unknown User') {
               const userKey = String(user).toLowerCase().trim();
               allUniqueUsers.add(userKey);
               usageUniqueUsers.add(userKey);
             }
-            
+
             // Extract offering name from usage row to map users to subscriptions
             const usageOffering = getValue(row, ['offering_name', 'Offering Name', 'Offering']);
             if (user && user !== 'Unknown User' && usageOffering) {
@@ -383,7 +384,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             const version = getValue(row, ['Version', 'Ver', 'Release', 'Year']) || 'Unknown';
             const daysStr = getValue(row, ['Days', 'Usage', 'Count']) || 1;
             const days = Number(daysStr) || 1;
-            
+
             // Try to find a date
             const dateVal = getValue(row, ['Date', 'Day', 'Time', 'Session Start', 'Start Date']);
             let dateStr: string | null = null;
@@ -437,16 +438,16 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Each unique user+product+date should count as 1 day, regardless of multiple rows
             if (dateStr) {
               const dedupKey = `${String(user).toLowerCase().trim()}|${String(product).toLowerCase().trim()}|${dateStr}`;
-              
+
               // Skip if we've already counted this user+product+date combination
               if (seenUserProductDate.has(dedupKey)) {
                 return; // Skip duplicate entry
               }
-              
+
               // Mark this combination as seen
               seenUserProductDate.add(dedupKey);
             }
-            
+
             // For deduplicated entries, count as 1 day (since each unique date = 1 usage day)
             // For entries without dates, use the original days value from the data
             const countedDays = dateStr ? 1 : days;
@@ -457,13 +458,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             // Aggregate usage by date for timeline chart
             if (dateStr) {
               usageByDate[dateStr] = (usageByDate[dateStr] || 0) + countedDays;
-              
+
               // Classify product into category and track by date
               const productLower = String(product).toLowerCase();
               if (!usageByDateCategory[dateStr]) {
                 usageByDateCategory[dateStr] = { cad2d: 0, bim3d: 0, cloud: 0 };
               }
-              
+
               if (productsCloud.some(kw => productLower.includes(kw))) {
                 usageByDateCategory[dateStr].cloud += countedDays;
               } else if (products2D.some(kw => productLower.includes(kw))) {
@@ -481,9 +482,9 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
             // Usage by User for specific products
             if (!usageByUserProduct[user]) usageByUserProduct[user] = {};
-            
+
             const current = usageByUserProduct[user][product] || { days: 0, firstDate: null, lastDate: null };
-            
+
             // Update last date if current row date is newer
             let newLastDate = current.lastDate;
             let newFirstDate = current.firstDate;
@@ -512,7 +513,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
 
           result.usage.totalDaysByProduct = usageByProduct;
           result.usage.totalDaysByUserProduct = usageByUserProduct;
-          
+
           // Cross-reference usage user keys with userSubscriptions to ensure
           // userSubscriptionsList has entries for usage-tab identifiers too
           Object.keys(usageByUserProduct).forEach(user => {
@@ -526,7 +527,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           });
           result.users.userSubscriptionsList = userSubscriptionsList;
           result.users.userSubscriptionIds = userSubscriptionIds;
-          
+
           const usageUserKeys = Object.keys(usageByUserProduct).slice(0, 5);
           console.log('[Parser] Usage tab user keys (sample):', usageUserKeys);
           console.log('[Parser] Total usage users:', Object.keys(usageByUserProduct).length);
@@ -535,10 +536,10 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           result.usage.userProductVersions = userProductVersions;
           result.usage.totalUsageDays = Object.values(usageByProduct).reduce((sum, days) => sum + days, 0);
           result.usage.usageByDate = usageByDate;
-          
+
           // Create sorted timeline for charting with category breakdown
           const sortedDates = Object.keys(usageByDate).sort();
-          
+
           // If more than 90 data points, aggregate to monthly buckets
           if (sortedDates.length > 90) {
             const monthlyUsage: Record<string, { value: number; cad2d: number; bim3d: number; cloud: number }> = {};
@@ -562,7 +563,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
               return { date, value: usageByDate[date], ...catData };
             });
           }
-          
+
           // Prepare Chart Data
           // Return all products sorted by usage for the component to filter
           const sortedProducts = Object.entries(usageByProduct)
@@ -574,13 +575,13 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
           // Identify Flex Candidates (< 84 days TOTAL) and count high-usage users (>= 84 days)
           const flexCandidates: FlexCandidate[] = [];
           let highUsageCount = 0;
-          
+
           // Allowlist for Flex-eligible products (includes AutoCAD for total usage calculation)
           const ALLOWED_PRODUCTS = [
             'AutoCAD',
-            'Civil 3D', 
-            'Revit', 
-            'Inventor', 
+            'Civil 3D',
+            'Revit',
+            'Inventor',
             'Navisworks',
             '3ds Max',
             'Fusion',
@@ -593,6 +594,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
             'recap pro',
             'navisworks manage',
             'bim collaborate',
+            'forma design collaboration',
+            'forma data management',
             'model management bundle',
             'model management'
           ]);
@@ -617,6 +620,8 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'collaborate',
                  'collaboration',
                  'docs',
+                 'forma data management',
+                 'forma design collaboration',
                  'acc -',
                  'acc - document management',
                  'acc - insight',
@@ -644,7 +649,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                  'forma',
                  'insight'
                ];
-               
+
                if (EXCLUDED_TERMS.some(term => lowerName.includes(term))) return false;
 
                if (!ALLOWED_PRODUCTS.some(allowed => lowerName.includes(allowed.toLowerCase()))) return false;
@@ -743,7 +748,7 @@ export const parseExcelFile = async (file: File): Promise<AnalysisResult> => {
                 highUsageCount++;
             }
           });
-          
+
           result.usage.flexCandidates = flexCandidates.sort((a, b) => a.daysUsed - b.daysUsed);
           result.usage.highUsageCount = highUsageCount;
         }

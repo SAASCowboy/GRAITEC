@@ -65,14 +65,14 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     const autocadDays = getUsageDays(['autocad']);
     const navisworksDays = getUsageDays(['navisworks']);
     const vaultDays = getUsageDays(['vault']);
-    const accDays = getUsageDays(['docs', 'build', 'bim 360', 'construction cloud']);
+    const accDays = getUsageDays(['docs', 'build', 'bim 360', 'construction cloud', 'forma']);
 
     // === ARCHITECTURE INSIGHTS ===
     if (hasArchitecture) {
-      if (revitDays > 100 && !hasProduct(['bim collaborate', 'collaborate pro'])) {
+      if (revitDays > 100 && !hasProduct(['bim collaborate', 'collaborate pro', 'design collaboration'])) {
         findings.push({
           category: "Architecture",
-          insight: "High Revit usage detected without cloud collaboration. BIM Collaborate Pro enables real-time co-authoring across locations, reducing coordination latency by up to 50%."
+          insight: "High Revit usage detected without cloud collaboration. Forma Design Collaboration enables real-time co-authoring across locations, reducing coordination latency by up to 50%."
         });
       }
       if (revitDays > 50 && !hasProduct(['dynamo'])) {
@@ -94,13 +94,13 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       if (navisworksDays > 20 && !hasProduct(['coordinate', 'build'])) {
         findings.push({
           category: "Construction",
-          insight: "Navisworks coordination is active but cloud-based issue tracking appears limited. Autodesk Build centralizes clash issues, RFIs, and submittals in one connected platform."
+          insight: "Navisworks coordination is active but cloud-based issue tracking appears limited. Forma Build centralizes clash issues, RFIs, and submittals in one connected platform."
         });
       }
       if (accDays > 10) {
         findings.push({
           category: "Construction",
-          insight: "Autodesk Construction Cloud usage detected. Maximize value with ACC Connect integrations to eliminate duplicate data entry between field and finance systems."
+          insight: "Autodesk Forma usage detected. Maximize value with Forma Connect integrations to eliminate duplicate data entry between field and finance systems."
         });
       }
       if (hasProduct(['plangrid', 'build']) && !hasProduct(['takeoff', 'cost'])) {
@@ -320,7 +320,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
     if (!vaultDays && !accDays && (revitDays > 20 || civil3dDays > 20 || inventorDays > 20)) {
       findings.push({
         category: "Data Management",
-        insight: "No centralized data management detected for complex design tools. Implement Vault or Autodesk Docs as a Common Data Environment (CDE) to protect IP and enable ISO 19650 compliance."
+        insight: "No centralized data management detected for complex design tools. Implement Vault or Forma Data Management as a Common Data Environment (CDE) to protect IP and enable ISO 19650 compliance."
       });
     }
 
@@ -423,7 +423,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       'vred', 'powerinspect', 'featurecam', 'nastran', 'twinmotion', 'fabrication', 'structural bridge', 'robot structural'
     ];
     
-    // Cloud Products - ACC, BIM 360, and cloud collaboration tools
+    // Cloud Products - Autodesk Forma (formerly ACC), BIM 360, and cloud collaboration tools
     const productsCloud = ['docs', 'build', 'bim 360', 'bim360', 'collaborate', 'takeoff', 'plangrid', 'buildingconnected', 'assemble', 'pype', 'proest', 'construction cloud', 'acc', 'web', 'mobile', 'rendering cloud', 'tandem', 'workshop xr', 'forma', 'cloud models'];
 
     let days2D = 0;
@@ -758,7 +758,7 @@ export function UsageCharts({ data: fullData }: UsageChartsProps) {
       'smart block', 'markup', 'extension', 'plugin', 'add-in', 'add-on', 'content catalog',
       'desktop connector', 'connector', 'trace', 'vault', 'driver', 'dwg history', 'drive',
       'cloud model', 'cloud models', 'cloud worksharing', 'worksharing',
-      'bim 360', 'bim360', 'docs', 'acc', 'construction cloud',
+      'bim 360', 'bim360', 'docs', 'acc', 'construction cloud', 'forma',
       'rendering', 'tandem', 'forma', 'insight', 'web', 'mobile',
       'performance', 'feedback', 'desktop', 'viewer', 'info360',
       'collaboration for', 'design collaboration', 'model coordination',

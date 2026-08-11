@@ -65,7 +65,15 @@ export const PRICING = {
     'Structural Bridge Design': 1620,
     
     // Cloud / Included with subscription
+    'Forma Data Management': 0,
     'Autodesk Docs': 0,
+    'Forma Design Collaboration': 925,
+    'BIM Collaborate Pro': 925,
+    'Forma Build Unlimited': 1680,
+    'Forma Build': 1680,
+    'Autodesk Build': 1680,
+    'Forma Takeoff': 1250,
+    'Autodesk Takeoff': 1250,
     'Autodesk Drive': 0,
     'Desktop Connector': 0,
     'Cloud Models for Revit': 0,

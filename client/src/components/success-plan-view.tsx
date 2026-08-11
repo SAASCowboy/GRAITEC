@@ -150,7 +150,7 @@ const FOCUS_SUB_AREA_TOOLTIPS: Record<string, string> = {
   "Real-time Design Collaboration & Worksharing": "Cloud-based Revit worksharing enabling multiple users to simultaneously edit models. Eliminates local server dependencies and provides instant change visibility.",
   "Model Federation & Multi-discipline Coordination": "Combining architectural, structural, and MEP models into unified coordination views. Enables cross-discipline reviews and identifies spatial conflicts early.",
   "Clash Detection & Issue Resolution": "Automated conflict identification between building systems. Prioritize by severity, assign resolution owners, and track fixes through to verification.",
-  "Cloud Platform Configuration & Permissions": "Proper setup of BIM 360/ACC with team folders, shared spaces, and permission structures. Main model selection and role-based access for each discipline.",
+  "Cloud Platform Configuration & Permissions": "Proper setup of BIM 360/Autodesk Forma with team folders, shared spaces, and permission structures. Main model selection and role-based access for each discipline.",
   "Communication Protocols & Stakeholder Alignment": "Defined meeting cadences, issue tracking workflows, and reporting structures. Ensures all parties stay aligned with clear escalation paths.",
   "Change Management & Review Workflows": "Structured approval processes for design changes with audit trails. Automated notifications, version comparisons, and sign-off tracking.",
   
@@ -1257,12 +1257,12 @@ function getActionForCategory(category: string, level: "foundation" | "developme
   const actions: Record<string, Record<string, string>> = {
     // AEC categories
     "Model Management": {
-      foundation: "Implement centralized file storage with Vault or Autodesk Docs CDE",
+      foundation: "Implement centralized file storage with Vault or Forma Data Management CDE",
       development: "Establish naming conventions and folder structures across teams",
       optimization: "Deploy automated workflows for version control and archival"
     },
     "Collaboration & Coordination": {
-      foundation: "Set up BIM Collaborate Pro for real-time multi-user coordination",
+      foundation: "Set up Forma Design Collaboration for real-time multi-user coordination",
       development: "Implement clash detection workflows with Navisworks integration",
       optimization: "Enable cross-platform model federation and automated clash reporting"
     },

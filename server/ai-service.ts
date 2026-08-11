@@ -40,7 +40,7 @@ function cleanOutput(text: string): string {
 
 export async function generateSmartOutcome(request: OutcomeRequest): Promise<string> {
   const client = getOpenAIClient();
-  
+
   const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, productsFromUsageData = [], industry } = request;
 
   const avgScore = categoryScores.length > 0
@@ -49,19 +49,19 @@ export async function generateSmartOutcome(request: OutcomeRequest): Promise<str
 
   const maturityContext = avgScore <= 2 ? "early-stage" : avgScore <= 3.5 ? "developing" : "maturing";
   const timeframe = avgScore <= 2 ? "12 months" : avgScore <= 3.5 ? "9 months" : "6 months";
-  
+
   const improvementTarget = avgScore <= 2 ? "40-50%" : avgScore <= 3.5 ? "25-35%" : "15-20%";
-  
+
   // Only use products from usage data OR selected for purchase
   const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts, ...selectedServices]));
   const allProducts = allowedProducts.slice(0, 2);
   const primaryFocus = focusAreas[0] || "digital transformation";
   const primaryInitiative = focusSubAreas[0] || "";
 
-  const industryContext = industry === 'MFG' 
+  const industryContext = industry === 'MFG'
     ? 'manufacturing/product development (PDM, PLM, CAD/CAM, Vault, Inventor, Fusion)'
-    : 'AEC/construction (BIM, Revit, Civil 3D, ACC, collaboration)';
-  
+    : 'AEC/construction (BIM, Revit, Civil 3D, Autodesk Forma (formerly ACC), collaboration)';
+
   const systemPrompt = `You are a ${industry === 'MFG' ? 'manufacturing' : 'AEC'} digital transformation consultant. Write ONE sentence, maximum 25 words. No asterisks, no bullets, no markdown, no quotes. Plain professional text only.`;
 
   const userPrompt = `Write a SMART outcome statement (max 25 words) for a ${industryContext} client that synthesizes:
@@ -93,7 +93,7 @@ Requirements:
 
   let outcome = response.choices[0]?.message?.content || "";
   outcome = cleanOutput(outcome);
-  
+
   // Enforce 25-word limit
   const words = outcome.split(/\s+/);
   if (words.length > 25) {
@@ -103,7 +103,7 @@ Requirements:
       outcome = outcome.replace(/[,;:]$/, '') + '.';
     }
   }
-  
+
   if (!outcome || outcome.length < 20) {
     return `Achieve ${improvementTarget} improvement in ${primaryFocus.toLowerCase()} within ${timeframe} through strategic digital transformation.`;
   }
@@ -148,7 +148,7 @@ export interface ExecutionPhase {
 
 export async function generateImplementationPlan(request: PlanRequest): Promise<ExecutionPhase[]> {
   const client = getOpenAIClient();
-  
+
   const { categoryScores, focusAreas, focusSubAreas, selectedProducts, selectedServices, productsFromUsageData = [], outcomeStatement, targetMetrics, priorityActions } = request;
 
   const avgScore = categoryScores.length > 0
@@ -159,31 +159,31 @@ export async function generateImplementationPlan(request: PlanRequest): Promise<
   const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts, ...selectedServices]));
 
   // Separate Autodesk products from GRAITEC products/services (filter against allowed products)
-  const autodeskProducts = allowedProducts.filter(p => 
-    p.includes('Revit') || p.includes('AutoCAD') || p.includes('Civil 3D') || p.includes('Navisworks') || 
-    p.includes('BIM 360') || p.includes('ACC') || p.includes('Inventor') || p.includes('Vault') || 
+  const autodeskProducts = allowedProducts.filter(p =>
+    p.includes('Revit') || p.includes('AutoCAD') || p.includes('Civil 3D') || p.includes('Navisworks') ||
+    p.includes('BIM 360') || p.includes('ACC') || p.includes('Forma') || p.includes('Inventor') || p.includes('Vault') ||
     p.includes('InfraWorks') || p.includes('Plant 3D') || p.includes('Recap') || p.includes('Model Management') ||
     p.includes('Docs') || p.includes('Tandem') || p.includes('Assemble') || p.includes('Insight')
   );
-  const graitecProducts = allowedProducts.filter(p => 
+  const graitecProducts = allowedProducts.filter(p =>
     p.includes('Advance') || p.includes('PowerPack') || p.includes('GRAITEC')
   );
-  const trainingServices = selectedServices.filter(s => 
+  const trainingServices = selectedServices.filter(s =>
     s.toLowerCase().includes('training') || s.toLowerCase().includes('certification')
   );
-  const supportServices = selectedServices.filter(s => 
+  const supportServices = selectedServices.filter(s =>
     s.toLowerCase().includes('support') || s.toLowerCase().includes('consulting')
   );
 
   const focusAreasStr = focusAreas.join(", ") || "digital transformation";
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
   const metricsStr = targetMetrics?.map(m => `${m.metric}: ${m.target}`).join("; ") || "";
-  
+
   // Build priority actions context
-  const priorityActionsStr = priorityActions?.map(p => 
+  const priorityActionsStr = priorityActions?.map(p =>
     `${p.category} (${p.maturityLevel}, ${p.priority} priority): ${p.action}`
   ).join("; ") || "";
-  
+
   const highPriorityGaps = priorityActions?.filter(p => p.priority === "high") || [];
   const mediumPriorityGaps = priorityActions?.filter(p => p.priority === "medium") || [];
 
@@ -239,7 +239,7 @@ Return exactly this JSON structure:
     "activities": [{"task": "Deploy and train on specific product", "owner": "GRAITEC", "status": "task"}]
   },
   {
-    "phase": "Phase 3: Optimization", 
+    "phase": "Phase 3: Optimization",
     "weeks": "Weeks 13-20",
     "milestones": [{"name": "Target metric achieved", "week": 20}],
     "deliverables": ["Advanced workflows in specific product", "Gap fully remediated", "Metric target reached"],
@@ -268,7 +268,7 @@ CRITICAL: Replace all generic placeholders with ACTUAL product names, training t
 
   let content = response.choices[0]?.message?.content || "";
   content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-  
+
   try {
     const phases = JSON.parse(content);
     if (Array.isArray(phases) && phases.length === 4) {
@@ -290,20 +290,20 @@ CRITICAL: Replace all generic placeholders with ACTUAL product names, training t
   } catch (e) {
     console.error("Failed to parse plan JSON:", e);
   }
-  
+
   // Fallback phases - use actual product names when available
   const primaryProduct = autodeskProducts[0] || graitecProducts[0] || selectedProducts[0] || 'Selected solution';
   const secondaryProduct = graitecProducts[0] || autodeskProducts[1] || 'GRAITEC tools';
   const primaryGap = highPriorityGaps[0]?.category || mediumPriorityGaps[0]?.category || focusAreasStr;
-  
+
   return [
     {
       phase: "Phase 1: Foundation",
       weeks: "Weeks 1-4",
       milestones: [{ name: "Kickoff Complete", week: 1 }, { name: `${primaryGap} Assessment Done`, week: 4 }],
       deliverables: [
-        `${primaryGap} current state assessment`, 
-        `${primaryProduct} readiness audit`, 
+        `${primaryGap} current state assessment`,
+        `${primaryProduct} readiness audit`,
         "Training needs assessment for selected products",
         "Standards & templates documentation"
       ],
@@ -318,9 +318,9 @@ CRITICAL: Replace all generic placeholders with ACTUAL product names, training t
       weeks: "Weeks 5-12",
       milestones: [{ name: `${primaryProduct} Training Complete`, week: 8 }, { name: "Pilot Complete", week: 12 }],
       deliverables: [
-        `${primaryProduct} configured & deployed`, 
+        `${primaryProduct} configured & deployed`,
         `${secondaryProduct} integration complete`,
-        "Training materials for all selected products", 
+        "Training materials for all selected products",
         "Pilot project using new workflows"
       ],
       activities: [
@@ -334,8 +334,8 @@ CRITICAL: Replace all generic placeholders with ACTUAL product names, training t
       weeks: "Weeks 13-20",
       milestones: [{ name: "Full Rollout", week: 16 }, { name: "Targets Met", week: 20 }],
       deliverables: [
-        "Organization-wide rollout complete", 
-        `Advanced ${primaryProduct} workflows`, 
+        "Organization-wide rollout complete",
+        `Advanced ${primaryProduct} workflows`,
         `${primaryGap} improvement targets achieved`
       ],
       activities: [
@@ -349,8 +349,8 @@ CRITICAL: Replace all generic placeholders with ACTUAL product names, training t
       weeks: "Week 21+",
       milestones: [{ name: "Quarterly Review", week: 24 }],
       deliverables: [
-        "Quarterly performance reviews", 
-        "Continuous improvement roadmap", 
+        "Quarterly performance reviews",
+        "Continuous improvement roadmap",
         `Ongoing ${primaryProduct} optimization`
       ],
       activities: [
@@ -378,7 +378,7 @@ export interface TargetMetric {
 
 export async function generateTargetMetrics(request: MetricsRequest): Promise<TargetMetric[]> {
   const client = getOpenAIClient();
-  
+
   const { categoryScores, focusAreas, focusSubAreas, selectedProducts, productsFromUsageData = [], outcomeStatement } = request;
 
   const avgScore = categoryScores.length > 0
@@ -387,7 +387,7 @@ export async function generateTargetMetrics(request: MetricsRequest): Promise<Ta
 
   // Only use products from usage data OR selected for purchase
   const allowedProducts = Array.from(new Set([...productsFromUsageData, ...selectedProducts]));
-  
+
   const focusAreasStr = focusAreas.join(", ") || "digital transformation";
   const initiativesStr = focusSubAreas.join(", ") || "process improvement";
   const productsStr = allowedProducts.join(", ") || "BIM solutions";
@@ -411,7 +411,7 @@ SECONDARY CONTEXT:
 
 Scale targets based on maturity (lower maturity = higher improvement potential):
 - Score 1-2: Target 35-50% improvements
-- Score 2.5-3.5: Target 25-35% improvements  
+- Score 2.5-3.5: Target 25-35% improvements
 - Score 3.5-5: Target 15-25% improvements
 
 Return exactly this JSON format (4 metrics):
@@ -435,10 +435,10 @@ First 2 metrics should directly measure the outcome statement goals. Last 2 metr
   });
 
   let content = response.choices[0]?.message?.content || "";
-  
+
   // Clean up and parse JSON
   content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-  
+
   try {
     const metrics = JSON.parse(content);
     if (Array.isArray(metrics) && metrics.length >= 4) {
@@ -450,7 +450,7 @@ First 2 metrics should directly measure the outcome statement goals. Last 2 metr
   } catch (e) {
     console.error("Failed to parse metrics JSON:", e);
   }
-  
+
   // Fallback metrics based on focus areas
   const targetPct = avgScore <= 2 ? "40%" : avgScore <= 3.5 ? "30%" : "20%";
   return [
@@ -483,7 +483,7 @@ export async function generateWorkflowAnalysis(
   const graitecCatalog = `
 GRAITEC IP (Software Products):
 - IDEATE Software Bundle ($7,000): Revit productivity suite (BIMLink, Explorer, Sticky, StyleManager). Best for Revit users.
-- GRAITEC FileSync ($5,880): Enterprise file sync between ACC, BIM 360, Procore, SharePoint. Best for cloud collaboration workflows.
+- GRAITEC FileSync ($5,880): Enterprise file sync between Autodesk Forma (formerly ACC), BIM 360, Procore, SharePoint. Best for cloud collaboration workflows.
 - GRAITEC Advance Design ($4,200): FEM structural analysis with bi-directional Revit sync. Best for structural engineering.
 - Strucsoft MWF Pro Metal ($3,900): Automated light gauge steel framing for Revit.
 - Strucsoft MWF Pro Wood ($3,500): Automated timber framing for Revit.
@@ -498,7 +498,7 @@ GRAITEC PSO (Professional Services):
 - Civil 3D Up and Ready ($18,000): Complete Civil 3D implementation.
 - Inventor Up and Ready ($10,000): Inventor deployment. Empower Up ($17,500), Innovate ($23,500).
 - AutoCAD Electrical Up and Ready ($7,500): Electrical CAD deployment.
-- Plant 3D with BIM Collaborate Pro Up and Ready ($11,000): Plant design implementation.
+- Plant 3D with Forma Design Collaboration Up and Ready ($11,000): Plant design implementation.
 - Vault Professional Up and Ready ($8,500): Complete Vault deployment.
 - Vault Health Check ($3,750): Vault environment audit.
 - BIM Roadmap Workshop ($2,500): Maturity assessment and improvement plan.
@@ -566,7 +566,7 @@ Rules:
 
   return workflows.map(name => {
     const lower = name.toLowerCase();
-    let autodesk = "Autodesk: Add BIM Collaborate Pro for cloud-based coordination and clash detection";
+    let autodesk = "Autodesk: Add Forma Design Collaboration for cloud-based coordination and clash detection";
     let graitec = "GRAITEC: BIM Roadmap Workshop to assess maturity and plan improvements";
     let practice = "Establish standardized templates and naming conventions across the workflow";
 
@@ -578,7 +578,7 @@ Rules:
     } else if (lower.includes('civil 3d')) {
       graitec = "GRAITEC: Civil 3D Up and Ready ($18,000) for optimized deployment";
     } else if (lower.includes('navisworks')) {
-      autodesk = "Autodesk: Integrate ACC Model Coordination for cloud-based clash detection";
+      autodesk = "Autodesk: Integrate Forma Model Coordination for cloud-based clash detection";
       graitec = "GRAITEC: Navisworks Manage Essentials Training ($1,000) for team skills";
     } else if (lower.includes('plant')) {
       graitec = "GRAITEC: GRAITEC PowerPack for Plant 3D ($980) for P&ID automation";

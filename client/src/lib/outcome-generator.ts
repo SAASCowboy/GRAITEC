@@ -29,276 +29,291 @@ function calculateTimeframe(score: number): string {
 
 // Intelligent product-to-outcome mapping with specific metrics
 const PRODUCT_OUTCOMES: Record<string, { metric: string; improvement: string; action: string }> = {
-  'Autodesk Construction Cloud': { 
-    metric: 'project coordination efficiency', 
-    improvement: '35%', 
-    action: 'unified cloud platform adoption' 
+  'Autodesk Forma': {
+    metric: 'project coordination efficiency',
+    improvement: '35%',
+    action: 'unified cloud platform adoption'
   },
-  'BIM Collaborate Pro': { 
-    metric: 'design review cycles', 
-    improvement: '40%', 
-    action: 'real-time co-authoring workflows' 
+  'Forma Design Collaboration': {
+    metric: 'design review cycles',
+    improvement: '40%',
+    action: 'real-time co-authoring workflows'
   },
-  'BIM Collaborate': { 
-    metric: 'cross-team coordination time', 
-    improvement: '30%', 
-    action: 'cloud-based model sharing' 
+  'BIM Collaborate': {
+    metric: 'cross-team coordination time',
+    improvement: '30%',
+    action: 'cloud-based model sharing'
   },
-  'Navisworks': { 
-    metric: 'pre-construction clash resolution', 
-    improvement: '95%', 
-    action: 'automated clash detection' 
+  'Navisworks': {
+    metric: 'pre-construction clash resolution',
+    improvement: '95%',
+    action: 'automated clash detection'
   },
-  'IDEATE by GRAITEC': { 
-    metric: 'Revit task completion time', 
-    improvement: '45%', 
-    action: 'productivity automation tools' 
+  'IDEATE by GRAITEC': {
+    metric: 'Revit task completion time',
+    improvement: '45%',
+    action: 'productivity automation tools'
   },
-  'GRAITEC ASA Premium Support': { 
-    metric: 'team certification rates', 
-    improvement: '80%', 
-    action: 'expert-led training programs' 
+  'GRAITEC ASA Premium Support': {
+    metric: 'team certification rates',
+    improvement: '80%',
+    action: 'expert-led training programs'
   },
-  'Autodesk Flex': { 
-    metric: 'license utilization efficiency', 
-    improvement: '60%', 
-    action: 'flexible token management' 
+  'Autodesk Flex': {
+    metric: 'license utilization efficiency',
+    improvement: '60%',
+    action: 'flexible token management'
   },
-  'AutoCAD': { 
-    metric: 'documentation output', 
-    improvement: '25%', 
-    action: 'standardized CAD workflows' 
+  'AutoCAD': {
+    metric: 'documentation output',
+    improvement: '25%',
+    action: 'standardized CAD workflows'
   },
-  'Revit': { 
-    metric: 'model production velocity', 
-    improvement: '30%', 
-    action: 'BIM authoring optimization' 
+  'Revit': {
+    metric: 'model production velocity',
+    improvement: '30%',
+    action: 'BIM authoring optimization'
   },
-  'Civil 3D': { 
-    metric: 'infrastructure design cycles', 
-    improvement: '35%', 
-    action: 'civil engineering automation' 
+  'Civil 3D': {
+    metric: 'infrastructure design cycles',
+    improvement: '35%',
+    action: 'civil engineering automation'
   },
-  'Inventor': { 
-    metric: 'mechanical design iterations', 
-    improvement: '40%', 
-    action: 'parametric modeling workflows' 
+  'Inventor': {
+    metric: 'mechanical design iterations',
+    improvement: '40%',
+    action: 'parametric modeling workflows'
   },
-  'Fusion': { 
-    metric: 'product development timeline', 
-    improvement: '30%', 
-    action: 'integrated CAD/CAM/CAE' 
+  'Fusion': {
+    metric: 'product development timeline',
+    improvement: '30%',
+    action: 'integrated CAD/CAM/CAE'
   },
-  'Vault': { 
-    metric: 'file search and retrieval time', 
-    improvement: '70%', 
-    action: 'centralized data management' 
+  'Vault': {
+    metric: 'file search and retrieval time',
+    improvement: '70%',
+    action: 'centralized data management'
   },
-  'Docs': { 
-    metric: 'document accessibility', 
-    improvement: '50%', 
-    action: 'cloud document control' 
+  'Docs': {
+    metric: 'document accessibility',
+    improvement: '50%',
+    action: 'cloud document control'
+  },
+  'Forma Data Management': {
+    metric: 'document accessibility',
+    improvement: '50%',
+    action: 'cloud document control'
   },
   // MFG-specific products
-  'Vault Professional': { 
-    metric: 'file search and retrieval time', 
-    improvement: '54%', 
-    action: 'centralized PDM deployment' 
+  'Vault Professional': {
+    metric: 'file search and retrieval time',
+    improvement: '54%',
+    action: 'centralized PDM deployment'
   },
-  'Fusion Manage': { 
-    metric: 'ECO cycle time', 
-    improvement: '40%', 
-    action: 'cloud PLM workflows' 
+  'Fusion Manage': {
+    metric: 'ECO cycle time',
+    improvement: '40%',
+    action: 'cloud PLM workflows'
   },
-  'PowerPack for Vault': { 
-    metric: 'administrative overhead', 
-    improvement: '40%', 
-    action: 'automated PDM workflows' 
+  'PowerPack for Vault': {
+    metric: 'administrative overhead',
+    improvement: '40%',
+    action: 'automated PDM workflows'
   },
-  'PowerPack for Inventor': { 
-    metric: 'design task completion time', 
-    improvement: '30%', 
-    action: 'productivity automation tools' 
+  'PowerPack for Inventor': {
+    metric: 'design task completion time',
+    improvement: '30%',
+    action: 'productivity automation tools'
   },
-  'GRAITEC FileSync': { 
-    metric: 'manual file management time', 
-    improvement: '70%', 
-    action: 'automated file synchronization' 
+  'GRAITEC FileSync': {
+    metric: 'manual file management time',
+    improvement: '70%',
+    action: 'automated file synchronization'
   },
-  'GRAITEC CMS': { 
-    metric: 'CNC programming time', 
-    improvement: '50%', 
-    action: 'CAD-to-machine automation' 
+  'GRAITEC CMS': {
+    metric: 'CNC programming time',
+    improvement: '50%',
+    action: 'CAD-to-machine automation'
   },
-  'Advance Workshop': { 
-    metric: 'shop floor throughput', 
-    improvement: '25%', 
-    action: 'MES implementation' 
+  'Advance Workshop': {
+    metric: 'shop floor throughput',
+    improvement: '25%',
+    action: 'MES implementation'
   },
-  'Autodesk Build Unlimited': { 
-    metric: 'design-to-fabrication coordination', 
-    improvement: '35%', 
-    action: 'construction management platform' 
+  'Forma Build Unlimited': {
+    metric: 'design-to-fabrication coordination',
+    improvement: '35%',
+    action: 'construction management platform'
   },
-  'PowerMill': { 
-    metric: 'machining cycle time', 
-    improvement: '30%', 
-    action: 'advanced 5-axis CAM' 
+  'Forma Build': {
+    metric: 'field-to-office coordination',
+    improvement: '30%',
+    action: 'connected construction management'
   },
-  'Fusion 360': { 
-    metric: 'design-to-manufacturing timeline', 
-    improvement: '35%', 
-    action: 'integrated CAD/CAM platform' 
+  'Forma Takeoff': {
+    metric: 'quantity takeoff speed',
+    improvement: '50%',
+    action: 'cloud-based 2D/3D quantification'
   },
-  'Autodesk Fusion 360 with HSMWorks': { 
-    metric: 'design-to-manufacturing timeline', 
-    improvement: '40%', 
-    action: 'integrated CAD/CAM/CAE platform' 
+  'PowerMill': {
+    metric: 'machining cycle time',
+    improvement: '30%',
+    action: 'advanced 5-axis CAM'
   },
-  'PowerPack for Advance Steel': { 
-    metric: 'steel detailing time', 
-    improvement: '40%', 
-    action: 'advanced detailing automation' 
+  'Fusion 360': {
+    metric: 'design-to-manufacturing timeline',
+    improvement: '35%',
+    action: 'integrated CAD/CAM platform'
   },
-  'PowerPack for Plant 3D': { 
-    metric: 'plant design documentation time', 
-    improvement: '50%', 
-    action: 'workflow automation tools' 
+  'Autodesk Fusion 360 with HSMWorks': {
+    metric: 'design-to-manufacturing timeline',
+    improvement: '40%',
+    action: 'integrated CAD/CAM/CAE platform'
   },
-  'AutoCAD Plant 3D': { 
-    metric: 'plant design productivity', 
-    improvement: '74%', 
-    action: 'spec-driven piping design' 
+  'PowerPack for Advance Steel': {
+    metric: 'steel detailing time',
+    improvement: '40%',
+    action: 'advanced detailing automation'
   },
-  'Moldflow': { 
-    metric: 'mold rework costs', 
-    improvement: '50%', 
-    action: 'injection molding simulation' 
+  'PowerPack for Plant 3D': {
+    metric: 'plant design documentation time',
+    improvement: '50%',
+    action: 'workflow automation tools'
   },
-  'Autodesk Moldflow': { 
-    metric: 'mold rework costs', 
-    improvement: '50%', 
-    action: 'injection molding simulation' 
+  'AutoCAD Plant 3D': {
+    metric: 'plant design productivity',
+    improvement: '74%',
+    action: 'spec-driven piping design'
   },
-  'Autodesk Vault Connector': { 
-    metric: 'PDM-to-PLM sync accuracy', 
-    improvement: '100%', 
-    action: 'native Vault-to-Fusion Manage integration' 
+  'Moldflow': {
+    metric: 'mold rework costs',
+    improvement: '50%',
+    action: 'injection molding simulation'
   },
-  'Ruler (CPQ Hub)': { 
-    metric: 'engineering configuration time', 
-    improvement: '90%', 
-    action: 'rules-based design automation with Inventor' 
+  'Autodesk Moldflow': {
+    metric: 'mold rework costs',
+    improvement: '50%',
+    action: 'injection molding simulation'
   },
-  'Vault Unlimited Remote Support with Upgrades': { 
-    metric: 'Vault issue resolution time', 
-    improvement: '60%', 
-    action: 'unlimited expert support and upgrade assistance' 
+  'Autodesk Vault Connector': {
+    metric: 'PDM-to-PLM sync accuracy',
+    improvement: '100%',
+    action: 'native Vault-to-Fusion Manage integration'
   },
-  'HSMWorks': { 
-    metric: 'CAM programming time', 
-    improvement: '40%', 
-    action: 'integrated CAD/CAM workflows' 
+  'Ruler (CPQ Hub)': {
+    metric: 'engineering configuration time',
+    improvement: '90%',
+    action: 'rules-based design automation with Inventor'
   },
-  'AutoCAD Electrical Essentials Training': { 
-    metric: 'electrical design proficiency', 
-    improvement: '50%', 
-    action: 'structured skills development' 
+  'Vault Unlimited Remote Support with Upgrades': {
+    metric: 'Vault issue resolution time',
+    improvement: '60%',
+    action: 'unlimited expert support and upgrade assistance'
   },
-  'AutoCAD Electrical Up and Ready': { 
-    metric: 'electrical design standardization', 
-    improvement: '60%', 
-    action: 'template and library deployment' 
+  'HSMWorks': {
+    metric: 'CAM programming time',
+    improvement: '40%',
+    action: 'integrated CAD/CAM workflows'
   },
-  'AutoCAD Electrical Empower Up': { 
-    metric: 'electrical workflow efficiency', 
-    improvement: '35%', 
-    action: 'process optimization' 
+  'AutoCAD Electrical Essentials Training': {
+    metric: 'electrical design proficiency',
+    improvement: '50%',
+    action: 'structured skills development'
   },
-  'Inventor Professional Essentials Training': { 
-    metric: '3D design proficiency', 
-    improvement: '45%', 
-    action: 'foundational skills training' 
+  'AutoCAD Electrical Up and Ready': {
+    metric: 'electrical design standardization',
+    improvement: '60%',
+    action: 'template and library deployment'
   },
-  'Inventor Up and Ready': { 
-    metric: 'design standardization', 
-    improvement: '55%', 
-    action: 'template deployment' 
+  'AutoCAD Electrical Empower Up': {
+    metric: 'electrical workflow efficiency',
+    improvement: '35%',
+    action: 'process optimization'
   },
-  'Inventor Empower Up': { 
-    metric: 'design automation', 
-    improvement: '40%', 
-    action: 'iLogic rule development' 
+  'Inventor Professional Essentials Training': {
+    metric: '3D design proficiency',
+    improvement: '45%',
+    action: 'foundational skills training'
   },
-  'Inventor Innovate': { 
-    metric: 'design-to-manufacturing cycle', 
-    improvement: '50%', 
-    action: 'digital transformation' 
+  'Inventor Up and Ready': {
+    metric: 'design standardization',
+    improvement: '55%',
+    action: 'template deployment'
   },
-  'Vault Health Check': { 
-    metric: 'PDM system performance', 
-    improvement: '30%', 
-    action: 'environment optimization' 
+  'Inventor Empower Up': {
+    metric: 'design automation',
+    improvement: '40%',
+    action: 'iLogic rule development'
   },
-  'Plant 3D User Essentials Training': { 
-    metric: 'plant design proficiency', 
-    improvement: '50%', 
-    action: 'structured training' 
+  'Inventor Innovate': {
+    metric: 'design-to-manufacturing cycle',
+    improvement: '50%',
+    action: 'digital transformation'
   },
-  'Plant 3D with BIM Collaborate Pro Up and Ready': { 
-    metric: 'collaborative plant design', 
-    improvement: '60%', 
-    action: 'cloud-connected deployment' 
+  'Vault Health Check': {
+    metric: 'PDM system performance',
+    improvement: '30%',
+    action: 'environment optimization'
   },
-  'Plant Roadmap Workshop': { 
-    metric: 'strategic alignment', 
-    improvement: '40%', 
-    action: 'transformation planning' 
+  'Plant 3D User Essentials Training': {
+    metric: 'plant design proficiency',
+    improvement: '50%',
+    action: 'structured training'
   },
-  'AutoCAD Electrical Innovate': { 
-    metric: 'electrical design digital thread', 
-    improvement: '55%', 
-    action: 'strategic transformation' 
+  'Plant 3D with Forma Design Collaboration Up and Ready': {
+    metric: 'collaborative plant design',
+    improvement: '60%',
+    action: 'cloud-connected deployment'
   },
-  'Inventor Professional Intermediate Training': { 
-    metric: 'advanced modeling skills', 
-    improvement: '40%', 
-    action: 'frame and routing training' 
+  'Plant Roadmap Workshop': {
+    metric: 'strategic alignment',
+    improvement: '40%',
+    action: 'transformation planning'
   },
-  'Inventor Professional Productivity Training': { 
-    metric: 'design automation capability', 
-    improvement: '50%', 
-    action: 'iLogic automation training' 
+  'AutoCAD Electrical Innovate': {
+    metric: 'electrical design digital thread',
+    improvement: '55%',
+    action: 'strategic transformation'
   },
-  'Vault Professional with Numbering Up and Ready': { 
-    metric: 'part number consistency', 
-    improvement: '95%', 
-    action: 'automated numbering deployment' 
+  'Inventor Professional Intermediate Training': {
+    metric: 'advanced modeling skills',
+    improvement: '40%',
+    action: 'frame and routing training'
   },
-  'Vault Professional with Numbering and Data Loading Up and Ready': { 
-    metric: 'legacy data accessibility', 
-    improvement: '80%', 
-    action: 'data migration services' 
+  'Inventor Professional Productivity Training': {
+    metric: 'design automation capability',
+    improvement: '50%',
+    action: 'iLogic automation training'
   },
-  'Vault Professional with Items Empower Up': { 
-    metric: 'BOM management efficiency', 
-    improvement: '45%', 
-    action: 'item-based workflows' 
+  'Vault Professional with Numbering Up and Ready': {
+    metric: 'part number consistency',
+    improvement: '95%',
+    action: 'automated numbering deployment'
   },
-  'Vault One Step Upgrade': { 
-    metric: 'system currency', 
-    improvement: '100%', 
-    action: 'managed version upgrade' 
+  'Vault Professional with Numbering and Data Loading Up and Ready': {
+    metric: 'legacy data accessibility',
+    improvement: '80%',
+    action: 'data migration services'
   },
-  'Vault Professional with Fusion Manage Innovate': { 
-    metric: 'enterprise PLM integration', 
-    improvement: '60%', 
-    action: 'PDM to cloud PLM connection' 
+  'Vault Professional with Items Empower Up': {
+    metric: 'BOM management efficiency',
+    improvement: '45%',
+    action: 'item-based workflows'
   },
-  'Vault Professional with Engineering Change Orders Empower Up': { 
-    metric: 'ECO cycle time', 
-    improvement: '45%', 
-    action: 'change workflow automation' 
+  'Vault One Step Upgrade': {
+    metric: 'system currency',
+    improvement: '100%',
+    action: 'managed version upgrade'
+  },
+  'Vault Professional with Fusion Manage Innovate': {
+    metric: 'enterprise PLM integration',
+    improvement: '60%',
+    action: 'PDM to cloud PLM connection'
+  },
+  'Vault Professional with Engineering Change Orders Empower Up': {
+    metric: 'ECO cycle time',
+    improvement: '45%',
+    action: 'change workflow automation'
   }
 };
 
@@ -311,7 +326,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "BIM Execution Plan (BEP) Development": { metric: "project kickoff efficiency", target: "40%" },
   "Data Security & Access Control": { metric: "unauthorized access incidents", target: "zero" },
   "Lifecycle Information Handover": { metric: "FM data completeness", target: "98%" },
-  
+
   // Collaboration & Coordination
   "Real-time Design Collaboration & Worksharing": { metric: "concurrent editing adoption", target: "85%" },
   "Model Federation & Multi-discipline Coordination": { metric: "coordination meeting efficiency", target: "50%" },
@@ -319,7 +334,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Cloud Platform Configuration & Permissions": { metric: "platform adoption rate", target: "90%" },
   "Communication Protocols & Stakeholder Alignment": { metric: "stakeholder response time", target: "24 hours" },
   "Change Management & Review Workflows": { metric: "change order processing time", target: "40%" },
-  
+
   // CAD/BIM Standards
   "Data & Information Management (ISO 19650 / CDE strategy)": { metric: "ISO 19650 compliance", target: "100%" },
   "Model Structure & Authoring Practices": { metric: "model audit pass rate", target: "95%" },
@@ -327,7 +342,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Interoperability & Open Standards": { metric: "IFC exchange success rate", target: "95%" },
   "Collaboration & Model Coordination Workflows": { metric: "coordination efficiency", target: "40%" },
   "Automation, Templates & Quality Control": { metric: "first-pass quality rate", target: "92%" },
-  
+
   // Support and Training
   "Skills Assessment & Gap Analysis": { metric: "competency baseline coverage", target: "100%" },
   "Role-based Learning Paths & Certification": { metric: "certification completion", target: "85%" },
@@ -335,7 +350,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Process & Workflow Training": { metric: "workflow adoption", target: "90%" },
   "Continuous Learning & Knowledge Sharing": { metric: "knowledge base contributions", target: "monthly" },
   "Change Management & Adoption Support": { metric: "technology adoption rate", target: "80%" },
-  
+
   // Project Delivery
   "Digital Delivery Strategy & Planning": { metric: "digital maturity score", target: "Level 3+" },
   "Construction Sequencing & 4D/5D BIM": { metric: "schedule visualization adoption", target: "100%" },
@@ -343,7 +358,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Quality Control & As-built Documentation": { metric: "as-built accuracy", target: "98%" },
   "Sustainability & Lifecycle Performance": { metric: "energy model accuracy", target: "90%" },
   "Digital Twin & Facilities Handover": { metric: "operational data readiness", target: "100%" },
-  
+
   // MFG - Data Management
   "PDM Strategy & Implementation": { metric: "PDM adoption rate", target: "95%" },
   "Version Control & Revision Management": { metric: "version conflict incidents", target: "zero" },
@@ -351,7 +366,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "File Organization & Search Optimization": { metric: "file search time reduction", target: "54%" },
   "Engineering Data Security & IP Protection": { metric: "security compliance", target: "100%" },
   "Multi-site Data Synchronization": { metric: "sync reliability", target: "99.9%" },
-  
+
   // MFG - PLM
   "Change Management (ECR/ECO) Workflows": { metric: "ECO cycle time reduction", target: "40%" },
   "Supplier Collaboration & Portals": { metric: "supplier response time", target: "48 hours" },
@@ -359,7 +374,7 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
   "Quality Management & Compliance": { metric: "first-pass quality rate", target: "95%" },
   "PDM-to-PLM Integration": { metric: "data sync accuracy", target: "100%" },
   "Cross-functional Visibility": { metric: "stakeholder visibility", target: "real-time" },
-  
+
   // MFG - Design Automation
   "CAD-to-CAM Digital Thread": { metric: "design-to-production handoff time", target: "50% reduction" },
   "Factory Layout & Process Optimization": { metric: "factory throughput efficiency", target: "20% improvement" },
@@ -370,51 +385,51 @@ const SUB_AREA_METRICS: Record<string, { metric: string; target: string }> = {
 };
 
 // Focus area primary metrics with measurable outcomes
-const FOCUS_AREA_METRICS: Record<string, { 
-  primary: string; 
-  secondary: string; 
+const FOCUS_AREA_METRICS: Record<string, {
+  primary: string;
+  secondary: string;
   reductionType: 'reduce' | 'increase' | 'achieve';
 }> = {
   // AEC categories
-  'Model Management': { 
-    primary: 'design rework cycles', 
+  'Model Management': {
+    primary: 'design rework cycles',
     secondary: 'data retrieval time',
     reductionType: 'reduce'
   },
-  'Collaboration & Coordination': { 
-    primary: 'RFI volume', 
+  'Collaboration & Coordination': {
+    primary: 'RFI volume',
     secondary: 'coordination conflicts',
     reductionType: 'reduce'
   },
-  'CAD/BIM Standards': { 
-    primary: 'first-pass quality rate', 
+  'CAD/BIM Standards': {
+    primary: 'first-pass quality rate',
     secondary: 'standards compliance',
     reductionType: 'achieve'
   },
   // MFG categories
-  'Data Management': { 
-    primary: 'file search time', 
+  'Data Management': {
+    primary: 'file search time',
     secondary: 'version control errors',
     reductionType: 'reduce'
   },
-  'PLM': { 
-    primary: 'ECO processing time', 
+  'PLM': {
+    primary: 'ECO processing time',
     secondary: 'product data accuracy',
     reductionType: 'reduce'
   },
   // Shared categories
-  'Support and Training': { 
-    primary: 'team proficiency scores', 
+  'Support and Training': {
+    primary: 'team proficiency scores',
     secondary: 'time-to-competency',
     reductionType: 'increase'
   },
-  'Project Delivery': { 
-    primary: 'project delivery timeline', 
+  'Project Delivery': {
+    primary: 'project delivery timeline',
     secondary: 'field rework',
     reductionType: 'reduce'
   },
-  'Design Automation': { 
-    primary: 'design-to-production cycle time', 
+  'Design Automation': {
+    primary: 'design-to-production cycle time',
     secondary: 'manufacturing errors and rework',
     reductionType: 'reduce'
   }
@@ -437,9 +452,9 @@ function getAverageScore(categoryScores: { category: string; score: number }[], 
 
 export function generateDynamicOutcome(context: OutcomeContext): string {
   const { focusAreas, categoryScores, selectedServices, focusSubAreas } = context;
-  
+
   const focusAreasList = Array.from(focusAreas);
-  
+
   if (focusAreasList.length === 0) {
     return 'Select focus areas on the Dashboard to generate a customized outcome statement.';
   }
@@ -448,14 +463,14 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
   const avgScore = categoryScores ? getAverageScore(categoryScores, focusAreasList) : 2.5;
   const improvementTarget = calculateImprovementTarget(avgScore);
   const timeframe = calculateTimeframe(avgScore);
-  
+
   // Get primary focus area metrics
   const primaryFocus = focusAreasList[0];
   const primaryMetrics = FOCUS_AREA_METRICS[primaryFocus];
-  
+
   // Build intelligent outcome statement
   let statement = '';
-  
+
   // Primary metric with precise improvement target
   if (primaryMetrics?.reductionType === 'reduce') {
     statement = `Within <strong>${timeframe}</strong>, reduce <strong>${primaryMetrics.primary}</strong> by <strong>${improvementTarget}%</strong>`;
@@ -464,7 +479,7 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
   } else {
     statement = `Within <strong>${timeframe}</strong>, achieve <strong>${95 - Math.floor(avgScore * 2)}%</strong> ${primaryMetrics?.primary || 'operational improvement'}`;
   }
-  
+
   // Add secondary focus area with complementary metric
   if (focusAreasList.length > 1) {
     const secondaryFocus = focusAreasList[1];
@@ -478,20 +493,20 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
       }
     }
   }
-  
+
   // Add product-specific outcomes with measurable metrics
   const productOutcomes = selectedServices
     .map(service => matchProductToService(service))
     .filter(Boolean)
     .slice(0, 2);
-  
+
   if (productOutcomes.length > 0) {
-    const productPhrases = productOutcomes.map(p => 
+    const productPhrases = productOutcomes.map(p =>
       `<strong>${p!.improvement}</strong> ${p!.metric} via ${p!.action}`
     );
     statement += `, driving ${productPhrases.join(' and ')}`;
   }
-  
+
   // Add sub-area specific initiatives with their metrics
   if (focusSubAreas && focusSubAreas.length > 0) {
     const subAreaWithMetrics = focusSubAreas
@@ -503,40 +518,40 @@ export function generateDynamicOutcome(context: OutcomeContext): string {
         }
         return `<strong>${area}</strong>`;
       });
-    
+
     statement += `, prioritizing ${subAreaWithMetrics.join(' and ')}`;
   }
-  
+
   statement += '.';
-  
+
   return statement;
 }
 
 export function generateOutcomeVariations(context: OutcomeContext, count: number = 5): string[] {
   const { focusAreas, categoryScores, selectedServices, focusSubAreas } = context;
-  
+
   const focusAreasList = Array.from(focusAreas);
   if (focusAreasList.length === 0) return [];
-  
+
   const variations: string[] = [];
   const avgScore = categoryScores ? getAverageScore(categoryScores, focusAreasList) : 2.5;
   const baseImprovement = calculateImprovementTarget(avgScore);
   const timeframe = calculateTimeframe(avgScore);
-  
+
   // Get product outcomes
   const productOutcomes = selectedServices
     .map(service => matchProductToService(service))
     .filter(Boolean);
-  
-  const productPhrase = productOutcomes.length > 0 
-    ? `, achieving <strong>${productOutcomes[0]!.improvement}</strong> ${productOutcomes[0]!.metric}` 
+
+  const productPhrase = productOutcomes.length > 0
+    ? `, achieving <strong>${productOutcomes[0]!.improvement}</strong> ${productOutcomes[0]!.metric}`
     : '';
 
   // Get sub-area metrics
-  const subAreaMetric = focusSubAreas && focusSubAreas.length > 0 
+  const subAreaMetric = focusSubAreas && focusSubAreas.length > 0
     ? SUB_AREA_METRICS[focusSubAreas[0]]
     : null;
-  const subAreaPhrase = subAreaMetric 
+  const subAreaPhrase = subAreaMetric
     ? `, targeting <strong>${subAreaMetric.target}</strong> ${subAreaMetric.metric}`
     : '';
 
@@ -553,9 +568,9 @@ export function generateOutcomeVariations(context: OutcomeContext, count: number
     const metricB = metrics[(i + 1) % metrics.length];
     const improvement = baseImprovement + (i % 3) * 5;
     const secondImprovement = Math.round(improvement * 0.75);
-    
+
     let variation = '';
-    
+
     switch (i % 5) {
       case 0:
         variation = `${metricA.type === 'reduce' ? 'Reduce' : metricA.type === 'compress' ? 'Compress' : 'Increase'} <strong>${metricA.name}</strong> by <strong>${improvement}%</strong> and ${metricB.type === 'reduce' ? 'cut' : 'improve'} <strong>${metricB.name}</strong> by <strong>${secondImprovement}%</strong> within ${timeframe}${productPhrase}.`;
@@ -573,9 +588,9 @@ export function generateOutcomeVariations(context: OutcomeContext, count: number
         variation = `Drive <strong>${improvement}%</strong> gains in <strong>${metricA.name}</strong> while increasing team certification rates to <strong>85%</strong> within ${timeframe}${productPhrase}.`;
         break;
     }
-    
+
     variations.push(variation);
   }
-  
+
   return variations;
 }
