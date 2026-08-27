@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "hbVRWo4lQkKrWra0Z-Zpp"
+uri = "file://exports/graitec-source-export.zip"
+type = "unspecified"
+title = "GRAITEC project source export"
+description = "Clean source archive for GitHub or Power Apps migration. Excludes dependencies, build output, local agent state, secrets, and customer/demo uploads."
